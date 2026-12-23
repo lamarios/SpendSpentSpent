@@ -1,0 +1,10 @@
+# Repo-root analyzer config: keeps the Dart analysis server out of large
+# non-app trees. IntelliJ's "Excluded" folders are not passed through to
+# the analyzer by the Dart plugin's LSP bridge (2026.3), so exclude here too.
+analyzer:
+  exclude:
+    - src/main/app/submodules/**
+    - target/**
+    - docker/**
+    - docs/**
+    - mkdocs/**
