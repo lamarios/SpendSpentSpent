@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:spend_spent_spent/categories/models/category.dart';
 import 'package:spend_spent_spent/expenses/models/search_parameters.dart';
+import 'package:spend_spent_spent/expenses/utils/search_dates.dart';
 import 'package:spend_spent_spent/globals.dart';
 
 part 'search.freezed.dart';
@@ -73,6 +74,8 @@ class SearchCubit extends Cubit<SearchState> {
     }
 
     service.getSearchParameters(categoryId).then((value) {
+      final maxDate = state.searchParameters.maxDate ?? value.maxDate;
+
       emit(
         state.copyWith(
           searchParameters: SearchParameters(
@@ -80,8 +83,9 @@ class SearchCubit extends Cubit<SearchState> {
             maxAmount: value.maxAmount,
             minAmount: value.minAmount,
             searchQuery: state.searchParameters.searchQuery,
-            minDate: state.searchParameters.minDate ?? DateTime.now().add(Duration(days: -7)).millisecondsSinceEpoch,
-            maxDate: state.searchParameters.maxDate ?? value.maxDate,
+            minDate:
+                state.searchParameters.minDate ?? defaultSearchMinDate(boundsMinDate: value.minDate, maxDate: maxDate),
+            maxDate: maxDate,
           ),
           searchParametersBounds: SearchParameters(
             categories: value.categories,
