@@ -24,6 +24,7 @@ import 'package:spend_spent_spent/settings/views/components/notification_listene
 import 'package:spend_spent_spent/utils/dialogs.dart';
 import 'package:material_loading_indicator/loading_indicator.dart';
 import 'package:spend_spent_spent/utils/views/components/masterDetail.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 const ALLOW_SIGNUP = "allowSignUp",
     DEMO_MODE = "demoMode",
@@ -78,39 +79,47 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
   }
 
   void showPasswordChange(BuildContext context) {
-    masterDetailKey.currentState!.changeDetails(context, 'Change password', const ChangePassword());
+    masterDetailKey.currentState!.changeDetails(context, context.l10n.settingsChangePassword, const ChangePassword());
   }
 
   void showManageUsers(BuildContext context) {
-    masterDetailKey.currentState!.changeDetails(context, 'Manage users', const ManageUsers());
+    masterDetailKey.currentState!.changeDetails(context, context.l10n.settingsManageUsers, const ManageUsers());
   }
 
   void setMotd() {
-    showPromptDialog(context, 'Login screen message', "", motdController, () {
+    showPromptDialog(context, context.l10n.settingsLoginScreenMessage, "", motdController, () {
       setSetting(MOTD, motdController.text.trim(), false);
     }, maxLines: 5);
   }
 
   void setCurrencyApiKey() {
-    showPromptDialog(context, 'currencyapi.com api key', "", currencyapiKey, () {
+    showPromptDialog(context, context.l10n.settingsCurrencyApiKeyPrompt, "", currencyapiKey, () {
       setSetting(CURRENCY_API_KEY, currencyapiKey.text.trim(), true);
     });
   }
 
   void showEditProfile(BuildContext context) {
-    masterDetailKey.currentState!.changeDetails(context, 'Edit profile', EditProfile(onProfileSaved: refreshProfile));
+    masterDetailKey.currentState!.changeDetails(
+      context,
+      context.l10n.settingsEditProfile,
+      EditProfile(onProfileSaved: refreshProfile),
+    );
   }
 
   void showApiKeyManagement(BuildContext context) {
-    masterDetailKey.currentState!.changeDetails(context, 'Manage API Keys', ManageApiKeys());
+    masterDetailKey.currentState!.changeDetails(context, context.l10n.settingsManageApiKeys, ManageApiKeys());
   }
 
   void showNotificationListenerManagement(BuildContext context) {
-    masterDetailKey.currentState!.changeDetails(context, 'Manage notification listener', NotificationListenerSetup());
+    masterDetailKey.currentState!.changeDetails(
+      context,
+      context.l10n.settingsManageNotificationListener,
+      NotificationListenerSetup(),
+    );
   }
 
   void showNoteCleanup(BuildContext context) {
-    masterDetailKey.currentState!.changeDetails(context, 'Clean up notes', const NoteCleanup());
+    masterDetailKey.currentState!.changeDetails(context, context.l10n.settingsCleanUpNotes, const NoteCleanup());
   }
 
   Future<void> refreshSettings() async {
@@ -158,7 +167,7 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
           final householdCubit = context.watch<HouseholdManagementCubit>();
 
           return Scaffold(
-            appBar: AppBar(title: const Text('Settings')),
+            appBar: AppBar(title: Text(context.l10n.settingsTitle)),
             backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             // body: Visibility(visible: masterDetail != null, child: masterDetail ?? Container()),
             body: loading
@@ -173,7 +182,7 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
                         child: FilledButton.tonalIcon(
                           onPressed: () => logOut(context),
                           icon: Icon(Icons.logout),
-                          label: Text('Logout'),
+                          label: Text(context.l10n.settingsLogout),
                         ),
                       ),
                     ],
@@ -192,58 +201,58 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
                             tiles: [
                               if (showChangePassword) ...[
                                 SettingsTile(
-                                  title: const Text('Edit profile'),
+                                  title: Text(context.l10n.settingsEditProfile),
                                   leading: const Icon(Icons.person, size: iconSize),
                                   onPressed: showEditProfile,
                                 ),
                                 SettingsTile(
-                                  title: const Text('Change password'),
+                                  title: Text(context.l10n.settingsChangePassword),
                                   leading: const Icon(Icons.key, size: iconSize),
                                   onPressed: showPasswordChange,
                                 ),
                               ],
                               SettingsTile(
-                                title: Text('Api Keys'),
-                                description: Text('Manage api keys'),
+                                title: Text(context.l10n.settingsApiKeys),
+                                description: Text(context.l10n.settingsApiKeysDescription),
                                 leading: Icon(Icons.api, size: iconSize),
                                 onPressed: showApiKeyManagement,
                               ),
                               SettingsTile(
-                                title: const Text('Logout'),
+                                title: Text(context.l10n.settingsLogout),
                                 leading: const Icon(Icons.logout, size: iconSize),
                                 onPressed: logOut,
                               ),
                             ],
                           ),
                           SettingsSection(
-                            title: Text('Expenses'),
+                            title: Text(context.l10n.settingsExpensesSection),
                             tiles: [
                               SettingsTile(
-                                title: Text('Clean up notes'),
+                                title: Text(context.l10n.settingsCleanUpNotes),
                                 leading: Icon(Icons.cleaning_services_outlined, size: iconSize),
-                                description: Text('Merge notes written differently that mean the same thing'),
+                                description: Text(context.l10n.settingsCleanUpNotesDescription),
                                 onPressed: showNoteCleanup,
                               ),
                             ],
                           ),
                           if (!demoMode && !kIsWeb)
                             SettingsSection(
-                              title: Text('Notification listener'),
+                              title: Text(context.l10n.settingsNotificationListenerSection),
                               tiles: [
                                 SettingsTile(
-                                  title: Text('Manage notification listener'),
+                                  title: Text(context.l10n.settingsManageNotificationListener),
                                   leading: Icon(Icons.notifications_active_outlined, size: iconSize),
                                   onPressed: showNotificationListenerManagement,
-                                  description: Text('Watch device notifications to find expenses to add'),
+                                  description: Text(context.l10n.settingsNotificationListenerDescription),
                                 ),
                               ],
                             ),
                           if (!demoMode)
                             SettingsSection(
-                              title: Text('Household'),
+                              title: Text(context.l10n.settingsHouseholdSection),
                               tiles: [
                                 SettingsTile(
-                                  title: Text('Manage household'),
+                                  title: Text(context.l10n.settingsManageHousehold),
                                   leading: Stack(
                                     children: [
                                       Icon(Icons.house_outlined),
@@ -255,10 +264,18 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
                                       ? SizedBox(width: 16, height: 16, child: LoadingIndicator())
                                       : householdCubit.state.household == null &&
                                             householdCubit.state.invitations.isEmpty
-                                      ? Text('No household, create one.')
+                                      ? Text(context.l10n.settingsNoHousehold)
                                       : householdCubit.state.household != null
-                                      ? Text('${householdCubit.state.household!.members.length} household members')
-                                      : Text('${householdCubit.state.invitations.length} invitations'),
+                                      ? Text(
+                                          context.l10n.settingsHouseholdMembers(
+                                            householdCubit.state.household!.members.length,
+                                          ),
+                                        )
+                                      : Text(
+                                          context.l10n.settingsHouseholdInvitations(
+                                            householdCubit.state.invitations.length,
+                                          ),
+                                        ),
                                   onPressed: (context) => AutoRouter.of(
                                     context,
                                   ).push(HouseholdManagementRoute()).then((value) => householdCubit.getData(false)),
@@ -267,41 +284,41 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
                             ),
                           if (currentUser?.isAdmin ?? false)
                             SettingsSection(
-                              title: Text('Admin'),
+                              title: Text(context.l10n.settingsAdminSection),
                               tiles: [
                                 SettingsTile(
-                                  title: const Text('Manage users'),
+                                  title: Text(context.l10n.settingsManageUsers),
                                   leading: const Icon(Icons.people, size: iconSize),
                                   onPressed: showManageUsers,
                                 ),
                                 SettingsTile(
-                                  title: const Text('Currencyapi.com api key'),
+                                  title: Text(context.l10n.settingsCurrencyApiKeyTitle),
                                   description: Text(
                                     (service.config?.canConvertCurrency ?? false)
-                                        ? '${service.config?.convertCurrencyQuota ?? ''} remaining api calls \nthis month'
-                                        : 'No api key set',
+                                        ? context.l10n.settingsCurrencyApiRemainingCalls(
+                                            service.config?.convertCurrencyQuota ?? '',
+                                          )
+                                        : context.l10n.settingsCurrencyApiNoKey,
                                   ),
                                   leading: const Icon(Icons.attach_money, size: iconSize),
                                   onPressed: (context) => setCurrencyApiKey(),
                                 ),
                                 SettingsTile(
-                                  title: const Text('Set login screen message'),
+                                  title: Text(context.l10n.settingsSetLoginScreenMessage),
                                   description: Text(motdController.text),
                                   leading: const Icon(Icons.comment_outlined, size: iconSize),
                                   onPressed: (context) => setMotd(),
                                 ),
                                 SettingsTile.switchTile(
-                                  title: const Text('Allow registration'),
+                                  title: Text(context.l10n.settingsAllowRegistration),
                                   leading: const Icon(Icons.key, size: iconSize),
                                   initialValue: allowSignUp,
                                   onToggle: (bool value) => setSetting(ALLOW_SIGNUP, value ? "1" : "0", false),
                                   // onPressed: showEditProfile,
                                 ),
                                 SettingsTile.switchTile(
-                                  title: const Text('Demo mode'),
-                                  description: const Text(
-                                    'Non-admin accounts cannot edit their profiles or change their passwords',
-                                  ),
+                                  title: Text(context.l10n.settingsDemoMode),
+                                  description: Text(context.l10n.settingsDemoModeDescription),
                                   leading: const Icon(Icons.lock, size: iconSize),
                                   initialValue: demoMode,
                                   onToggle: (bool value) => setSetting(DEMO_MODE, value ? "1" : "0", false),
@@ -310,19 +327,19 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
                               ],
                             ),
                           SettingsSection(
-                            title: const Text('Appearance'),
+                            title: Text(context.l10n.settingsAppearanceSection),
                             tiles: [
                               if (!kIsWeb && Platform.isAndroid)
                                 SettingsTile.switchTile(
-                                  title: const Text('Material you colors'),
-                                  description: const Text('Follow Material You colors, Android only'),
+                                  title: Text(context.l10n.settingsMaterialYou),
+                                  description: Text(context.l10n.settingsMaterialYouDescription),
                                   leading: const Icon(Icons.color_lens_outlined, size: iconSize),
                                   initialValue: state.materialYou,
                                   onToggle: (bool value) => cubit.setMaterialYou(value),
                                 ),
                               SettingsTile.switchTile(
-                                title: const Text('Black background'),
-                                description: const Text('Pure black background for dark theme'),
+                                title: Text(context.l10n.settingsBlackBackground),
+                                description: Text(context.l10n.settingsBlackBackgroundDescription),
                                 leading: const Icon(Icons.color_lens_outlined, size: iconSize),
                                 initialValue: state.blackBackground,
                                 onToggle: (bool value) => cubit.setBlackBackground(value),
@@ -331,11 +348,19 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
                           ),
                           if (packageInfo != null)
                             SettingsSection(
-                              title: Text('App info'),
+                              title: Text(context.l10n.settingsAppInfoSection),
                               tiles: [
                                 SettingsTile(
-                                  title: Text('Version: ${packageInfo?.version ?? 'n/a'}'),
-                                  description: Text('Build: ${packageInfo?.buildNumber ?? 'n/a'}'),
+                                  title: Text(
+                                    context.l10n.settingsVersion(
+                                      packageInfo?.version ?? context.l10n.settingsNotAvailable,
+                                    ),
+                                  ),
+                                  description: Text(
+                                    context.l10n.settingsBuild(
+                                      packageInfo?.buildNumber ?? context.l10n.settingsNotAvailable,
+                                    ),
+                                  ),
                                   leading: const Icon(Icons.info),
                                   // onPressed: showEditProfile,
                                 ),
@@ -343,10 +368,14 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
                             ),
                           if (config?.backendVersion != null)
                             SettingsSection(
-                              title: Text('Backend info'),
+                              title: Text(context.l10n.settingsBackendInfoSection),
                               tiles: [
                                 SettingsTile(
-                                  title: Text('Version: ${config?.backendVersion.toString() ?? 'n/a'}'),
+                                  title: Text(
+                                    context.l10n.settingsVersion(
+                                      config?.backendVersion.toString() ?? context.l10n.settingsNotAvailable,
+                                    ),
+                                  ),
                                   leading: const Icon(Icons.dns),
                                   // onPressed: showEditProfile,
                                 ),

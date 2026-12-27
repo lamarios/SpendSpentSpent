@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:random_string/random_string.dart';
 import 'package:spend_spent_spent/settings/models/user.dart';
 import 'package:spend_spent_spent/utils/stringUtils.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class AddUserDialog extends StatefulWidget {
   final Function saveUser;
@@ -52,36 +53,36 @@ class AddUserDialogState extends State<AddUserDialog> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Email'),
+          Text(context.l10n.settingsEmail),
           Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: TextField(
-              decoration: const InputDecoration(hintText: 'j.doe@example.org'),
+              decoration: InputDecoration(hintText: context.l10n.settingsEmailHint),
               controller: emailController,
             ),
           ),
-          const Text('First name'),
+          Text(context.l10n.settingsFirstName),
           Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: TextField(
-              decoration: const InputDecoration(hintText: 'John'),
+              decoration: InputDecoration(hintText: context.l10n.settingsFirstNameHint),
               controller: firstNameController,
             ),
           ),
-          const Text('Last name'),
+          Text(context.l10n.settingsLastName),
           Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: TextField(
-              decoration: const InputDecoration(hintText: 'Doe'),
+              decoration: InputDecoration(hintText: context.l10n.settingsLastNameHint),
               controller: lastNameController,
             ),
           ),
-          const Text('Password'),
+          Text(context.l10n.settingsPassword),
           Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: TextField(controller: passwordController),
           ),
-          TextButton(onPressed: randomPassword, child: const Text('Generate password')),
+          TextButton(onPressed: randomPassword, child: Text(context.l10n.settingsGeneratePassword)),
           const Spacer(),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -90,9 +91,9 @@ class AddUserDialogState extends State<AddUserDialog> {
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                child: Text('Cancel', style: TextStyle(color: Colors.grey[850])),
+                child: Text(context.l10n.cancel, style: TextStyle(color: Colors.grey[850])),
               ),
-              TextButton(onPressed: () => addUser(context), child: const Text('Save')),
+              TextButton(onPressed: () => addUser(context), child: Text(context.l10n.save)),
             ],
           ),
         ],

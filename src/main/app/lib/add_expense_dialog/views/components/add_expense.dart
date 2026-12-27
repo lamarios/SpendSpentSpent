@@ -22,6 +22,7 @@ import 'package:spend_spent_spent/icons.dart';
 import 'package:spend_spent_spent/sss_files/views/components/sss_file_listener.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
 import 'package:spend_spent_spent/utils/views/components/repeated_icons.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 const LOCATION_TIMEOUT = 10;
 
@@ -288,7 +289,7 @@ class AddExpense extends StatelessWidget {
                                                         }
                                                       }
                                                     : null,
-                                                child: const Text('Save'),
+                                                child: Text(context.l10n.save),
                                               ),
                                             ),
                                           ],

@@ -13,6 +13,7 @@ import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/icons.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
 import 'package:spend_spent_spent/utils/views/components/expense_image.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class GuessCategoryDialog extends StatelessWidget {
   final SharedMediaFile file;
@@ -50,7 +51,7 @@ class GuessCategoryDialog extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     spacing: 8,
-                    children: [Icon(Icons.auto_awesome), Text('Analyzing image...')],
+                    children: [Icon(Icons.auto_awesome), Text(context.l10n.addExpenseAnalyzingImage)],
                   ),
                 ],
               ),
@@ -67,7 +68,7 @@ class GuessCategoryDialog extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Center(child: Icon(Icons.sentiment_dissatisfied, size: 50, color: colors.secondary)),
-                  Text('Picture guessing failed, check the server logs'),
+                  Text(context.l10n.addExpenseGuessFailed),
                 ],
               ),
             );
@@ -120,7 +121,7 @@ class GuessCategoryDialog extends StatelessWidget {
                   ),
                 ],
                 Gap(20),
-                Text('Select category'),
+                Text(context.l10n.addExpenseSelectCategory),
                 SizedBox(
                   height: 50,
                   child: ListView(
@@ -178,7 +179,7 @@ class GuessCategoryDialog extends StatelessWidget {
                           Navigator.of(context).pop();
                           AddExpense.showDialog(context, expense: expense);
                         },
-                  label: Text('Add expense'),
+                  label: Text(context.l10n.addExpenseAddExpense),
                   icon: Icon(Icons.add),
                 ),
               ],

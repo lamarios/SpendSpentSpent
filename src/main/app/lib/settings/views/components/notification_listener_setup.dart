@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:material_loading_indicator/loading_indicator.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/settings/state/notification_listener_settings.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class NotificationListenerSetup extends StatelessWidget {
   const NotificationListenerSetup({super.key});
@@ -23,24 +24,25 @@ class NotificationListenerSetup extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.all(16.0),
-                  child: Text(
-                    'SpendSpentSpent can listen to the notifications on your phone and detect if it could be logged as an expense. The app will then send you a notification and by tapping it you can add an expense.\n\nNo notification data is ever sent to the server you\'re using, ALL the processing is done locally.',
-                  ),
+                  child: Text(context.l10n.settingsNotificationListenerExplanation(context.l10n.appTitle)),
                 ),
                 SwitchListTile(
                   value: state.enabled,
                   onChanged: cubit.enable,
-                  title: Text('Watch device notifications for possible expenses'),
+                  title: Text(context.l10n.settingsNotificationListenerWatch),
                 ),
                 Gap(16),
                 Padding(
                   padding: const EdgeInsets.only(left: 16.0),
-                  child: Text('Notifications caught by SpendSpentSpent', style: textTheme.bodyLarge),
+                  child: Text(
+                    context.l10n.settingsNotificationListenerCaught(context.l10n.appTitle),
+                    style: textTheme.bodyLarge,
+                  ),
                 ),
                 !state.loading && state.history.isEmpty
                     ? Padding(
                         padding: const EdgeInsets.all(32.0),
-                        child: Text('No relevant notifications caught by SpendSpentSpent yet'),
+                        child: Text(context.l10n.settingsNotificationListenerEmpty(context.l10n.appTitle)),
                       )
                     : Expanded(
                         child: ListView.builder(
@@ -52,7 +54,7 @@ class NotificationListenerSetup extends StatelessWidget {
                                   : FilledButton.tonal(
                                       key: ValueKey('add-more'),
                                       onPressed: () => cubit.loadMore(),
-                                      child: Text('Load more'),
+                                      child: Text(context.l10n.settingsNotificationListenerLoadMore),
                                     );
                             }
 
@@ -69,7 +71,9 @@ class NotificationListenerSetup extends StatelessWidget {
                                   Text(h.appName ?? h.package ?? ''),
                                 ],
                               ),
-                              subtitle: Text('Amount found: ${formatCurrency(h.amountFound)}'),
+                              subtitle: Text(
+                                context.l10n.settingsNotificationListenerAmountFound(formatCurrency(h.amountFound)),
+                              ),
                               leading: h.icon != null
                                   ? Image.memory(h.icon!, width: 50, height: 50, fit: BoxFit.contain)
                                   : SizedBox(width: 50, height: 50),
@@ -78,7 +82,7 @@ class NotificationListenerSetup extends StatelessWidget {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
-                                    Text('Ignore app'),
+                                    Text(context.l10n.settingsNotificationListenerIgnoreApp),
                                     SizedBox(
                                       height: 40,
                                       child: FittedBox(

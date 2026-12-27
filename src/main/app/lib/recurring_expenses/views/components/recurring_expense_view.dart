@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/icons.dart';
 import 'package:spend_spent_spent/recurring_expenses/models/recurring_expense.dart';
@@ -45,12 +46,12 @@ class RecurringExpenseViewState extends State<RecurringExpenseView> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete recurring expense ?'),
-        content: const Text('This will delete the scheduling of the expense, existing expenses won\'t be deleted.'),
+        title: Text(context.l10n.recurringDeleteTitle),
+        content: Text(context.l10n.recurringDeleteMessage),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel', style: TextStyle(color: colors.secondary)),
+            child: Text(context.l10n.cancel, style: TextStyle(color: colors.secondary)),
           ),
           TextButton(
             onPressed: () async {
@@ -59,7 +60,7 @@ class RecurringExpenseViewState extends State<RecurringExpenseView> {
               Navigator.pop(context);
               Navigator.pop(context);
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(context.l10n.delete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -181,7 +182,7 @@ class RecurringExpenseViewState extends State<RecurringExpenseView> {
                         Visibility(
                           visible: widget.expense.lastOccurrence != null,
                           child: Text(
-                            'Last: ${widget.expense.lastOccurrence ?? ''}',
+                            context.l10n.recurringLastOccurrence(widget.expense.lastOccurrence ?? ''),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 15,
@@ -193,7 +194,7 @@ class RecurringExpenseViewState extends State<RecurringExpenseView> {
                         Visibility(
                           visible: widget.expense.nextOccurrence != null,
                           child: Text(
-                            'Next: ${widget.expense.nextOccurrence ?? ''}',
+                            context.l10n.recurringNextOccurrence(widget.expense.nextOccurrence ?? ''),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 15,

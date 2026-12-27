@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:dart_jsonwebtoken/dart_jsonwebtoken.dart';
 import 'package:flutter/services.dart';
@@ -19,12 +20,16 @@ import 'package:spend_spent_spent/identity/states/username_password.dart';
 import 'package:spend_spent_spent/notification_listener/notification_event_listener.dart';
 import 'package:spend_spent_spent/notification_listener/states/notification_tapped.dart';
 import 'package:spend_spent_spent/settings/models/user.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 import 'image_picker_mock.dart';
 import 'mock_socket_username_password_cubit.dart';
 import 'path_provider.dart';
 
 final String validServerUrl = 'http://localhost:123';
+
+/// The strings the widgets under test show, to find them on screen.
+final l10n = lookupAppLocalizations(const Locale('en'));
 
 final imagePickerMock = ImagePickerMock();
 
@@ -36,13 +41,11 @@ const testUser = User(
   isAdmin: true,
 );
 
-
 Future<void> setupTests({bool withConfig = true, bool loggedIn = false, List<Category>? categories}) async {
   Logger.root.level = Level.ALL;
   Logger.root.onRecord.listen((record) {
     print('${record.level.name}: ${record.time}: ${record.message}');
   });
-
 
   PathProviderPlatform.instance = FakePathProviderPlatform();
 
@@ -102,7 +105,6 @@ Future<void> setupTests({bool withConfig = true, bool loggedIn = false, List<Cat
     final config = Config.fromJson(jsonDecode(loadFixture('valid_server_config.json')));
   }
 */
-
 }
 
 String loadFixture(String name) {

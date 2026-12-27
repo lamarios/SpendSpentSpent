@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spend_spent_spent/households/models/household_enums.dart';
 import 'package:spend_spent_spent/households/views/components/member_colored_container.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class MemberColor extends StatelessWidget {
   final HouseholdColor value;
@@ -31,7 +32,7 @@ class MemberColor extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          Text('Select color'),
+          Text(context.l10n.householdSelectColor),
           Wrap(
             spacing: 8,
             runSpacing: 8,

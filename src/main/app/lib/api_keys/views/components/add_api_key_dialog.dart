@@ -4,18 +4,18 @@ import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
 import 'package:spend_spent_spent/api_keys/states/add_key_state.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 enum KeyExpiryPreset {
-  days7(7, '7 days'),
-  days30(30, '30 days'),
-  days60(60, '60 days'),
-  days90(90, '90 days'),
-  never(null, 'Never');
+  days7(7),
+  days30(30),
+  days60(60),
+  days90(90),
+  never(null);
 
   final int? days;
-  final String label;
 
-  const KeyExpiryPreset(this.days, this.label);
+  const KeyExpiryPreset(this.days);
 }
 
 class AddApiKeyDialog extends StatelessWidget {
@@ -40,11 +40,11 @@ class AddApiKeyDialog extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Key name'),
+                Text(context.l10n.apiKeysKeyName),
                 Gap(4),
                 TextFormField(controller: cubit.controller),
                 Gap(16),
-                Text('Expiry'),
+                Text(context.l10n.apiKeysExpiry),
                 Gap(4),
                 DropdownMenu<KeyExpiryPreset>(
                   initialSelection: state.expiry,
@@ -54,8 +54,11 @@ class AddApiKeyDialog extends StatelessWidget {
                         (e) => DropdownMenuEntry<KeyExpiryPreset>(
                           value: e,
                           label: e != KeyExpiryPreset.never
-                              ? '${e.label} (${DateFormat.yMMMd().format(DateTime.now().add(Duration(days: e.days!)))})'
-                              : '${e.label} (Not recommended)',
+                              ? context.l10n.apiKeysExpiryDaysWithDate(
+                                  e.days!,
+                                  DateFormat.yMMMd().format(DateTime.now().add(Duration(days: e.days!))),
+                                )
+                              : context.l10n.apiKeysExpiryNeverNotRecommended,
                         ),
                       )
                       .toList(),
@@ -68,7 +71,7 @@ class AddApiKeyDialog extends StatelessWidget {
                           Navigator.of(context).pop(state);
                         },
                   icon: Icon(Icons.add),
-                  label: Text('Add'),
+                  label: Text(context.l10n.add),
                 ),
               ],
             ),

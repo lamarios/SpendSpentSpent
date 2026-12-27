@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:spend_spent_spent/api_keys/models/api_key.dart';
 import 'package:spend_spent_spent/api_keys/states/api_key_management.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 final _df = DateFormat.yMMMd().add_Hms();
 
@@ -23,8 +24,8 @@ class ApiKeyView extends StatelessWidget {
         onPressed: () {
           okCancelDialog(
             context,
-            title: 'Delete Key',
-            content: Text('This is not reversible.'),
+            title: context.l10n.apiKeysDeleteTitle,
+            content: Text(context.l10n.apiKeysDeleteContent),
             onOk: () {
               context.read<ApiKeyManagementCubit>().deleteKey(apiKey);
             },
@@ -38,19 +39,21 @@ class ApiKeyView extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('Expires: '),
+              Text(context.l10n.apiKeysExpires),
               Expanded(
                 child: Text(
                   apiKey.expiryDate != null
                       ? _df.format(DateTime.fromMillisecondsSinceEpoch(apiKey.expiryDate!))
-                      : 'Never',
+                      : context.l10n.apiKeysNever,
                   style: textTheme.bodyMedium?.copyWith(color: apiKey.expiryDate == null ? colors.error : null),
                 ),
               ),
             ],
           ),
           Text(
-            'Last used: ${apiKey.lastUsed != null ? _df.format(DateTime.fromMillisecondsSinceEpoch(apiKey.lastUsed!)) : 'Never'}',
+            apiKey.lastUsed != null
+                ? context.l10n.apiKeysLastUsed(_df.format(DateTime.fromMillisecondsSinceEpoch(apiKey.lastUsed!)))
+                : context.l10n.apiKeysLastUsedNever,
           ),
         ],
       ),

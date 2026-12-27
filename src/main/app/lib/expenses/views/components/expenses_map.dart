@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_heatmap/flutter_map_heatmap.dart';
@@ -35,7 +36,11 @@ class ExpensesMap extends StatelessWidget {
                       children: [
                         Icon(Icons.map_outlined, size: 100),
                         Gap(24),
-                        Text('No expenses', textAlign: TextAlign.center, style: textTheme.titleLarge),
+                        Text(
+                          context.l10n.expensesMapNoExpenses,
+                          textAlign: TextAlign.center,
+                          style: textTheme.titleLarge,
+                        ),
                       ],
                     )
                   : Padding(
@@ -104,7 +109,7 @@ class ExpensesMap extends StatelessWidget {
                                 child: SwitchListTile(
                                   value: state.showHeatmap,
                                   visualDensity: VisualDensity.compact,
-                                  title: Text('Heatmap', textAlign: TextAlign.right),
+                                  title: Text(context.l10n.expensesMapHeatmap, textAlign: TextAlign.right),
                                   onChanged: cubit.setHeatmap,
                                 ),
                               ),
@@ -113,7 +118,7 @@ class ExpensesMap extends StatelessWidget {
                                 child: SwitchListTile(
                                   value: state.showAmounts,
                                   visualDensity: VisualDensity.compact,
-                                  title: Text('Amounts', textAlign: TextAlign.right),
+                                  title: Text(context.l10n.expensesMapAmounts, textAlign: TextAlign.right),
                                   onChanged: cubit.setAmounts,
                                 ),
                               ),

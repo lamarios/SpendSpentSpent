@@ -9,6 +9,9 @@ import 'package:spend_spent_spent/identity/states/username_password.dart';
 import 'package:spend_spent_spent/recurring_expenses/state/recurring_expenses.dart';
 import 'package:spend_spent_spent/router.dart';
 import 'package:spend_spent_spent/settings/state/app_settings.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
+
+const testLocalizationsDelegates = [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates];
 
 /// With their type arguments, the cubits are looked up by their type.
 List<BlocProvider> _providers() => [
@@ -30,8 +33,8 @@ class TestSetup extends StatelessWidget {
     return MultiBlocProvider(
       providers: _providers(),
       child: MaterialApp(
-        // localizationsDelegates: AppLocalizations.localizationsDelegates,
-        // supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: StackRouterScope(
           controller: AppRouter(),
           stateHash: 0,
@@ -52,8 +55,8 @@ class DeepLinkTestSetup extends StatelessWidget {
     return MultiBlocProvider(
       providers: _providers(),
       child: MaterialApp.router(
-        // localizationsDelegates: AppLocalizations.localizationsDelegates,
-        // supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: AppRouter().config(deepLinkBuilder: (deepLink) => DeepLink.single(route)),
       ),
     );
@@ -69,7 +72,11 @@ class RouterTestSetup extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: _providers(),
-      child: MaterialApp.router(routerConfig: router.config()),
+      child: MaterialApp.router(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router.config(),
+      ),
     );
   }
 }

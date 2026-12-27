@@ -6,23 +6,24 @@ import 'package:motor/motor.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/utils/states/month_picker.dart';
 import 'package:spend_spent_spent/utils/views/components/conditional_wrapper.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 const double _borderRadius = 20;
 const double _arrowSizes = 44;
-const List<String> _monthNames = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
+String _monthName(AppLocalizations l10n, int month) => switch (month) {
+  1 => l10n.commonMonthJanuary,
+  2 => l10n.commonMonthFebruary,
+  3 => l10n.commonMonthMarch,
+  4 => l10n.commonMonthApril,
+  5 => l10n.commonMonthMay,
+  6 => l10n.commonMonthJune,
+  7 => l10n.commonMonthJuly,
+  8 => l10n.commonMonthAugust,
+  9 => l10n.commonMonthSeptember,
+  10 => l10n.commonMonthOctober,
+  11 => l10n.commonMonthNovember,
+  _ => l10n.commonMonthDecember,
+};
 
 class MonthPicker extends StatelessWidget {
   final DateTime firstDate;
@@ -128,7 +129,7 @@ class MonthPicker extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
                                     Text(state.selectedYear.toString(), style: textTheme.displaySmall),
-                                    Text('Selected: ${monthFormatter.format(state.selected)}'),
+                                    Text(context.l10n.commonMonthPickerSelected(monthFormatter.format(state.selected))),
                                   ],
                                 ),
                               ),
@@ -178,8 +179,14 @@ class MonthPicker extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.end,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          TextButton(onPressed: () => Navigator.of(context).pop(null), child: Text('Cancel')),
-                          TextButton(onPressed: () => Navigator.of(context).pop(state.selected), child: Text('Select')),
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(null),
+                            child: Text(context.l10n.cancel),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.of(context).pop(state.selected),
+                            child: Text(context.l10n.commonSelect),
+                          ),
                         ],
                       ),
                       Gap(8),
@@ -237,7 +244,7 @@ class _Month extends StatelessWidget {
                 children: [child, belowDateWidget!],
               ),
               child: Text(
-                _monthNames[month - 1],
+                _monthName(context.l10n, month),
                 style: textTheme.bodyMedium?.copyWith(
                   color: selected
                       ? colors.onPrimaryContainer

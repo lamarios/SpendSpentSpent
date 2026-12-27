@@ -6,6 +6,7 @@ import 'package:notification_listener_service/notification_listener_service.dart
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/notification_listener/foreground_task_handler.dart';
 import 'package:spend_spent_spent/notification_listener/states/notification_tapped.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 @pragma('vm:entry-point')
 void startCallback() {
@@ -98,12 +99,12 @@ class NotificationEventListener {
   }
 
   void _initService() {
+    final l10n = l10nWithoutContext();
     FlutterForegroundTask.init(
       androidNotificationOptions: AndroidNotificationOptions(
         channelId: 'foreground_service',
-        channelName: 'Notification listener foreground server',
-        channelDescription:
-            'This notification appears when SpendSpentSpent is monitoring your notifications to get new expenses.',
+        channelName: l10n.notificationsForegroundChannelName,
+        channelDescription: l10n.notificationsForegroundChannelDescription,
         onlyAlertOnce: true,
       ),
       iosNotificationOptions: const IOSNotificationOptions(showNotification: false, playSound: false),
@@ -143,6 +144,7 @@ class NotificationEventListener {
       await FlutterForegroundTask.stopService();
     }
 
+    final l10n = l10nWithoutContext();
     return FlutterForegroundTask.startService(
       // You can manually specify the foregroundServiceType for the service
       // to be started, as shown in the comment below.
@@ -150,8 +152,8 @@ class NotificationEventListener {
       //   ForegroundServiceTypes.dataSync,
       //   ForegroundServiceTypes.remoteMessaging,
       // ],
-      notificationTitle: 'Monitoring notifications',
-      notificationText: 'SpendSpentSpent will watch for notifications and try to find expenses in it',
+      notificationTitle: l10n.notificationsMonitoringTitle,
+      notificationText: l10n.notificationsMonitoringText,
       // notificationIcon: NotificationIcon(metaDataName: "ic_launcher_foreground"),
       notificationInitialRoute: '/',
       serviceTypes: [ForegroundServiceTypes.specialUse],

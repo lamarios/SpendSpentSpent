@@ -7,6 +7,7 @@ import 'package:spend_spent_spent/api_keys/views/components/add_api_key_dialog.d
 import 'package:spend_spent_spent/api_keys/views/components/api_key.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
 import 'package:spend_spent_spent/utils/views/components/error_listener.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class ManageApiKeys extends StatelessWidget {
   const ManageApiKeys({super.key});
@@ -34,10 +35,7 @@ class ManageApiKeys extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Text(
-                          'API Keys can be used to access your data using the api or the MCP server',
-                          style: textTheme.titleMedium,
-                        ),
+                        child: Text(context.l10n.apiKeysDescription, style: textTheme.titleMedium),
                       ),
                       Expanded(
                         child: ListView.separated(
@@ -62,13 +60,13 @@ class ManageApiKeys extends StatelessWidget {
                         if (context.mounted) {
                           okCancelDialog(
                             context,
-                            title: 'API key created',
+                            title: context.l10n.apiKeysCreatedTitle,
                             showCancel: false,
                             content: Column(
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Text('This is the only time you will see the API key, make sure to make a copy of it'),
+                                Text(context.l10n.apiKeysCreatedWarning),
                                 Row(
                                   children: [
                                     Expanded(child: TextFormField(readOnly: true, initialValue: createdKey.apiKey)),
@@ -78,7 +76,7 @@ class ManageApiKeys extends StatelessWidget {
                                         if (context.mounted) {
                                           ScaffoldMessenger.of(
                                             context,
-                                          ).showSnackBar(SnackBar(content: Text('API key copied to the clipboard')));
+                                          ).showSnackBar(SnackBar(content: Text(context.l10n.apiKeysCopied)));
                                         }
                                       },
                                       icon: Icon(Icons.copy),

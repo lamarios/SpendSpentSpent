@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nock/nock.dart';
+import '../helper_widget/test_app_setup_widget.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:spend_spent_spent/categories/models/category.dart';
 import 'package:spend_spent_spent/categories/state/categories.dart';
 import 'package:spend_spent_spent/expenses/state/last_expense.dart';
@@ -170,7 +172,11 @@ class _App extends StatelessWidget {
         BlocProvider(create: (context) => getIt.get<HouseholdCubit>()),
         BlocProvider(create: (context) => getIt.get<NotificationTappedCubit>()),
       ],
-      child: MaterialApp.router(routerConfig: router.config()),
+      child: MaterialApp.router(
+        localizationsDelegates: testLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router.config(),
+      ),
     );
   }
 }

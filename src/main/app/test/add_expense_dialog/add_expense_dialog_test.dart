@@ -52,8 +52,8 @@ void main() {
     await tester.pumpAndSettle();
 
     var dialog = find.byType(ExpenseNoteDialog);
-    var ok = find.text('Ok');
-    var cancel = find.text('Cancel');
+    var ok = find.text(l10n.addExpenseNoteOk);
+    var cancel = find.text(l10n.cancel);
 
     expect(dialog, findsOneWidget);
 
@@ -123,7 +123,7 @@ void main() {
     var dialog = find.byType(ExpenseFileManagement);
     expect(dialog, findsOneWidget);
 
-    var pickFromGallery = find.text('Pick from gallery');
+    var pickFromGallery = find.text(l10n.filesPickFromGallery);
 
     expect(pickFromGallery, findsOneWidget);
 
@@ -238,7 +238,7 @@ void main() {
     final categoryIcon = find.text(iconMap['google']!);
     expect(categoryIcon, findsAtLeastNWidgets(1));
 
-    final saveButton = find.ancestor(of: find.text('Save'), matching: find.byType(FilledButton));
+    final saveButton = find.ancestor(of: find.text(l10n.save), matching: find.byType(FilledButton));
     expect(saveButton, findsOneWidget);
 
     FilledButton saveButtonWidget = tester.widget(saveButton);

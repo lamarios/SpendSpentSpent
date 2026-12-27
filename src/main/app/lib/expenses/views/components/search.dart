@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
@@ -36,7 +37,7 @@ class Search extends StatelessWidget {
 
     final dates = await showDateRangePicker(
       context: context,
-      saveText: 'Search',
+      saveText: context.l10n.expensesSearch,
       firstDate: firstDate,
       lastDate: lastDate,
       initialDateRange: DateTimeRange(start: initial.start, end: initial.end),
@@ -163,7 +164,7 @@ class Search extends StatelessWidget {
                       child: TextField(
                         controller: cubit.noteController,
                         autocorrect: false,
-                        decoration: const InputDecoration(hintText: "Search"),
+                        decoration: InputDecoration(hintText: context.l10n.expensesSearch),
                       ),
                     ),
                   ],

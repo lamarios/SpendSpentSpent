@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/notification_listener/models/parsed_notification.dart';
 import 'package:spend_spent_spent/notification_listener/notification_event_listener.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class ForegroundTaskHandler extends TaskHandler {
   FlutterLocalNotificationsPlugin? flutterLocalNotificationsPlugin;
@@ -84,10 +85,11 @@ class ForegroundTaskHandler extends TaskHandler {
 
         if (amount != null && !appIgnored) {
           print('Found amount $amount, sending notification');
-          const AndroidNotificationDetails androidNotificationDetails = AndroidNotificationDetails(
+          final l10n = l10nWithoutContext();
+          final AndroidNotificationDetails androidNotificationDetails = AndroidNotificationDetails(
             'sss_suggested_expenses',
-            'Suggested expenses',
-            channelDescription: 'SpendSpentSpent will suggest expenses based on your other app notifications',
+            l10n.notificationsSuggestedExpensesChannelName,
+            channelDescription: l10n.notificationsSuggestedExpensesChannelDescription,
             ticker: 'ticker',
             icon: "@mipmap/ic_launcher_foreground",
           );
@@ -114,11 +116,11 @@ class ForegroundTaskHandler extends TaskHandler {
             print('Failed to write parsed notification: $e');
           }
 
-          const NotificationDetails notificationDetails = NotificationDetails(android: androidNotificationDetails);
+          final NotificationDetails notificationDetails = NotificationDetails(android: androidNotificationDetails);
           await flutterLocalNotificationsPlugin?.show(
             id: DateTime.now().secondsSinceEpoch,
-            title: 'Add expense ?',
-            body: 'Expense detected: ${formatCurrency(amount)}, tap to add',
+            title: l10n.notificationsAddExpenseTitle,
+            body: l10n.notificationsExpenseDetectedBody(formatCurrency(amount)),
             notificationDetails: notificationDetails,
             payload: '$amount',
           );

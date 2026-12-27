@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:spend_spent_spent/utils/views/components/switcher.dart';
 
 @RoutePage()
@@ -17,7 +18,7 @@ class MiddleColumnTab extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 16.0),
               child: Switcher(
-                labels: ['Normal', 'Recurring'],
+                labels: [context.l10n.homeTabNormal, context.l10n.homeTabRecurring],
                 onSelect: (index) => controller.animateTo(index),
                 selected: controller.index,
               ),

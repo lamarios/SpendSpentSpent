@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nock/nock.dart';
+import '../helper_widget/test_app_setup_widget.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:spend_spent_spent/categories/models/category.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/recurring_expenses/state/add_recurring_expense.dart';
@@ -232,6 +234,8 @@ void main() {
     Future<void> show(WidgetTester tester, DateTime? firstOccurrence) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Step2(
               type: 2,
@@ -250,21 +254,21 @@ void main() {
       final next = DateTime.now().add(const Duration(days: 40));
       await show(tester, DateTime(next.year, next.month, 1));
 
-      expect(find.text('First payment'), findsOneWidget);
+      expect(find.text(l10n.recurringFirstPayment), findsOneWidget);
       expect(find.text('${next.year}-${next.month.toString().padLeft(2, '0')}-01'), findsOneWidget);
-      expect(find.textContaining('Already past'), findsNothing);
+      expect(find.text(l10n.recurringFirstPaymentPast), findsNothing);
     });
 
     testWidgets('says when a past one is added', (tester) async {
       await show(tester, DateTime.now().subtract(const Duration(days: 40)));
 
-      expect(find.textContaining('Already past'), findsOneWidget);
+      expect(find.text(l10n.recurringFirstPaymentPast), findsOneWidget);
     });
 
     testWidgets('is hidden until the schedule is complete', (tester) async {
       await show(tester, null);
 
-      expect(find.text('First payment'), findsNothing);
+      expect(find.text(l10n.recurringFirstPayment), findsNothing);
     });
   });
 }

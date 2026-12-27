@@ -2,6 +2,7 @@ import 'package:after_layout/after_layout.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/settings/models/user.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class EditProfile extends StatefulWidget {
   final Function onProfileSaved;
@@ -25,6 +26,8 @@ class EditProfileState extends State<EditProfile> with AfterLayoutMixin {
   }
 
   savePassword() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final savedMessage = context.l10n.settingsProfileSaved;
     User user = await service.getCurrentUser();
     user = user.copyWith(firstName: firstNameController.text, lastName: lastNameController.text);
 
@@ -32,7 +35,7 @@ class EditProfileState extends State<EditProfile> with AfterLayoutMixin {
 
     widget.onProfileSaved();
 
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Profile saved")));
+    messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
   }
 
   valueChanged() {
@@ -49,16 +52,19 @@ class EditProfileState extends State<EditProfile> with AfterLayoutMixin {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('First name'),
+            Text(context.l10n.settingsFirstName),
             TextField(controller: firstNameController),
-            const Padding(padding: EdgeInsets.only(top: 20.0), child: Text('Last name')),
+            Padding(padding: const EdgeInsets.only(top: 20.0), child: Text(context.l10n.settingsLastName)),
             TextField(controller: lastNameController),
             Padding(
               padding: const EdgeInsets.only(top: 30.0),
               child: Row(
                 children: [
                   Expanded(
-                    child: FilledButton.tonal(onPressed: !canSave ? null : savePassword, child: const Text('Save')),
+                    child: FilledButton.tonal(
+                      onPressed: !canSave ? null : savePassword,
+                      child: Text(context.l10n.save),
+                    ),
                   ),
                 ],
               ),

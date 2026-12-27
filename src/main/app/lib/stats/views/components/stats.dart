@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:material_loading_indicator/loading_indicator.dart';
@@ -44,7 +45,7 @@ class StatsView extends StatelessWidget {
                             Icon(Icons.arrow_forward, size: 100),
                             Gap(24),
                             Text(
-                              'No categories yet. Go back to the middle screen.',
+                              context.l10n.statsNoCategories,
                               textAlign: TextAlign.center,
                               style: textTheme.titleLarge,
                             ),

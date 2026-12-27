@@ -2,16 +2,23 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/recurring_expenses/state/add_recurring_expense.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
-const Map<int, String> TYPES = {0: 'Daily', 1: 'Weekly', 2: 'Monthly', 3: 'Yearly'};
-const Map<int, String> WEEKLY_PARAMS = {
-  2: 'Monday',
-  3: 'Tuesday',
-  4: 'Wednesday',
-  5: 'Thursday',
-  6: 'Friday',
-  7: 'Saturday',
-  1: 'Sunday',
+Map<int, String> recurringTypes(AppLocalizations l10n) => {
+  0: l10n.recurringDaily,
+  1: l10n.recurringWeekly,
+  2: l10n.recurringMonthly,
+  3: l10n.recurringYearly,
+};
+
+Map<int, String> weeklyParams(AppLocalizations l10n) => {
+  2: l10n.recurringMonday,
+  3: l10n.recurringTuesday,
+  4: l10n.recurringWednesday,
+  5: l10n.recurringThursday,
+  6: l10n.recurringFriday,
+  7: l10n.recurringSaturday,
+  1: l10n.recurringSunday,
 };
 const Map<int, String> MONTHLY_PARAMS = {
   1: '1',
@@ -43,19 +50,19 @@ const Map<int, String> MONTHLY_PARAMS = {
   27: '27',
   28: '28',
 };
-const Map<int, String> YEARLY_PARAMS = {
-  0: 'January',
-  1: 'February',
-  2: 'March',
-  3: 'April',
-  4: 'May',
-  5: 'June',
-  6: 'July',
-  7: 'August',
-  8: 'September',
-  9: 'October',
-  10: 'November',
-  11: 'December',
+Map<int, String> yearlyParams(AppLocalizations l10n) => {
+  0: l10n.commonMonthJanuary,
+  1: l10n.commonMonthFebruary,
+  2: l10n.commonMonthMarch,
+  3: l10n.commonMonthApril,
+  4: l10n.commonMonthMay,
+  5: l10n.commonMonthJune,
+  6: l10n.commonMonthJuly,
+  7: l10n.commonMonthAugust,
+  8: l10n.commonMonthSeptember,
+  9: l10n.commonMonthOctober,
+  10: l10n.commonMonthNovember,
+  11: l10n.commonMonthDecember,
 };
 
 class Step2 extends StatelessWidget {
@@ -96,10 +103,10 @@ class Step2 extends StatelessWidget {
     }
   }
 
-  Map<int, String> get typeParams => switch (type) {
-    1 => WEEKLY_PARAMS,
+  Map<int, String> typeParams(AppLocalizations l10n) => switch (type) {
+    1 => weeklyParams(l10n),
     2 => MONTHLY_PARAMS,
-    3 => YEARLY_PARAMS,
+    3 => yearlyParams(l10n),
     _ => {},
   };
 
@@ -112,7 +119,7 @@ class Step2 extends StatelessWidget {
         children: [
           if (!scheduleEditable)
             Text(
-              'The schedule can only be changed with a newer server',
+              context.l10n.recurringScheduleNeedsNewerServer,
               textAlign: TextAlign.center,
               style: TextStyle(color: colors.secondary, fontSize: 12),
             ),
@@ -121,7 +128,7 @@ class Step2 extends StatelessWidget {
             child: Wrap(
               spacing: 8.0,
               runSpacing: 4,
-              children: TYPES
+              children: recurringTypes(context.l10n)
                   .map(
                     (index, e) => MapEntry(
                       index,
@@ -158,7 +165,7 @@ class Step2 extends StatelessWidget {
               child: Wrap(
                 spacing: 8.0,
                 runSpacing: 4,
-                children: typeParams
+                children: typeParams(context.l10n)
                     .map(
                       (index, e) => MapEntry(
                         index,
@@ -193,7 +200,10 @@ class Step2 extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(editing ? 'Next payment' : 'First payment', style: TextStyle(color: colors.secondary)),
+                Text(
+                  editing ? context.l10n.recurringNextPayment : context.l10n.recurringFirstPayment,
+                  style: TextStyle(color: colors.secondary),
+                ),
                 // an older server keeps it, so it can't be chosen
                 if (scheduleEditable)
                   TextButton(
@@ -210,7 +220,7 @@ class Step2 extends StatelessWidget {
             if (firstOccurrence!.isBefore(DateUtils.dateOnly(DateTime.now())))
               Text(
                 // the background job runs every 100 minutes
-                'Already past, the payments up to today are added within two hours',
+                context.l10n.recurringFirstPaymentPast,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: colors.secondary, fontSize: 12),
               ),

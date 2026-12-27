@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -22,17 +23,17 @@ class ExpenseView extends StatelessWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete Expense ?'),
-        content: const Text('This will only delete this expense, it is not recoverable.'),
+        title: Text(context.l10n.expensesDeleteTitle),
+        content: Text(context.l10n.expensesDeleteMessage),
         actions: <Widget>[
           TextButton(
-            child: Text('Cancel', style: TextStyle(color: colors.secondary)),
+            child: Text(context.l10n.cancel, style: TextStyle(color: colors.secondary)),
             onPressed: () {
               Navigator.of(context).pop();
             },
           ),
           TextButton(
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(context.l10n.delete, style: const TextStyle(color: Colors.red)),
             onPressed: () {
               deleteExpense(context);
               Navigator.of(context).pop();

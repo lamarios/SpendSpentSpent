@@ -62,7 +62,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  final rowUndo = find.descendant(of: find.byType(DoneGroupRow), matching: find.text('Undo'));
+  final rowUndo = find.descendant(of: find.byType(DoneGroupRow), matching: find.text(l10n.noteCleanupUndo));
 
   NoteGroupCard card(WidgetTester tester, String title) =>
       tester.widget<NoteGroupCard>(find.ancestor(of: find.text(title).first, matching: find.byType(NoteGroupCard)));
@@ -70,18 +70,15 @@ void main() {
   testWidgets('Lists the groups, the first one open', (tester) async {
     await open(tester, [groceries, coffee, rent]);
 
-    expect(find.text('3 groups of similar notes · 8 spellings'), findsOneWidget);
-    expect(find.text('3 suggestions'), findsOneWidget);
+    expect(find.text(l10n.noteCleanupSummary(3, 8)), findsOneWidget);
+    expect(find.text(l10n.noteCleanupSuggestionCount(3)), findsOneWidget);
     expect(find.byType(NoteGroupCard), findsNWidgets(3));
     expect(card(tester, 'Groceries').open, true);
     expect(card(tester, 'Coffee').open, false);
     // the most used spelling is kept, the others merged into it
-    expect(find.text('Keep'), findsOneWidget);
-    expect(find.text('Use this'), findsNWidgets(2));
-    expect(
-      find.text('25 expenses will be renamed to “Groceries”. Their #tags and currency conversions stay as they are.'),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.noteCleanupKeep), findsOneWidget);
+    expect(find.text(l10n.noteCleanupUseThis), findsNWidgets(2));
+    expect(find.text(l10n.noteCleanupRenamePreview(25, 'Groceries')), findsOneWidget);
 
     await snap(name: 'note_cleanup_list', matchToGolden: true);
   });
@@ -99,13 +96,12 @@ void main() {
   testWidgets('Less sure spellings are left out until ticked', (tester) async {
     await open(tester, [coffee]);
 
-    expect(find.text('3 expenses · less sure'), findsOneWidget);
+    expect(find.text(l10n.noteCleanupVariantCountLessSure(3)), findsOneWidget);
     expect(
-      find.textContaining('4 expenses will be renamed to “Coffee”.'),
+      find.text(l10n.noteCleanupRenamePreviewUnticked(4, 'Coffee')),
       findsOneWidget,
-      reason: 'only the sure spelling is merged',
+      reason: 'only the sure spelling is merged, the unticked one is left out',
     );
-    expect(find.textContaining('Unticked spellings are left out.'), findsOneWidget);
 
     final merge = nock(validServerUrl).post('/API/Expense/notes/merge', {
       'categoryId': 1,
@@ -116,12 +112,9 @@ void main() {
 
     await tester.tap(find.text('Coffee beans').last);
     await tester.pumpAndSettle();
-    expect(
-      find.text('7 expenses will be renamed to “Coffee”. Their #tags and currency conversions stay as they are.'),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.noteCleanupRenamePreview(7, 'Coffee')), findsOneWidget);
 
-    await tester.tap(find.text('Merge'));
+    await tester.tap(find.text(l10n.noteCleanupMerge));
     await tester.pumpAndSettle();
     expect(merge.isDone, true);
   });
@@ -130,22 +123,22 @@ void main() {
     await open(tester, [groceries]);
 
     // keeping another spelling
-    await tester.tap(find.text('Use this').first);
+    await tester.tap(find.text(l10n.noteCleanupUseThis).first);
     await tester.pumpAndSettle();
-    expect(find.textContaining('43 expenses will be renamed to “groceries”.'), findsOneWidget);
+    expect(find.text(l10n.noteCleanupRenamePreview(43, 'groceries')), findsOneWidget);
 
     // typing a new name, every ticked spelling is renamed
     await tester.enterText(find.byType(TextField), 'Food shopping');
     await tester.pumpAndSettle();
-    expect(find.text('Keep'), findsNothing);
-    expect(find.textContaining('66 expenses will be renamed to “Food shopping”.'), findsOneWidget);
+    expect(find.text(l10n.noteCleanupKeep), findsNothing);
+    expect(find.text(l10n.noteCleanupRenamePreview(66, 'Food shopping')), findsOneWidget);
     await snap(name: 'note_cleanup_new_name', matchToGolden: true, from: find.byType(NoteGroupCard));
 
     // tags can't be added there
     await tester.enterText(find.byType(TextField), 'Food #shopping');
     await tester.pumpAndSettle();
-    expect(find.text("Tags stay on each expense, don't add any here"), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Merge')).onPressed, isNull);
+    expect(find.text(l10n.noteCleanupNoTags), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, l10n.noteCleanupMerge)).onPressed, isNull);
 
     final merge = nock(validServerUrl).post('/API/Expense/notes/merge', {
       'categoryId': 1,
@@ -156,7 +149,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'Food shopping');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Merge'));
+    await tester.tap(find.text(l10n.noteCleanupMerge));
     await tester.pumpAndSettle();
     expect(merge.isDone, true);
   });
@@ -167,8 +160,8 @@ void main() {
     await tester.tap(find.text('rent'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Nothing to rename. Tick at least one other spelling.'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Merge')).onPressed, isNull);
+    expect(find.text(l10n.noteCleanupNothingToRename), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, l10n.noteCleanupMerge)).onPressed, isNull);
   });
 
   testWidgets('A merged group can be undone', (tester) async {
@@ -181,16 +174,16 @@ void main() {
     })..reply(200, jsonEncode(mergeResult(2)));
     similarNotes([coffee]);
 
-    await tester.tap(find.text('Merge'));
+    await tester.tap(find.text(l10n.noteCleanupMerge));
     await tester.pumpAndSettle();
 
     expect(merge.isDone, true);
-    expect(find.text('Merged into “Groceries”'), findsOneWidget);
-    expect(find.text('2 expenses renamed'), findsOneWidget);
-    expect(find.text('2 expenses renamed to “Groceries”'), findsOneWidget, reason: 'confirmed in a snackbar');
+    expect(find.text(l10n.noteCleanupMergedInto('Groceries')), findsOneWidget);
+    expect(find.text(l10n.noteCleanupExpensesRenamed(2)), findsOneWidget);
+    expect(find.text(l10n.noteCleanupRenamedTo(2, 'Groceries')), findsOneWidget, reason: 'confirmed in a snackbar');
     // the next group is open
     expect(card(tester, 'Coffee').open, true);
-    expect(find.text('1 suggestion'), findsOneWidget);
+    expect(find.text(l10n.noteCleanupSuggestionCount(1)), findsOneWidget);
     await snap(name: 'note_cleanup_merged', matchToGolden: true);
 
     final undo = nock(validServerUrl).post('/API/Expense/notes/merge/undo', [
@@ -203,7 +196,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(undo.isDone, true);
-    expect(find.text('Merged into “Groceries”'), findsNothing);
+    expect(find.text(l10n.noteCleanupMergedInto('Groceries')), findsNothing);
     expect(find.byType(NoteGroupCard), findsNWidgets(2));
     // back where it was
     expect(
@@ -224,21 +217,21 @@ void main() {
         })
         .reply(200, jsonEncode(mergeResult(1)));
     similarNotes([]);
-    await tester.tap(find.text('Merge'));
+    await tester.tap(find.text(l10n.noteCleanupMerge));
     await tester.pumpAndSettle();
-    expect(find.text('Your notes are tidy'), findsOneWidget);
+    expect(find.text(l10n.noteCleanupTidyTitle), findsOneWidget);
 
     final undo = nock(validServerUrl).post('/API/Expense/notes/merge/undo', [
       {'id': 1, 'note': 'old 0'},
     ])..reply(200, '1');
     similarNotes([rent]);
 
-    await tester.tap(find.widgetWithText(SnackBarAction, 'Undo'));
+    await tester.tap(find.widgetWithText(SnackBarAction, l10n.noteCleanupUndo));
     await tester.pumpAndSettle();
 
     expect(undo.isDone, true);
     expect(find.byType(NoteGroupCard), findsOneWidget);
-    expect(find.text('Your notes are tidy'), findsNothing);
+    expect(find.text(l10n.noteCleanupTidyTitle), findsNothing);
   });
 
   testWidgets('A group kept separate can be undone', (tester) async {
@@ -249,12 +242,12 @@ void main() {
       'notes': ['Rent', 'rent'],
     })..reply(200, '7');
 
-    await tester.tap(find.text('Not the same'));
+    await tester.tap(find.text(l10n.noteCleanupNotTheSame));
     await tester.pumpAndSettle();
 
     expect(dismiss.isDone, true);
-    expect(find.text('Kept separate: Rent, rent'), findsOneWidget);
-    expect(find.text("Kept separate. It won't be suggested again."), findsOneWidget);
+    expect(find.text(l10n.noteCleanupKeptSeparate('Rent, rent')), findsOneWidget);
+    expect(find.text(l10n.noteCleanupKeptSeparateSnack), findsOneWidget);
     expect(card(tester, 'Groceries').open, true);
 
     final undo = nock(validServerUrl).delete('/API/Expense/notes/dismiss/7')..reply(200, 'true');
@@ -264,7 +257,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(undo.isDone, true);
-    expect(find.text('Kept separate: Rent, rent'), findsNothing);
+    expect(find.text(l10n.noteCleanupKeptSeparate('Rent, rent')), findsNothing);
     expect(find.byType(NoteGroupCard), findsNWidgets(2));
   });
 
@@ -283,16 +276,16 @@ void main() {
     })..reply(200, jsonEncode(mergeResult(4)));
     similarNotes([]);
 
-    await tester.tap(find.text('Accept all suggestions'));
+    await tester.tap(find.text(l10n.noteCleanupAcceptAll));
     await tester.pumpAndSettle();
 
     expect(mergeGroceries.isDone, true);
     expect(mergeCoffee.isDone, true);
-    expect(find.text('29 expenses renamed in 2 groups'), findsOneWidget);
-    expect(find.text('Merged into “Groceries”'), findsOneWidget);
-    expect(find.text('Merged into “Coffee”'), findsOneWidget);
-    expect(find.text('Your notes are tidy'), findsOneWidget);
-    expect(find.text('Accept all suggestions'), findsNothing);
+    expect(find.text(l10n.noteCleanupRenamedInGroups(29, 2)), findsOneWidget);
+    expect(find.text(l10n.noteCleanupMergedInto('Groceries')), findsOneWidget);
+    expect(find.text(l10n.noteCleanupMergedInto('Coffee')), findsOneWidget);
+    expect(find.text(l10n.noteCleanupTidyTitle), findsOneWidget);
+    expect(find.text(l10n.noteCleanupAcceptAll), findsNothing);
   });
 
   testWidgets('Groups can be filtered by category', (tester) async {
@@ -304,9 +297,9 @@ void main() {
     expect(find.byType(NoteGroupCard), findsOneWidget);
     expect(find.text('Rent'), findsWidgets);
     expect(card(tester, 'Rent').open, true, reason: 'the open group was filtered out');
-    expect(find.text('1 suggestion'), findsOneWidget);
+    expect(find.text(l10n.noteCleanupSuggestionCount(1)), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilterChip, 'All'));
+    await tester.tap(find.widgetWithText(FilterChip, l10n.noteCleanupFilterAll));
     await tester.pumpAndSettle();
     expect(find.byType(NoteGroupCard), findsNWidgets(3));
   });
@@ -314,8 +307,8 @@ void main() {
   testWidgets('Tidy notes', (tester) async {
     await open(tester, []);
 
-    expect(find.text('Your notes are tidy'), findsOneWidget);
-    expect(find.text('Accept all suggestions'), findsNothing);
+    expect(find.text(l10n.noteCleanupTidyTitle), findsOneWidget);
+    expect(find.text(l10n.noteCleanupAcceptAll), findsNothing);
     expect(find.byType(FilterChip), findsNothing);
 
     await snap(name: 'note_cleanup_empty', matchToGolden: true);
