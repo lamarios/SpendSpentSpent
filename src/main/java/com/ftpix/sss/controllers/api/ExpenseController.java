@@ -4,6 +4,7 @@ import static com.ftpix.sss.Constants.TIMEZONE_HEADER;
 
 import com.ftpix.sss.models.*;
 import com.ftpix.sss.services.ExpenseService;
+import com.ftpix.sss.services.NoteCleanupService;
 import com.ftpix.sss.services.UserService;
 import com.ftpix.sss.utils.CategoryPredictor;
 import com.ftpix.sss.utils.DateUtils;
@@ -33,12 +34,18 @@ public class ExpenseController {
   protected final Log logger = LogFactory.getLog(this.getClass());
   private final UserService userService;
   private final ExpenseService expenseService;
+  private final NoteCleanupService noteCleanupService;
   private final ZoneId zoneId;
 
   @Autowired
-  public ExpenseController(UserService userService, ExpenseService expenseService, ZoneId zoneId) {
+  public ExpenseController(
+      UserService userService,
+      ExpenseService expenseService,
+      NoteCleanupService noteCleanupService,
+      ZoneId zoneId) {
     this.userService = userService;
     this.expenseService = expenseService;
+    this.noteCleanupService = noteCleanupService;
     this.zoneId = zoneId;
   }
 
@@ -152,6 +159,49 @@ public class ExpenseController {
 
     final User currentUser = userService.getCurrentUser();
     return expenseService.autoCompleteNote(currentUser, text);
+  }
+
+  @GetMapping("/notes/similar")
+  @Operation(
+      description =
+          "Groups of the user's notes written differently that likely mean the same thing, within each category. The first variant of a group is the suggested spelling to keep.")
+  public List<SimilarNoteGroup> similarNotes(
+      @Parameter(description = "Only this category") @RequestParam(required = false)
+          Long category) {
+    final User currentUser = userService.getCurrentUser();
+    return noteCleanupService.findSimilar(currentUser, category);
+  }
+
+  @PostMapping("/notes/merge")
+  @Operation(
+      description =
+          "Renames the user's expenses of the category whose note (without its tags) is one of from to to, keeping tags. Returns the previous notes to undo it.")
+  public NoteMergeResult mergeNotes(@RequestBody NoteMergeRequest request) throws Exception {
+    final User currentUser = userService.getCurrentUser();
+    return noteCleanupService.merge(currentUser, request);
+  }
+
+  @PostMapping("/notes/merge/undo")
+  @Operation(description = "Puts back the notes a merge changed, as the merge returned them")
+  public int undoMergeNotes(@RequestBody List<NoteChange> changes) {
+    final User currentUser = userService.getCurrentUser();
+    return noteCleanupService.undoMerge(currentUser, changes);
+  }
+
+  @PostMapping("/notes/dismiss")
+  @Operation(
+      description =
+          "Remembers that the notes of a group are not the same, so it isn't suggested again")
+  public long dismissNotes(@RequestBody NoteDismissRequest request) throws Exception {
+    final User currentUser = userService.getCurrentUser();
+    return noteCleanupService.dismiss(currentUser, request);
+  }
+
+  @DeleteMapping("/notes/dismiss/{id}")
+  @Operation(description = "Suggests a dismissed group of notes again")
+  public boolean undoDismissNotes(@PathVariable("id") long id) {
+    final User currentUser = userService.getCurrentUser();
+    return noteCleanupService.undoDismiss(currentUser, id);
   }
 
   @GetMapping("/limits")

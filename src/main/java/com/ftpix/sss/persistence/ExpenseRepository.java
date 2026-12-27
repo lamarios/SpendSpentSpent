@@ -5,6 +5,7 @@ import static com.ftpix.sss.persistence.CategoryRepository.GET_HOUSEHOLD_CATEGOR
 
 import com.ftpix.sss.models.Category;
 import com.ftpix.sss.models.CategoryExpenseCount;
+import com.ftpix.sss.models.CategoryNote;
 import com.ftpix.sss.models.Expense;
 import com.ftpix.sss.models.NoteUse;
 import com.ftpix.sss.models.User;
@@ -33,6 +34,20 @@ public interface ExpenseRepository
       "select new com.ftpix.sss.models.NoteUse(e.note, e.amount) from Expense e where e.category = :category and e.note is not null and trim(e.note) <> '' and e.category in "
           + GET_HOUSEHOLD_CATEGORIES)
   List<NoteUse> findNotes(@Param(USER_PARAM) User user, @Param("category") Category category);
+
+  /** The notes of the user's own expenses, in the categories of the household. */
+  @Query(
+      "select new com.ftpix.sss.models.CategoryNote(e.category.id, e.note) from Expense e where e.user = :user and e.note is not null and trim(e.note) <> '' and e.category in "
+          + GET_HOUSEHOLD_CATEGORIES)
+  List<CategoryNote> findOwnNotes(@Param(USER_PARAM) User user);
+
+  /** The user's own expenses of the category that have a note. */
+  @Query(
+      "from Expense e where e.user = :user and e.category = :category and e.note is not null and trim(e.note) <> ''")
+  List<Expense> findOwnWithNote(@Param(USER_PARAM) User user, @Param("category") Category category);
+
+  @Query("from Expense e where e.user = :user and e.id in :ids")
+  List<Expense> findOwnByIds(@Param(USER_PARAM) User user, @Param("ids") List<Long> ids);
 
   @Query(
       "select e.note from Expense e where lower(e.note) like lower(:seed) and e.category in "

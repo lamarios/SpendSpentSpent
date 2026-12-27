@@ -11,6 +11,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:spend_spent_spent/api_keys/views/components/manage_keys.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/households/states/household_management.dart';
+import 'package:spend_spent_spent/note_cleanup/views/components/note_cleanup.dart';
 import 'package:spend_spent_spent/settings/models/config.dart';
 import 'package:spend_spent_spent/settings/models/settings.dart';
 import 'package:spend_spent_spent/settings/models/user.dart';
@@ -106,6 +107,10 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
 
   void showNotificationListenerManagement(BuildContext context) {
     masterDetailKey.currentState!.changeDetails(context, 'Manage notification listener', NotificationListenerSetup());
+  }
+
+  void showNoteCleanup(BuildContext context) {
+    masterDetailKey.currentState!.changeDetails(context, 'Clean up notes', const NoteCleanup());
   }
 
   Future<void> refreshSettings() async {
@@ -207,6 +212,17 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
                                 title: const Text('Logout'),
                                 leading: const Icon(Icons.logout, size: iconSize),
                                 onPressed: logOut,
+                              ),
+                            ],
+                          ),
+                          SettingsSection(
+                            title: Text('Expenses'),
+                            tiles: [
+                              SettingsTile(
+                                title: Text('Clean up notes'),
+                                leading: Icon(Icons.cleaning_services_outlined, size: iconSize),
+                                description: Text('Merge notes written differently that mean the same thing'),
+                                onPressed: showNoteCleanup,
                               ),
                             ],
                           ),
