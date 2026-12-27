@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_loading_indicator/loading_indicator.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:spend_spent_spent/expenses/models/search_parameters.dart';
+import 'package:spend_spent_spent/expenses/utils/search_dates.dart';
 import 'package:spend_spent_spent/expenses/state/search.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/households/states/household.dart';
@@ -21,15 +22,24 @@ class Search extends StatelessWidget {
 
   Future<void> _setDates(BuildContext context) async {
     final cubit = context.read<SearchCubit>();
+    final firstDate = DateTime.fromMillisecondsSinceEpoch(cubit.state.searchParametersBounds.minDate ?? 0);
+    final lastDate = DateTime.fromMillisecondsSinceEpoch(cubit.state.searchParametersBounds.maxDate ?? 0);
+
+    // Clamp so stale or inconsistent search parameters can never prevent the
+    // picker from opening.
+    final initial = clampSearchDateRange(
+      start: DateTime.fromMillisecondsSinceEpoch(cubit.state.searchParameters.minDate ?? 0),
+      end: DateTime.fromMillisecondsSinceEpoch(cubit.state.searchParameters.maxDate ?? 0),
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+
     final dates = await showDateRangePicker(
       context: context,
       saveText: 'Search',
-      firstDate: DateTime.fromMillisecondsSinceEpoch(cubit.state.searchParametersBounds.minDate ?? 0),
-      lastDate: DateTime.fromMillisecondsSinceEpoch(cubit.state.searchParametersBounds.maxDate ?? 0),
-      initialDateRange: DateTimeRange(
-        start: DateTime.fromMillisecondsSinceEpoch(cubit.state.searchParameters.minDate ?? 0),
-        end: DateTime.fromMillisecondsSinceEpoch(cubit.state.searchParameters.maxDate ?? 0),
-      ),
+      firstDate: firstDate,
+      lastDate: lastDate,
+      initialDateRange: DateTimeRange(start: initial.start, end: initial.end),
       currentDate: DateTime.now(),
     );
 
