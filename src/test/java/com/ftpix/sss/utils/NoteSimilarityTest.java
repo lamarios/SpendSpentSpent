@@ -80,6 +80,20 @@ public class NoteSimilarityTest {
   }
 
   @Test
+  public void currencyConversionsAreLeftOutAndKept() {
+    assertEquals("Lunch", NoteSimilarity.body("Lunch #visa\nUSD 12.34 -> MYR"));
+    assertEquals("lunch", NoteSimilarity.body("lunch\nUSD 12.34 -> MYR"));
+    assertEquals("", NoteSimilarity.body("EUR 1,200.00 -> MYR"));
+    assertEquals(List.of("#visa"), NoteSimilarity.tags("Lunch #visa\nUSD 12.34 -> MYR"));
+    assertEquals(
+        "Lunch #visa\nUSD 12.34 -> MYR",
+        NoteSimilarity.withBody("lunch #visa\nUSD 12.34 -> MYR", "Lunch"));
+    assertEquals(
+        "Groceries\nEUR 5.00 -> MYR",
+        NoteSimilarity.withBody("grocery\nEUR 5.00 -> MYR", "Groceries"));
+  }
+
+  @Test
   public void bodiesIgnoreTagsAndSpacing() {
     assertEquals("Groceries", NoteSimilarity.body("  Groceries   #vacation "));
     assertEquals("Lunch work", NoteSimilarity.body("Lunch  #visa work"));

@@ -90,8 +90,8 @@ public class NoteCleanupService {
   }
 
   /**
-   * Renames the user's expenses of the category whose note body is one of the spellings to merge,
-   * or the new name itself (to clean up its spacing), to the new name, keeping their tags.
+   * Renames the user's expenses of the category whose note body is one of the spellings to merge to
+   * the new name, keeping their tags.
    */
   @Transactional
   public NoteMergeResult merge(User user, NoteMergeRequest request) throws SQLException {
@@ -117,7 +117,9 @@ public class NoteCleanupService {
             .filter(Objects::nonNull)
             .map(NoteSimilarity::body)
             .collect(Collectors.toCollection(HashSet::new));
-    merged.add(to);
+    // a note already reading the new name is left as it is, even if its spacing or the place of
+    // its tags differs, so only the expenses the user was told about change
+    merged.remove(to);
 
     List<NoteChange> changes = new ArrayList<>();
     List<Expense> renamed = new ArrayList<>();
@@ -126,12 +128,9 @@ public class NoteCleanupService {
       if (!merged.contains(NoteSimilarity.body(note))) {
         continue;
       }
-      String newNote = NoteSimilarity.withBody(note, to);
-      if (!newNote.equals(note)) {
-        changes.add(new NoteChange(expense.getId(), note));
-        expense.setNote(newNote);
-        renamed.add(expense);
-      }
+      changes.add(new NoteChange(expense.getId(), note));
+      expense.setNote(NoteSimilarity.withBody(note, to));
+      renamed.add(expense);
     }
 
     if (!renamed.isEmpty()) {
@@ -152,7 +151,7 @@ public class NoteCleanupService {
       return 0;
     }
     Map<Long, String> previous =
-        changes.stream().collect(Collectors.toMap(NoteChange::id, NoteChange::note, (a, b) -> a));
+        changes.stream().collect(Collectors.toMap(NoteChange::id, NoteChange::note, (a, _) -> a));
     List<Expense> expenses =
         expenseRepository.findOwnByIds(user, new ArrayList<>(previous.keySet()));
     expenses.forEach(e -> e.setNote(previous.get(e.getId())));
@@ -163,9 +162,13 @@ public class NoteCleanupService {
     return expenses.size();
   }
 
-  /** Remembers that the notes of a group are not the same, so the group isn't suggested again. */
+  /**
+   * Remembers that the notes of a group are not the same, so the group isn't suggested again.
+   *
+   * @return the id of the dismissal, to undo it
+   */
   @Transactional
-  public void dismiss(User user, NoteDismissRequest request) throws SQLException {
+  public long dismiss(User user, NoteDismissRequest request) throws SQLException {
     if (categoryService.get(request.categoryId(), user) == null) {
       throw new IllegalArgumentException("Unknown category");
     }
@@ -186,6 +189,16 @@ public class NoteCleanupService {
     dismissal.setUser(user);
     dismissal.setCategoryId(request.categoryId());
     dismissal.setNotes(new ArrayList<>(notes));
-    dismissalRepository.save(dismissal);
+    return dismissalRepository.save(dismissal).getId();
+  }
+
+  /**
+   * Suggests a dismissed group again.
+   *
+   * @return whether the user had such a dismissal
+   */
+  @Transactional
+  public boolean undoDismiss(User user, long id) {
+    return dismissalRepository.deleteByIdAndUser(id, user) > 0;
   }
 }

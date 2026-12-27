@@ -192,9 +192,16 @@ public class ExpenseController {
   @Operation(
       description =
           "Remembers that the notes of a group are not the same, so it isn't suggested again")
-  public void dismissNotes(@RequestBody NoteDismissRequest request) throws Exception {
+  public long dismissNotes(@RequestBody NoteDismissRequest request) throws Exception {
     final User currentUser = userService.getCurrentUser();
-    noteCleanupService.dismiss(currentUser, request);
+    return noteCleanupService.dismiss(currentUser, request);
+  }
+
+  @DeleteMapping("/notes/dismiss/{id}")
+  @Operation(description = "Suggests a dismissed group of notes again")
+  public boolean undoDismissNotes(@PathVariable("id") long id) {
+    final User currentUser = userService.getCurrentUser();
+    return noteCleanupService.undoDismiss(currentUser, id);
   }
 
   @GetMapping("/limits")

@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface NoteGroupDismissalRepository extends JpaRepository<NoteGroupDismissal, Long> {
   List<NoteGroupDismissal> findByUser(User user);
+
+  long deleteByIdAndUser(long id, User user);
 }

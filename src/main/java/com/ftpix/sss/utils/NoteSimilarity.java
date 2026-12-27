@@ -10,14 +10,21 @@ import java.util.stream.Collectors;
  * Finds notes written differently that likely mean the same thing ("Groceries", "groceries",
  * "grocery", "Grocceries").
  *
- * <p>Notes are compared on their body: the note without its tags (#visa), whitespace collapsed. Two
- * bodies surely mean the same when, after removing case, accents, punctuation and plurals, they
- * have the same words in any order, or differ by a typo. A body whose words contain all the words
- * of another ("gas station" and "gas") is less surely the same and is attached to the group of the
- * shorter one.
+ * <p>Notes are compared on their body: the note without its tags (#visa) or currency conversions
+ * ("USD 12.34 -> MYR"), whitespace collapsed. Two bodies surely mean the same when, after removing
+ * case, accents, punctuation and plurals, they have the same words in any order, or differ by a
+ * typo. A body whose words contain all the words of another ("gas station" and "gas") is less
+ * surely the same and is attached to the group of the shorter one.
  */
 public final class NoteSimilarity {
   public static final Pattern TAG = Pattern.compile("#[\\p{L}\\p{M}\\p{N}_-]+");
+
+  /**
+   * A currency conversion the app adds to the note of an expense entered in another currency, e.g.
+   * "USD 12.34 -> MYR".
+   */
+  public static final Pattern CONVERSION = Pattern.compile("\\p{Lu}{3} [\\d.,]+ -> \\p{Lu}{3}");
+
   private static final Pattern MARKS = Pattern.compile("\\p{M}+");
   private static final Pattern NON_WORD = Pattern.compile("[^\\p{L}\\p{N}]+");
   private static final Pattern SPACES = Pattern.compile("\\s+");
@@ -32,23 +39,40 @@ public final class NoteSimilarity {
 
   private NoteSimilarity() {}
 
-  /** The note without its tags, whitespace collapsed and trimmed. */
+  /** The note without its tags or currency conversions, whitespace collapsed and trimmed. */
   public static String body(String note) {
     if (note == null) {
       return "";
     }
-    return SPACES.matcher(TAG.matcher(note).replaceAll(" ")).replaceAll(" ").trim();
+    String withoutConversions = CONVERSION.matcher(note).replaceAll(" ");
+    return SPACES.matcher(TAG.matcher(withoutConversions).replaceAll(" ")).replaceAll(" ").trim();
   }
 
   /** The tags of the note, in their order. */
   public static List<String> tags(String note) {
-    return TAG.matcher(note).results().map(MatchResult::group).toList();
+    return TAG.matcher(CONVERSION.matcher(note).replaceAll(" "))
+        .results()
+        .map(MatchResult::group)
+        .toList();
   }
 
-  /** The note with its body replaced, its tags kept after it. */
+  /** The currency conversions of the note, in their order. */
+  public static List<String> conversions(String note) {
+    return CONVERSION.matcher(note).results().map(MatchResult::group).toList();
+  }
+
+  /**
+   * The note with its body replaced, its tags kept after it and its currency conversions on their
+   * own lines, as the app writes them.
+   */
   public static String withBody(String note, String body) {
     List<String> tags = tags(note);
-    return tags.isEmpty() ? body : body + " " + String.join(" ", tags);
+    StringBuilder result = new StringBuilder(body);
+    if (!tags.isEmpty()) {
+      result.append(' ').append(String.join(" ", tags));
+    }
+    conversions(note).forEach(c -> result.append('\n').append(c));
+    return result.toString();
   }
 
   /**
@@ -81,7 +105,7 @@ public final class NoteSimilarity {
 
     Map<Integer, List<Body>> byCluster = new LinkedHashMap<>();
     for (int i = 0; i < bodies.size(); i++) {
-      byCluster.computeIfAbsent(find(sure, i), k -> new ArrayList<>()).add(bodies.get(i));
+      byCluster.computeIfAbsent(find(sure, i), _ -> new ArrayList<>()).add(bodies.get(i));
     }
     List<Cluster> clusters = byCluster.values().stream().map(Cluster::new).toList();
 
@@ -104,7 +128,7 @@ public final class NoteSimilarity {
       while (parent.containsKey(root)) {
         root = parent.get(root);
       }
-      groups.computeIfAbsent(root, k -> new ArrayList<>()).add(cluster);
+      groups.computeIfAbsent(root, _ -> new ArrayList<>()).add(cluster);
     }
 
     Comparator<Body> byUse =

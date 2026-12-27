@@ -82,6 +82,7 @@ public class NoteCleanupTest extends TestContainerTest {
     Expense kept = expense("house", "Groceries");
     Expense spaced = expense("house", "Groceries  ");
     Expense lower = expense("house", "groceries #vacation");
+    Expense converted = expense("house", "groceries\nUSD 12.34 -> MYR");
     Expense typo = expense("house", "Grocceries");
     Expense unticked = expense("house", "grocery");
     Expense otherCategory = expense("cloth", "groceries");
@@ -94,14 +95,16 @@ public class NoteCleanupTest extends TestContainerTest {
 
     assertEquals(3, result.renamed());
     assertEquals("Groceries", noteOf(kept));
-    assertEquals("Groceries", noteOf(spaced));
+    // already reading the new name
+    assertEquals("Groceries  ", noteOf(spaced));
     assertEquals("Groceries #vacation", noteOf(lower));
+    assertEquals("Groceries\nUSD 12.34 -> MYR", noteOf(converted));
     assertEquals("Groceries", noteOf(typo));
     assertEquals("grocery", noteOf(unticked));
     assertEquals("groceries", noteOf(otherCategory));
 
     assertEquals(3, noteCleanupService.undoMerge(currentUser, result.changes()));
-    assertEquals("Groceries  ", noteOf(spaced));
+    assertEquals("groceries\nUSD 12.34 -> MYR", noteOf(converted));
     assertEquals("groceries #vacation", noteOf(lower));
     assertEquals("Grocceries", noteOf(typo));
   }
@@ -132,9 +135,15 @@ public class NoteCleanupTest extends TestContainerTest {
     expense("house", "coffee");
     long house = category("house").getId();
 
+    long dismissal =
+        noteCleanupService.dismiss(
+            currentUser, new NoteDismissRequest(house, List.of("Coffee", "coffee")));
+    assertEquals(List.of(), noteCleanupService.findSimilar(currentUser, null));
+
+    assertTrue(noteCleanupService.undoDismiss(currentUser, dismissal));
+    assertEquals(1, noteCleanupService.findSimilar(currentUser, null).size());
     noteCleanupService.dismiss(
         currentUser, new NoteDismissRequest(house, List.of("Coffee", "coffee")));
-    assertEquals(List.of(), noteCleanupService.findSimilar(currentUser, null));
 
     expense("house", "Cofee");
     List<SimilarNoteGroup> groups = noteCleanupService.findSimilar(currentUser, null);
