@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:gap/gap.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class ErrorDialog extends StatelessWidget {
   final dynamic error;
@@ -40,7 +41,7 @@ class ErrorDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Error', style: textTheme.headlineSmall),
+            Text(context.l10n.commonError, style: textTheme.headlineSmall),
             const Gap(20),
             Flexible(
               child: SingleChildScrollView(child: Column(children: [...buildError(context, error, trace)])),
@@ -48,7 +49,9 @@ class ErrorDialog extends StatelessWidget {
             const Gap(20),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
-              children: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('ok'))],
+              children: [
+                TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.commonErrorOk)),
+              ],
             ),
           ],
         ),

@@ -45,13 +45,10 @@ class LoginCubit extends Cubit<LoginState> {
 
       emit(state.copyWith(config: c, error: null, stackTrace: null));
     } on NeedUpgradeException {
-      emit(
-        state.copyWith(
-          error: "Application needs update\nThe server requires a newer application version please upgrade",
-        ),
-      );
+      // Mapped to a localized message in the Login widget
+      emit(state.copyWith(error: NeedUpgradeException()));
     } on BackendNeedUpgradeException {
-      emit(state.copyWith(error: "Backend needs update\nThe backends is out dated and needs to be updated"));
+      emit(state.copyWith(error: BackendNeedUpgradeException()));
     } catch (e, s) {
       emit(state.copyWith(config: null, error: e, stackTrace: s));
     }
@@ -88,26 +85,26 @@ class LoginCubit extends Cubit<LoginState> {
   }
 
   Future<bool> logIn(String username, String password) async {
-    emit(state.copyWith(loginError: ''));
+    emit(state.copyWith(loginError: null));
 
     try {
       var url = urlController.text.trim();
       await globals.service.setUrl(url);
       var token = await globals.service.login(username, password);
 
-      emit(state.copyWith(loginError: ''));
+      emit(state.copyWith(loginError: null));
 
       usernamePasswordCubit.setToken(url, token);
 
       return true;
     } catch (e) {
-      emit(state.copyWith(loginError: e.toString().replaceFirst("Exception: ", '')));
+      emit(state.copyWith(loginError: e));
       return false;
     }
   }
 
   Future<bool> logInWithOidc() async {
-    emit(state.copyWith(loginError: ''));
+    emit(state.copyWith(loginError: null));
 
     try {
       var url = urlController.text.trim();
@@ -118,7 +115,7 @@ class LoginCubit extends Cubit<LoginState> {
         if (accessToken != null) {
           final token = await service.loginWithOidcToken(accessToken);
 
-          emit(state.copyWith(loginError: ''));
+          emit(state.copyWith(loginError: null));
 
           usernamePasswordCubit.setToken(url, token);
 
@@ -127,7 +124,7 @@ class LoginCubit extends Cubit<LoginState> {
       }
       return false;
     } catch (e) {
-      emit(state.copyWith(loginError: e.toString().replaceFirst("Exception: ", '')));
+      emit(state.copyWith(loginError: e));
       return false;
     }
   }
@@ -138,7 +135,9 @@ sealed class LoginState with _$LoginState implements WithError {
   @Implements<WithError>()
   const factory LoginState({
     Config? config,
-    @Default('') String loginError,
+
+    /// The exception thrown while logging in, null when there is none. Mapped to a localized message in the Login widget.
+    dynamic loginError,
     @Default(LoginPage.login) LoginPage page,
     dynamic error,
     StackTrace? stackTrace,

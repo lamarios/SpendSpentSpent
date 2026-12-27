@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:spend_spent_spent/categories/state/add_category.dart';
 import 'package:spend_spent_spent/categories/state/categories.dart';
 import 'package:spend_spent_spent/categories/views/components/add_category_dialog/categories.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class AddCategory extends StatelessWidget {
   final Function(String selected) onSelected;
@@ -54,7 +55,7 @@ class AddCategory extends StatelessWidget {
                               controller: cubit.searchController,
                               style: TextStyle(color: colors.onSecondaryContainer),
                               decoration: InputDecoration(
-                                hintText: 'Search',
+                                hintText: context.l10n.categoriesSearchHint,
                                 filled: true,
                                 fillColor: colors.primaryContainer,
                                 border: InputBorder.none,
@@ -77,55 +78,55 @@ class AddCategory extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Categories(
-                                label: 'Shopping',
+                                label: context.l10n.categoriesGroupShopping,
                                 categories: state.categories.shopping,
                                 onSelect: (selected) => onSelect(context, selected),
                                 selected: state.selected,
                               ),
                               Categories(
-                                label: 'Transports',
+                                label: context.l10n.categoriesGroupTransports,
                                 categories: state.categories.transports,
                                 onSelect: (selected) => onSelect(context, selected),
                                 selected: state.selected,
                               ),
                               Categories(
-                                label: 'Brands',
+                                label: context.l10n.categoriesGroupBrands,
                                 categories: state.categories.brands,
                                 onSelect: (selected) => onSelect(context, selected),
                                 selected: state.selected,
                               ),
                               Categories(
-                                label: 'Hobbies',
+                                label: context.l10n.categoriesGroupHobbies,
                                 categories: state.categories.hobbies,
                                 onSelect: (selected) => onSelect(context, selected),
                                 selected: state.selected,
                               ),
                               Categories(
-                                label: 'Health',
+                                label: context.l10n.categoriesGroupHealth,
                                 categories: state.categories.health,
                                 onSelect: (selected) => onSelect(context, selected),
                                 selected: state.selected,
                               ),
                               Categories(
-                                label: 'Education',
+                                label: context.l10n.categoriesGroupEducation,
                                 categories: state.categories.education,
                                 onSelect: (selected) => onSelect(context, selected),
                                 selected: state.selected,
                               ),
                               Categories(
-                                label: 'Housing',
+                                label: context.l10n.categoriesGroupHousing,
                                 categories: state.categories.housing,
                                 onSelect: (selected) => onSelect(context, selected),
                                 selected: state.selected,
                               ),
                               Categories(
-                                label: 'Tech',
+                                label: context.l10n.categoriesGroupTech,
                                 categories: state.categories.tech,
                                 onSelect: (selected) => onSelect(context, selected),
                                 selected: state.selected,
                               ),
                               Categories(
-                                label: 'Documents',
+                                label: context.l10n.categoriesGroupDocuments,
                                 categories: state.categories.documents,
                                 onSelect: (selected) => onSelect(context, selected),
                                 selected: state.selected,
@@ -142,7 +143,7 @@ class AddCategory extends StatelessWidget {
                           Expanded(
                             child: FilledButton.tonal(
                               onPressed: state.selected != '' ? () => addCategory(context) : null,
-                              child: Text(buttonLabel ?? 'Add category'),
+                              child: Text(buttonLabel ?? context.l10n.categoriesAddCategoryButton),
                             ),
                           ),
                         ],

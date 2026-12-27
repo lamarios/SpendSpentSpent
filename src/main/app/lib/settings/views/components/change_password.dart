@@ -1,6 +1,7 @@
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/settings/models/user.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class ChangePassword extends StatefulWidget {
   const ChangePassword({super.key});
@@ -22,12 +23,14 @@ class ChangePasswordState extends State<ChangePassword> {
   }
 
   savePassword() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final savedMessage = context.l10n.settingsPasswordSaved;
     User user = await service.getCurrentUser();
     user = user.copyWith(password: passwordController.text);
 
     await service.saveUser(user);
 
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Password saved")));
+    messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
   }
 
   valueChanged() {
@@ -47,13 +50,13 @@ class ChangePasswordState extends State<ChangePassword> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('New password'),
+            Text(context.l10n.settingsNewPassword),
             TextField(obscureText: true, controller: passwordController),
-            const Padding(padding: EdgeInsets.only(top: 20.0), child: Text('Repeat new password')),
+            Padding(padding: const EdgeInsets.only(top: 20.0), child: Text(context.l10n.settingsRepeatNewPassword)),
             TextField(obscureText: true, controller: passwordRepeatController),
             Visibility(
               visible: invalid,
-              child: const Padding(padding: EdgeInsets.all(8.0), child: Text('Passwords don\'t match')),
+              child: Padding(padding: const EdgeInsets.all(8.0), child: Text(context.l10n.settingsPasswordsDontMatch)),
             ),
             Padding(
               padding: const EdgeInsets.only(top: 30.0),
@@ -62,7 +65,7 @@ class ChangePasswordState extends State<ChangePassword> {
                   Expanded(
                     child: FilledButton.tonal(
                       onPressed: invalid || !canSave ? null : savePassword,
-                      child: const Text('Save'),
+                      child: Text(context.l10n.save),
                     ),
                   ),
                 ],

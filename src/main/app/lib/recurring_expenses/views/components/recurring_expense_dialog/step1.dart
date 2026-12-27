@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:spend_spent_spent/categories/models/category.dart';
 import 'package:spend_spent_spent/globals.dart';
@@ -35,7 +36,7 @@ class Step1 extends StatelessWidget {
                   controller: cubit.nameController,
                   keyboardType: TextInputType.text,
                   autocorrect: false,
-                  decoration: const InputDecoration(hintText: 'A name maybe ?'),
+                  decoration: InputDecoration(hintText: context.l10n.recurringNameHint),
                 ),
               ),
               Padding(

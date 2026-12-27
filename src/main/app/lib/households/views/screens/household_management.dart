@@ -11,6 +11,7 @@ import 'package:spend_spent_spent/utils/dialogs.dart';
 import 'package:spend_spent_spent/utils/models/socket_message.dart';
 import 'package:spend_spent_spent/utils/views/components/error_listener.dart';
 import 'package:spend_spent_spent/utils/views/components/sss_socket_listener.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 import '../../states/household.dart';
 
@@ -36,7 +37,7 @@ class HouseholdManagementScreen extends StatelessWidget {
             },
             child: Scaffold(
               appBar: AppBar(
-                title: Text('Household'),
+                title: Text(context.l10n.householdTitle),
                 actions: [
                   if (state.household != null)
                     MenuAnchor(
@@ -57,10 +58,8 @@ class HouseholdManagementScreen extends StatelessWidget {
                           leadingIcon: Icon(Icons.logout),
                           onPressed: () => okCancelDialog(
                             context,
-                            title: 'Leave household ?',
-                            content: Text(
-                              'After leaving the household, you will not be able to see the other users expenses',
-                            ),
+                            title: context.l10n.householdLeaveConfirmTitle,
+                            content: Text(context.l10n.householdLeaveConfirmContent),
                             onOk: () async {
                               await service.leaveHousehold();
                               if (context.mounted) {
@@ -69,17 +68,15 @@ class HouseholdManagementScreen extends StatelessWidget {
                               }
                             },
                           ),
-                          child: Text('Leave household'),
+                          child: Text(context.l10n.householdLeave),
                         ),
                         if (cubit.isAdmin)
                           MenuItemButton(
                             leadingIcon: Icon(Icons.delete_outline, color: colors.error),
                             onPressed: () => okCancelDialog(
                               context,
-                              title: 'Delete household ?',
-                              content: Text(
-                                'After deleting the household, every member will stop seeing anyone expenses',
-                              ),
+                              title: context.l10n.householdDeleteConfirmTitle,
+                              content: Text(context.l10n.householdDeleteConfirmContent),
                               onOk: () async {
                                 await service.deleteHousehold();
                                 if (context.mounted) {
@@ -88,7 +85,7 @@ class HouseholdManagementScreen extends StatelessWidget {
                                 }
                               },
                             ),
-                            child: Text('Delete household', style: TextStyle(color: colors.error)),
+                            child: Text(context.l10n.householdDelete, style: TextStyle(color: colors.error)),
                           ),
                       ],
                     ),
@@ -107,21 +104,17 @@ class HouseholdManagementScreen extends StatelessWidget {
                             spacing: 16,
                             children: [
                               Icon(Icons.add_home_outlined, size: 70),
-                              Text(
-                                'A household lets you share expenses with family, roommates, or anyone you live with. All members can view each other’s expenses, and you can manage membership at any time. Keep in mind that once you add someone, they will have full visibility of all expenses in the household.',
-                              ),
+                              Text(context.l10n.householdEmptyDescription),
                               FilledButton.tonalIcon(
                                 onPressed: () {
                                   okCancelDialog(
                                     context,
-                                    title: 'Adding household',
-                                    content: Text(
-                                      'Keep in mind that once you add someone, they will have full visibility of all expenses in the household',
-                                    ),
+                                    title: context.l10n.householdCreateConfirmTitle,
+                                    content: Text(context.l10n.householdCreateConfirmContent),
                                     onOk: () => cubit.createHousehold(),
                                   );
                                 },
-                                label: Text('Create household'),
+                                label: Text(context.l10n.householdCreate),
                                 icon: Icon(Icons.add),
                               ),
                             ],

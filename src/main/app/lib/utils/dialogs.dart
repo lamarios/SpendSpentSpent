@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:stupid_simple_sheet/stupid_simple_sheet.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 Future<void> showAlertDialog(BuildContext context, String title, String text) async {
   await showDialog(
@@ -10,7 +11,7 @@ Future<void> showAlertDialog(BuildContext context, String title, String text) as
     builder: (BuildContext context) => AlertDialog(
       title: Text(title),
       content: Text(text),
-      actions: <Widget>[TextButton(onPressed: () => Navigator.pop(context, 'OK'), child: const Text('OK'))],
+      actions: <Widget>[TextButton(onPressed: () => Navigator.pop(context, 'OK'), child: Text(context.l10n.ok))],
     ),
   );
 }
@@ -28,13 +29,13 @@ Future<void> okCancelDialog(
       title: Text(title),
       content: content,
       actions: <Widget>[
-        if (showCancel) TextButton(onPressed: () => Navigator.pop(context, null), child: const Text('Cancel')),
+        if (showCancel) TextButton(onPressed: () => Navigator.pop(context, null), child: Text(context.l10n.cancel)),
         TextButton(
           onPressed: () {
             Navigator.pop(context, 'OK');
             onOk();
           },
-          child: const Text('OK'),
+          child: Text(context.l10n.ok),
         ),
       ],
     ),
@@ -68,14 +69,14 @@ void showPromptDialog(
             onPressed: () {
               Navigator.pop(context, 'Cancel');
             },
-            child: Text('Cancel', style: TextStyle(color: colors.secondary)),
+            child: Text(context.l10n.cancel, style: TextStyle(color: colors.secondary)),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(context, 'OK');
               onOk();
             },
-            child: const Text('OK'),
+            child: Text(context.l10n.ok),
           ),
         ],
       );

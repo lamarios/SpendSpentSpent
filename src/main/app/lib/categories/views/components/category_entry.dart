@@ -5,6 +5,7 @@ import 'package:spend_spent_spent/categories/models/category.dart';
 import 'package:spend_spent_spent/categories/views/components/add_category.dart';
 import 'package:spend_spent_spent/icons.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class CategoryEntry extends StatelessWidget {
   final Category category;
@@ -27,7 +28,10 @@ class CategoryEntry extends StatelessWidget {
       context: context,
       builder: (context) => Card(
         margin: getInsetsForMaxSize(MediaQuery.of(context), maxWidth: 350, maxHeight: 600),
-        child: AddCategory(onSelected: (newIcon) => setIcon(category, newIcon), buttonLabel: 'Choose new Icon'),
+        child: AddCategory(
+          onSelected: (newIcon) => setIcon(category, newIcon),
+          buttonLabel: context.l10n.categoriesChooseNewIcon,
+        ),
       ),
     );
   }
@@ -37,17 +41,15 @@ class CategoryEntry extends StatelessWidget {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete category'),
-        content: const Text(
-          'The category will only be deleted when you press the save button, this will delete all related expenses.',
-        ),
+        title: Text(context.l10n.categoriesDeleteTitle),
+        content: Text(context.l10n.categoriesDeleteContent),
         actions: <Widget>[
           TextButton(
-            child: Text('Cancel', style: TextStyle(color: colors.secondary)),
+            child: Text(context.l10n.cancel, style: TextStyle(color: colors.secondary)),
             onPressed: () => Navigator.of(context).pop(),
           ),
           TextButton(
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(context.l10n.delete, style: const TextStyle(color: Colors.red)),
             onPressed: () {
               delete(category);
               Navigator.of(context).pop();
@@ -78,8 +80,7 @@ class CategoryEntry extends StatelessWidget {
               const Spacer(),
               switch (count) {
                 -1 => Icon(Icons.warning),
-                0 => Text('No expenses', style: textTheme.bodySmall),
-                _ => Text('$count expenses', style: textTheme.bodySmall),
+                _ => Text(context.l10n.categoriesExpenseCount(count), style: textTheme.bodySmall),
               },
               GestureDetector(
                 behavior: HitTestBehavior.translucent,

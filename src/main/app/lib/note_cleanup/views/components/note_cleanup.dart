@@ -5,8 +5,7 @@ import 'package:material_loading_indicator/loading_indicator.dart';
 import 'package:spend_spent_spent/note_cleanup/states/note_cleanup.dart';
 import 'package:spend_spent_spent/note_cleanup/views/components/note_group_card.dart';
 import 'package:spend_spent_spent/utils/views/components/error_listener.dart';
-
-String _plural(int count, String one, String many) => '$count ${count == 1 ? one : many}';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 /// Lists the notes written differently that likely mean the same thing, to merge them.
 class NoteCleanup extends StatelessWidget {
@@ -18,17 +17,16 @@ class NoteCleanup extends StatelessWidget {
       return;
     }
     final text = switch (outcome) {
-      MergeOutcome(merged: [final m]) => '${_plural(m.result.renamed, 'expense', 'expenses')} renamed to “${m.to}”',
-      MergeOutcome(:final merged, :final renamed) =>
-        '${_plural(renamed, 'expense', 'expenses')} renamed in ${_plural(merged.length, 'group', 'groups')}',
-      DismissOutcome() => "Kept separate. It won't be suggested again.",
+      MergeOutcome(merged: [final m]) => context.l10n.noteCleanupRenamedTo(m.result.renamed, m.to),
+      MergeOutcome(:final merged, :final renamed) => context.l10n.noteCleanupRenamedInGroups(renamed, merged.length),
+      DismissOutcome() => context.l10n.noteCleanupKeptSeparateSnack,
     };
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(
       SnackBar(
         content: Text(text),
-        action: SnackBarAction(label: 'Undo', onPressed: () => cubit.undo(outcome)),
+        action: SnackBarAction(label: context.l10n.noteCleanupUndo, onPressed: () => cubit.undo(outcome)),
       ),
     );
   }
@@ -60,14 +58,12 @@ class NoteCleanup extends StatelessWidget {
                 children: [
                   if (state.pendingCount > 0)
                     Text(
-                      '${_plural(state.pendingCount, 'group', 'groups')} of similar notes · '
-                      '${_plural(state.spellingCount, 'spelling', 'spellings')}',
+                      context.l10n.noteCleanupSummary(state.pendingCount, state.spellingCount),
                       style: textTheme.titleSmall,
                     ),
                   const Gap(4),
                   Text(
-                    "These notes look like the same thing written differently. Pick the spelling to keep and "
-                    "we'll rename the rest. Only your own expenses are renamed.",
+                    context.l10n.noteCleanupDescription,
                     style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                   ),
                   const Gap(12),
@@ -78,14 +74,14 @@ class NoteCleanup extends StatelessWidget {
                         spacing: 8,
                         children: [
                           FilterChip(
-                            label: const Text('All'),
+                            label: Text(context.l10n.noteCleanupFilterAll),
                             selected: state.categoryFilter == null,
                             showCheckmark: false,
                             onSelected: (_) => cubit.filter(null),
                           ),
                           for (final id in filters)
                             FilterChip(
-                              tooltip: 'Only this category',
+                              tooltip: context.l10n.noteCleanupFilterCategoryTooltip,
                               avatar: CategoryBadge(category: state.categories[id], radius: 10),
                               label: Text(
                                 '${state.entries.where((e) => e is PendingGroup && e.group.categoryId == id).length}',
@@ -104,7 +100,7 @@ class NoteCleanup extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            _plural(pendingVisible, 'suggestion', 'suggestions'),
+                            context.l10n.noteCleanupSuggestionCount(pendingVisible),
                             style: textTheme.titleSmall?.copyWith(color: colors.onSurfaceVariant),
                           ),
                         ),
@@ -113,7 +109,7 @@ class NoteCleanup extends StatelessWidget {
                               ? null
                               : () async => _confirm(context, cubit, await cubit.mergeAllSuggestions()),
                           icon: const Icon(Icons.done_all, size: 18),
-                          label: const Text('Accept all suggestions'),
+                          label: Text(context.l10n.noteCleanupAcceptAll),
                         ),
                       ],
                     ),
@@ -124,10 +120,10 @@ class NoteCleanup extends StatelessWidget {
                     const Gap(32),
                     Icon(Icons.check_circle_outline, size: 48, color: colors.primary),
                     const Gap(16),
-                    Text('Your notes are tidy', textAlign: TextAlign.center, style: textTheme.titleMedium),
+                    Text(context.l10n.noteCleanupTidyTitle, textAlign: TextAlign.center, style: textTheme.titleMedium),
                     const Gap(4),
                     Text(
-                      "Nothing else looks alike. We'll check again as you add expenses.",
+                      context.l10n.noteCleanupTidyDescription,
                       textAlign: TextAlign.center,
                       style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                     ),
@@ -164,16 +160,16 @@ class NoteCleanup extends StatelessWidget {
       MergedGroup(:final to, :final result) => DoneGroupRow(
         key: ValueKey(entry.key),
         category: category,
-        title: 'Merged into “$to”',
-        subtitle: '${_plural(result.renamed, 'expense', 'expenses')} renamed',
+        title: context.l10n.noteCleanupMergedInto(to),
+        subtitle: context.l10n.noteCleanupExpensesRenamed(result.renamed),
         busy: busy,
         onUndo: () => _undoRow(context, cubit, entry),
       ),
       DismissedGroup(:final group) => DoneGroupRow(
         key: ValueKey(entry.key),
         category: category,
-        title: 'Kept separate: ${group.variants.map((v) => v.note).join(', ')}',
-        subtitle: "Won't be suggested again",
+        title: context.l10n.noteCleanupKeptSeparate(group.variants.map((v) => v.note).join(', ')),
+        subtitle: context.l10n.noteCleanupWontBeSuggested,
         busy: busy,
         onUndo: () => _undoRow(context, cubit, entry),
       ),

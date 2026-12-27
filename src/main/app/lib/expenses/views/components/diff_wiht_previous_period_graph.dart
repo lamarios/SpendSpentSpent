@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
@@ -185,7 +186,12 @@ class _Legend extends StatelessWidget {
           decoration: BoxDecoration(shape: BoxShape.circle, color: color),
         ),
         Gap(8),
-        Expanded(child: Text('${_df.format(range.start)} to ${_df.format(range.end)}', style: textTheme.labelMedium)),
+        Expanded(
+          child: Text(
+            context.l10n.expensesDiffPeriodRange(_df.format(range.start), _df.format(range.end)),
+            style: textTheme.labelMedium,
+          ),
+        ),
       ],
     );
   }

@@ -14,6 +14,10 @@ import 'package:spend_spent_spent/login/state/login.dart';
 import 'package:spend_spent_spent/login/views/components/loginForm.dart';
 import 'package:spend_spent_spent/login/views/components/resetPassword.dart';
 import 'package:spend_spent_spent/login/views/components/signUp.dart';
+import 'package:spend_spent_spent/service.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
+import 'package:spend_spent_spent/utils/models/exceptions/BackendNeedUpgradeException.dart';
+import 'package:spend_spent_spent/utils/models/exceptions/NeedUpgradeException.dart';
 import 'package:spend_spent_spent/utils/number_utils.dart';
 import 'package:spend_spent_spent/utils/views/components/error_dialog.dart';
 
@@ -26,6 +30,19 @@ class Login extends StatelessWidget {
     double height = MediaQuery.of(context).size.height;
     return min(50, height / 3);
   }
+
+  String _loginErrorText(BuildContext context, dynamic error) => switch (error) {
+    null => '',
+    InvalidCredentialsException() => context.l10n.loginInvalidCredentials,
+    ServerConnectionException() => context.l10n.loginServerConnectionError,
+    _ => error.toString().replaceFirst("Exception: ", ''),
+  };
+
+  List<Widget> _buildError(BuildContext context, dynamic error, StackTrace? stackTrace) => switch (error) {
+    NeedUpgradeException() => [Text(context.l10n.loginAppNeedsUpgrade)],
+    BackendNeedUpgradeException() => [Text(context.l10n.loginBackendNeedsUpgrade)],
+    _ => ErrorDialog.buildError(context, error, stackTrace),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +118,7 @@ class Login extends StatelessWidget {
                                   key: ValueKey(state.page),
                                 )
                               : LoginForm(
-                                  error: state.loginError,
+                                  error: _loginErrorText(context, state.loginError),
                                   key: const ValueKey(false),
                                   urlController: cubit.urlController,
                                   config: state.config,
@@ -143,7 +160,7 @@ class Login extends StatelessWidget {
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: ErrorDialog.buildError(context, state.error, state.stackTrace),
+                                  children: _buildError(context, state.error, state.stackTrace),
                                 ),
                               ),
                             ],

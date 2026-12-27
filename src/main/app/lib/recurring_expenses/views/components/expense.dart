@@ -6,6 +6,7 @@ import 'package:spend_spent_spent/icons.dart';
 import 'package:spend_spent_spent/recurring_expenses/models/recurring_expense.dart';
 import 'package:spend_spent_spent/recurring_expenses/views/components/recurring_expense_view.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class Expense extends StatelessWidget {
   final RecurringExpense expense;
@@ -13,16 +14,16 @@ class Expense extends StatelessWidget {
 
   const Expense({super.key, required this.expense, required this.refreshExpenses});
 
-  getType(int type) {
+  getType(BuildContext context, int type) {
     switch (type) {
       case 0:
-        return 'Daily';
+        return context.l10n.recurringDaily;
       case 1:
-        return 'Weekly';
+        return context.l10n.recurringWeekly;
       case 2:
-        return 'Monthly';
+        return context.l10n.recurringMonthly;
       case 3:
-        return 'Yearly';
+        return context.l10n.recurringYearly;
     }
   }
 
@@ -67,7 +68,7 @@ class Expense extends StatelessWidget {
                 children: [
                   Text(expense.name.trim()),
                   Text(
-                    'Next: ${expense.nextOccurrence ?? ''}',
+                    context.l10n.recurringNextOccurrence(expense.nextOccurrence ?? ''),
                     style: TextStyle(color: colors.onSurface.withValues(alpha: 0.5)),
                   ),
                 ],

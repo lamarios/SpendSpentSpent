@@ -7,6 +7,7 @@ import 'package:spend_spent_spent/households/states/membership_management.dart';
 import 'package:spend_spent_spent/households/views/components/member_color.dart';
 import 'package:spend_spent_spent/settings/state/app_settings.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class MemberManagement extends StatelessWidget {
   final HouseholdMembers membership;
@@ -81,7 +82,7 @@ class MemberManagement extends StatelessWidget {
                 Text('${membership.user.firstName} ${membership.user.lastName}', style: textTheme.titleMedium),
                 if (isSelf)
                   ListTile(
-                    title: Text('Color'),
+                    title: Text(context.l10n.householdColor),
                     trailing: Container(
                       width: 30,
                       decoration: BoxDecoration(color: hmColor.primaryContainer, shape: BoxShape.circle),
@@ -97,12 +98,12 @@ class MemberManagement extends StatelessWidget {
                 if (isSelf)
                   SwitchListTile(
                     value: useHouseholdColors,
-                    title: Text('Use color to theme the whole application'),
+                    title: Text(context.l10n.householdUseColorForTheme),
                     onChanged: (value) => settingsCubit.setUseHouseholdColos(value),
                   ),
                 if (isAdmin && !isSelf) ...[
                   SwitchListTile(
-                    title: Text('Admin'),
+                    title: Text(context.l10n.householdAdmin),
                     value: state.admin,
                     onChanged: (value) {
                       cubit.setAdmin(value);
@@ -113,17 +114,15 @@ class MemberManagement extends StatelessWidget {
                     onPressed: () {
                       okCancelDialog(
                         context,
-                        title: 'Remove from household',
-                        content: Text(
-                          'By removing this user from the household, they won\;t be able to see the household expense, and the household will not be able to see their expense',
-                        ),
+                        title: context.l10n.householdRemoveMember,
+                        content: Text(context.l10n.householdRemoveMemberConfirmContent),
                         onOk: () {
                           Navigator.of(context).pop();
                           removeFromHousehold(membership);
                         },
                       );
                     },
-                    label: Text('Remove from household'),
+                    label: Text(context.l10n.householdRemoveMember),
                     icon: Icon(Icons.person_off_outlined, color: colors.onErrorContainer),
                     style: ButtonStyle(
                       backgroundColor: WidgetStatePropertyAll(colors.errorContainer),

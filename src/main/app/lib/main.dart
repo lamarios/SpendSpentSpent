@@ -15,6 +15,7 @@ import 'package:spend_spent_spent/notification_listener/states/notification_tapp
 import 'package:spend_spent_spent/router.dart';
 import 'package:spend_spent_spent/settings/state/app_settings.dart';
 import 'package:spend_spent_spent/settings/views/screens/settings.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:spend_spent_spent/utils/preferences.dart';
 
 import 'globals.dart';
@@ -153,7 +154,11 @@ class _SpendSpentSpentState extends State<SpendSpentSpent> with WidgetsBindingOb
 
               return MaterialApp.router(
                 routerConfig: _appRouter.config(),
-                localizationsDelegates: [],
+                onGenerateTitle: (context) => context.l10n.appTitle,
+                // Use material_ui's delegates rather than AppLocalizations.localizationsDelegates, which pulls in
+                // the legacy flutter_localizations Material/Cupertino ones.
+                localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
+                supportedLocales: AppLocalizations.supportedLocales,
                 // Some dependencies (flutter_settings_ui, material_loading_indicator, fl_chart, flutter_map...)
                 // still use the legacy package:flutter/material.dart, which has its own Theme that doesn't see ours.
                 // The bridge maps our material_ui theme onto the legacy one. Remove once they migrate to material_ui.

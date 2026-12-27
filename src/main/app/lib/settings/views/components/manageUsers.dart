@@ -8,6 +8,7 @@ import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/utils/models/paginatedResults.dart';
 import 'package:spend_spent_spent/settings/models/user.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class ManageUsers extends StatefulWidget {
   const ManageUsers({super.key});
@@ -89,17 +90,17 @@ class ManageUserState extends State<ManageUsers> with AfterLayoutMixin {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Delete user ?'),
-        content: const Text('This will delete the user and all its expenses, it is not recoverable.'),
+        title: Text(context.l10n.settingsDeleteUserTitle),
+        content: Text(context.l10n.settingsDeleteUserContent),
         actions: <Widget>[
           TextButton(
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
             onPressed: () {
               Navigator.of(context).pop();
             },
           ),
           TextButton(
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: Text(context.l10n.delete, style: const TextStyle(color: Colors.red)),
             onPressed: () {
               deleteUser(id);
               Navigator.of(context).pop();
@@ -119,30 +120,30 @@ class ManageUserState extends State<ManageUsers> with AfterLayoutMixin {
     final colors = Theme.of(context).colorScheme;
     if (isTablet(MediaQuery.of(context))) {
       List<TableRow> rows = [
-        const TableRow(
+        TableRow(
           children: [
             TableCell(
               child: Padding(
-                padding: EdgeInsets.all(8.0),
-                child: Text('Email', style: TextStyle(fontWeight: FontWeight.bold)),
+                padding: const EdgeInsets.all(8.0),
+                child: Text(context.l10n.settingsEmail, style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
             TableCell(
               child: Padding(
-                padding: EdgeInsets.all(8.0),
-                child: Text('Name', style: TextStyle(fontWeight: FontWeight.bold)),
+                padding: const EdgeInsets.all(8.0),
+                child: Text(context.l10n.settingsName, style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
             TableCell(
               child: Padding(
-                padding: EdgeInsets.all(8.0),
-                child: Text('Admin', style: TextStyle(fontWeight: FontWeight.bold)),
+                padding: const EdgeInsets.all(8.0),
+                child: Text(context.l10n.settingsAdmin, style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
             TableCell(
               child: Padding(
-                padding: EdgeInsets.all(8.0),
-                child: Text('Actions', style: TextStyle(fontWeight: FontWeight.bold)),
+                padding: const EdgeInsets.all(8.0),
+                child: Text(context.l10n.settingsActions, style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
           ],
@@ -179,14 +180,14 @@ class ManageUserState extends State<ManageUsers> with AfterLayoutMixin {
                         Padding(
                           padding: const EdgeInsets.only(right: 10.0),
                           child: TextButton(
-                            child: const Text('Change password'),
+                            child: Text(context.l10n.settingsChangePassword),
                             onPressed: () => changeUserPassword(e),
                           ),
                         ),
                         TextButton(
                           style: const ButtonStyle(foregroundColor: WidgetStatePropertyAll(Colors.red)),
                           onPressed: () => showDeleteUserDialog(context, e.id!),
-                          child: const Text('Delete', style: TextStyle(color: Colors.white)),
+                          child: Text(context.l10n.delete, style: const TextStyle(color: Colors.white)),
                         ),
                       ],
                     ),
@@ -218,7 +219,7 @@ class ManageUserState extends State<ManageUsers> with AfterLayoutMixin {
                       Text(e.email),
                       Row(
                         children: [
-                          const Expanded(child: Text('Admin')),
+                          Expanded(child: Text(context.l10n.settingsAdmin)),
                           Switch(
                             value: e.isAdmin,
                             onChanged: !isCurrentUser ? (value) => toggleUserAdmin(e, value) : null,
@@ -232,14 +233,14 @@ class ManageUserState extends State<ManageUsers> with AfterLayoutMixin {
                             Padding(
                               padding: const EdgeInsets.only(right: 10.0),
                               child: TextButton(
-                                child: const Text('Change password'),
+                                child: Text(context.l10n.settingsChangePassword),
                                 onPressed: () => changeUserPassword(e),
                               ),
                             ),
                             TextButton(
                               style: const ButtonStyle(foregroundColor: WidgetStatePropertyAll(Colors.red)),
                               onPressed: () => showDeleteUserDialog(context, e.id!),
-                              child: const Text('Delete'),
+                              child: Text(context.l10n.delete),
                             ),
                           ],
                         ),
@@ -262,7 +263,7 @@ class ManageUserState extends State<ManageUsers> with AfterLayoutMixin {
       child: Column(
         children: [
           TextField(
-            decoration: const InputDecoration(hintText: 'Search'),
+            decoration: InputDecoration(hintText: context.l10n.settingsSearch),
             controller: searchController,
           ),
           getUserWidget(context),
@@ -273,7 +274,9 @@ class ManageUserState extends State<ManageUsers> with AfterLayoutMixin {
                 : const SizedBox.shrink(),
           ),
           Row(
-            children: [FilledButton.tonal(onPressed: () => addUser(context), child: const Text('Add user'))],
+            children: [
+              FilledButton.tonal(onPressed: () => addUser(context), child: Text(context.l10n.settingsAddUser)),
+            ],
           ),
         ],
       ),

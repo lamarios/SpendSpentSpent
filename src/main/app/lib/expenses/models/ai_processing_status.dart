@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 enum AiProcessingStatus {
   NO_PROCESSING,
@@ -18,11 +19,11 @@ enum AiProcessingStatus {
     };
   }
 
-  String getLabel() {
+  String getLabel(AppLocalizations l10n) {
     return switch (this) {
       (NO_PROCESSING) => '',
-      PENDING => 'Pending',
-      PROCESSING => 'Processing',
+      PENDING => l10n.expensesAiStatusPending,
+      PROCESSING => l10n.expensesAiStatusProcessing,
       DONE => '',
       ERROR => '',
     };

@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:spend_spent_spent/expenses/views/components/stylized_amount.dart';
 import 'package:spend_spent_spent/recurring_expenses/models/recurring_expense.dart';
 import 'package:spend_spent_spent/utils/colorUtils.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class RecurringExpenseAverages extends StatelessWidget {
   final List<RecurringExpense> expenses;
@@ -66,7 +67,7 @@ class RecurringExpenseAverages extends StatelessWidget {
                 children: [
                   Icon(Icons.bar_chart_rounded, size: 16),
                   Gap(8),
-                  Text('Recurring cost breakdown', style: textTheme.titleMedium),
+                  Text(context.l10n.addExpenseRecurringCostBreakdown, style: textTheme.titleMedium),
                 ],
               ),
               Gap(16),
@@ -76,11 +77,11 @@ class RecurringExpenseAverages extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: _InfoTile(label: 'Per Day', amount: daily),
+                      child: _InfoTile(label: context.l10n.addExpensePerDay, amount: daily),
                     ),
                     Gap(16),
                     Expanded(
-                      child: _InfoTile(label: 'Per Month', amount: monthly),
+                      child: _InfoTile(label: context.l10n.addExpensePerMonth, amount: monthly),
                     ),
                   ],
                 ),
@@ -92,11 +93,11 @@ class RecurringExpenseAverages extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: _InfoTile(label: 'Per Week', amount: weekly),
+                      child: _InfoTile(label: context.l10n.addExpensePerWeek, amount: weekly),
                     ),
                     Gap(16),
                     Expanded(
-                      child: _InfoTile(label: 'Per Year', amount: yearly),
+                      child: _InfoTile(label: context.l10n.addExpensePerYear, amount: yearly),
                     ),
                   ],
                 ),

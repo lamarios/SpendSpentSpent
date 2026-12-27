@@ -54,11 +54,11 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    final cubit = tester.element(find.text('Save')).read<CategorySettingsCubit>();
+    final cubit = tester.element(find.text(l10n.save)).read<CategorySettingsCubit>();
     for (final category in toDelete) {
       await cubit.addToDelete(category);
     }
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text(l10n.save));
     await tester.pumpAndSettle();
     expect(find.byType(CategorySettingsScreen), findsNothing);
   }
@@ -68,10 +68,7 @@ void main() {
 
     await saveWithDeletions(tester, [categories[0]]);
 
-    expect(
-      find.text('1 category was not deleted, only its creator or a household admin can delete it.'),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.categoriesNotDeleted(1)), findsOneWidget);
   });
 
   testWidgets('Only the refused deletes are counted', (tester) async {
@@ -80,10 +77,7 @@ void main() {
 
     await saveWithDeletions(tester, [categories[0], categories[1]]);
 
-    expect(
-      find.text('1 category was not deleted, only its creator or a household admin can delete it.'),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.categoriesNotDeleted(1)), findsOneWidget);
   });
 
   testWidgets('Several refused deletes are shown', (tester) async {
@@ -92,10 +86,7 @@ void main() {
 
     await saveWithDeletions(tester, [categories[0], categories[1]]);
 
-    expect(
-      find.text('2 categories were not deleted, only their creator or a household admin can delete them.'),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.categoriesNotDeleted(2)), findsOneWidget);
   });
 
   testWidgets('A delete going through shows nothing', (tester) async {

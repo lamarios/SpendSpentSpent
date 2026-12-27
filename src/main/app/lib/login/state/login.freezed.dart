@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$LoginState implements DiagnosticableTreeMixin {
 
- Config? get config; String get loginError; LoginPage get page; dynamic get error; StackTrace? get stackTrace;
+ Config? get config;/// The exception thrown while logging in, null when there is none. Mapped to a localized message in the Login widget.
+ dynamic get loginError; LoginPage get page; dynamic get error; StackTrace? get stackTrace;
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -34,14 +35,14 @@ void debugFillProperties(DiagnosticPropertiesBuilder properties) {
 @override
 bool operator ==(Object other) {
   final _this = this as LoginState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginState&&(identical(other.config, _this.config) || other.config == _this.config)&&(identical(other.loginError, _this.loginError) || other.loginError == _this.loginError)&&(identical(other.page, _this.page) || other.page == _this.page)&&const DeepCollectionEquality().equals(other.error, _this.error)&&(identical(other.stackTrace, _this.stackTrace) || other.stackTrace == _this.stackTrace));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginState&&(identical(other.config, _this.config) || other.config == _this.config)&&const DeepCollectionEquality().equals(other.loginError, _this.loginError)&&(identical(other.page, _this.page) || other.page == _this.page)&&const DeepCollectionEquality().equals(other.error, _this.error)&&(identical(other.stackTrace, _this.stackTrace) || other.stackTrace == _this.stackTrace));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LoginState;
-  return Object.hash(runtimeType,_this.config,_this.loginError,_this.page,const DeepCollectionEquality().hash(_this.error),_this.stackTrace);
+  return Object.hash(runtimeType,_this.config,const DeepCollectionEquality().hash(_this.loginError),_this.page,const DeepCollectionEquality().hash(_this.error),_this.stackTrace);
 }
 
 @override
@@ -58,7 +59,7 @@ abstract mixin class $LoginStateCopyWith<$Res>  {
   factory $LoginStateCopyWith(LoginState value, $Res Function(LoginState) _then) = _$LoginStateCopyWithImpl;
 @useResult
 $Res call({
- Config? config, String loginError, LoginPage page, dynamic error, StackTrace? stackTrace
+ Config? config, dynamic loginError, LoginPage page, dynamic error, StackTrace? stackTrace
 });
 
 
@@ -75,11 +76,11 @@ class _$LoginStateCopyWithImpl<$Res>
 
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? config = freezed,Object? loginError = null,Object? page = null,Object? error = freezed,Object? stackTrace = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? config = freezed,Object? loginError = freezed,Object? page = null,Object? error = freezed,Object? stackTrace = freezed,}) {
   return _then(LoginState(
 config: freezed == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
-as Config?,loginError: null == loginError ? _self.loginError : loginError // ignore: cast_nullable_to_non_nullable
-as String,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as Config?,loginError: freezed == loginError ? _self.loginError : loginError // ignore: cast_nullable_to_non_nullable
+as dynamic,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as LoginPage,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as dynamic,stackTrace: freezed == stackTrace ? _self.stackTrace : stackTrace // ignore: cast_nullable_to_non_nullable
 as StackTrace?,
@@ -176,7 +177,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Config? config,  String loginError,  LoginPage page,  dynamic error,  StackTrace? stackTrace)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Config? config,  dynamic loginError,  LoginPage page,  dynamic error,  StackTrace? stackTrace)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoginState() when $default != null:
 return $default(_that.config,_that.loginError,_that.page,_that.error,_that.stackTrace);case _:
@@ -197,7 +198,7 @@ return $default(_that.config,_that.loginError,_that.page,_that.error,_that.stack
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Config? config,  String loginError,  LoginPage page,  dynamic error,  StackTrace? stackTrace)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Config? config,  dynamic loginError,  LoginPage page,  dynamic error,  StackTrace? stackTrace)  $default,) {final _that = this;
 switch (_that) {
 case _LoginState():
 return $default(_that.config,_that.loginError,_that.page,_that.error,_that.stackTrace);}
@@ -214,7 +215,7 @@ return $default(_that.config,_that.loginError,_that.page,_that.error,_that.stack
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Config? config,  String loginError,  LoginPage page,  dynamic error,  StackTrace? stackTrace)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Config? config,  dynamic loginError,  LoginPage page,  dynamic error,  StackTrace? stackTrace)?  $default,) {final _that = this;
 switch (_that) {
 case _LoginState() when $default != null:
 return $default(_that.config,_that.loginError,_that.page,_that.error,_that.stackTrace);case _:
@@ -229,11 +230,12 @@ return $default(_that.config,_that.loginError,_that.page,_that.error,_that.stack
 
 
 class _LoginState with DiagnosticableTreeMixin implements LoginState, WithError {
-  const _LoginState({this.config, this.loginError = '', this.page = LoginPage.login, this.error, this.stackTrace});
+  const _LoginState({this.config, this.loginError, this.page = LoginPage.login, this.error, this.stackTrace});
   
 
 @override final  Config? config;
-@override@JsonKey() final  String loginError;
+/// The exception thrown while logging in, null when there is none. Mapped to a localized message in the Login widget.
+@override final  dynamic loginError;
 @override@JsonKey() final  LoginPage page;
 @override final  dynamic error;
 @override final  StackTrace? stackTrace;
@@ -254,13 +256,13 @@ void debugFillProperties(DiagnosticPropertiesBuilder properties) {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginState&&(identical(other.config, config) || other.config == config)&&(identical(other.loginError, loginError) || other.loginError == loginError)&&(identical(other.page, page) || other.page == page)&&const DeepCollectionEquality().equals(other.error, error)&&(identical(other.stackTrace, stackTrace) || other.stackTrace == stackTrace));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginState&&(identical(other.config, config) || other.config == config)&&const DeepCollectionEquality().equals(other.loginError, loginError)&&(identical(other.page, page) || other.page == page)&&const DeepCollectionEquality().equals(other.error, error)&&(identical(other.stackTrace, stackTrace) || other.stackTrace == stackTrace));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,config,loginError,page,const DeepCollectionEquality().hash(error),stackTrace);
+    return Object.hash(runtimeType,config,const DeepCollectionEquality().hash(loginError),page,const DeepCollectionEquality().hash(error),stackTrace);
 }
 
 @override
@@ -276,7 +278,7 @@ abstract mixin class _$LoginStateCopyWith<$Res> implements $LoginStateCopyWith<$
   factory _$LoginStateCopyWith(_LoginState value, $Res Function(_LoginState) _then) = __$LoginStateCopyWithImpl;
 @override @useResult
 $Res call({
- Config? config, String loginError, LoginPage page, dynamic error, StackTrace? stackTrace
+ Config? config, dynamic loginError, LoginPage page, dynamic error, StackTrace? stackTrace
 });
 
 
@@ -293,11 +295,11 @@ class __$LoginStateCopyWithImpl<$Res>
 
 /// Create a copy of LoginState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? config = freezed,Object? loginError = null,Object? page = null,Object? error = freezed,Object? stackTrace = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? config = freezed,Object? loginError = freezed,Object? page = null,Object? error = freezed,Object? stackTrace = freezed,}) {
   return _then(_LoginState(
 config: freezed == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
-as Config?,loginError: null == loginError ? _self.loginError : loginError // ignore: cast_nullable_to_non_nullable
-as String,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as Config?,loginError: freezed == loginError ? _self.loginError : loginError // ignore: cast_nullable_to_non_nullable
+as dynamic,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
 as LoginPage,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as dynamic,stackTrace: freezed == stackTrace ? _self.stackTrace : stackTrace // ignore: cast_nullable_to_non_nullable
 as StackTrace?,

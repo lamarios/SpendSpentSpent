@@ -7,6 +7,7 @@ import 'package:spend_spent_spent/categories/views/components/category_grid_item
 import 'package:spend_spent_spent/categories/views/components/settings_category_item.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/home/views/components/menu.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class CategoryGrid extends StatelessWidget {
   final List<Category> categories;
@@ -26,11 +27,11 @@ class CategoryGrid extends StatelessWidget {
             children: [
               Icon(Icons.sentiment_neutral, size: 100),
               Gap(24),
-              Text('No expense categories yet, add one !', textAlign: TextAlign.center, style: textTheme.titleLarge),
+              Text(context.l10n.categoriesEmptyGrid, textAlign: TextAlign.center, style: textTheme.titleLarge),
               Gap(24),
               FilledButton.tonalIcon(
                 onPressed: () => AddCategoryGridItem.showAddCategory(context),
-                label: Text('Add Category'),
+                label: Text(context.l10n.categoriesAddCategory),
                 icon: Icon(Icons.add),
               ),
             ],

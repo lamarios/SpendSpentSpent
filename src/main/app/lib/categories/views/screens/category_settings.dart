@@ -9,6 +9,7 @@ import 'package:spend_spent_spent/categories/state/category_settings.dart';
 import 'package:spend_spent_spent/categories/views/components/category_entry.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/utils/views/components/error_listener.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 @RoutePage()
 class CategorySettingsScreen extends StatelessWidget {
@@ -22,7 +23,7 @@ class CategorySettingsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(title: const Text('Category Settings')),
+      appBar: AppBar(title: Text(context.l10n.categoriesSettingsTitle)),
       body: BlocProvider(
         create: (BuildContext context) =>
             CategorySettingsCubit(const CategorySettingsState(), context.read<CategoriesCubit>()),
@@ -40,12 +41,9 @@ class CategorySettingsScreen extends StatelessWidget {
                   child: Column(
                     children: [
                       if (state.categories.isNotEmpty)
-                        const Padding(
-                          padding: EdgeInsets.all(10),
-                          child: Text(
-                            'Drag and drop the categoryies to change its order in the grid, all changes (edit, delete, reorder) are only applied when the save button is pressed.',
-                            style: TextStyle(fontSize: 10),
-                          ),
+                        Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Text(context.l10n.categoriesSettingsHelp, style: const TextStyle(fontSize: 10)),
                         )
                       else
                         Expanded(
@@ -56,7 +54,7 @@ class CategorySettingsScreen extends StatelessWidget {
                               Icon(Icons.sentiment_neutral, size: 100),
                               Gap(24),
                               Text(
-                                'No expense categories to manage',
+                                context.l10n.categoriesSettingsEmpty,
                                 textAlign: TextAlign.center,
                                 style: textTheme.titleLarge,
                               ),
@@ -90,21 +88,14 @@ class CategorySettingsScreen extends StatelessWidget {
                               child: FilledButton.tonal(
                                 onPressed: () async {
                                   final messenger = ScaffoldMessenger.of(context);
+                                  final l10n = context.l10n;
                                   final refused = await cubit.saveCategories();
                                   Navigator.of(context).pop();
                                   if (refused > 0) {
-                                    messenger.showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          refused == 1
-                                              ? '1 category was not deleted, only its creator or a household admin can delete it.'
-                                              : '$refused categories were not deleted, only their creator or a household admin can delete them.',
-                                        ),
-                                      ),
-                                    );
+                                    messenger.showSnackBar(SnackBar(content: Text(l10n.categoriesNotDeleted(refused))));
                                   }
                                 },
-                                child: const Text('Save'),
+                                child: Text(context.l10n.save),
                               ),
                             ),
                           ),
@@ -123,12 +114,8 @@ class CategorySettingsScreen extends StatelessWidget {
                               ),
                               Column(
                                 children: [
-                                  Text(
-                                    '${state.toDelete.length.toString()} categor${(state.toDelete.length == 1 ? 'y' : 'ies')} to delete.',
-                                  ),
-                                  Text(
-                                    '${state.expensesToDelete} expense${(state.expensesToDelete > 1 ? 's' : '')} to delete.',
-                                  ),
+                                  Text(context.l10n.categoriesToDelete(state.toDelete.length)),
+                                  Text(context.l10n.categoriesExpensesToDelete(state.expensesToDelete)),
                                 ],
                               ),
                             ],

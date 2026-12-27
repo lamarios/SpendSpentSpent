@@ -62,7 +62,7 @@ void main() {
     nock(validServerUrl).get('/API/RecurringExpense').reply(200, rent('2026-11-05'));
     await tester.pumpWidget(TestSetup(child: RecurringExpenseListTab()));
     await tester.pumpAndSettle();
-    expect(find.text('Next: 2026-11-05'), findsOneWidget);
+    expect(find.text(l10n.recurringNextOccurrence('2026-11-05')), findsOneWidget);
 
     // the server processed the recurring expense in the meantime
     final refresh = nock(validServerUrl).get('/API/RecurringExpense')..reply(200, rent('2026-12-05'));
@@ -73,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(refresh.isDone, true);
-    expect(find.text('Next: 2026-12-05'), findsOneWidget);
+    expect(find.text(l10n.recurringNextOccurrence('2026-12-05')), findsOneWidget);
   });
 
   testWidgets('A failed background refresh keeps the list', (tester) async {
@@ -86,7 +86,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(refresh.isDone, true);
-    expect(find.text('Next: 2026-11-05'), findsOneWidget);
+    expect(find.text(l10n.recurringNextOccurrence('2026-11-05')), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
   });
 
@@ -102,7 +102,7 @@ void main() {
     await tester.pumpWidget(TestSetup(child: RecurringExpenseListTab()));
     answers.removeAt(0).complete(rentExpenses);
     await tester.pumpAndSettle();
-    expect(find.text('Next: 2026-11-05'), findsOneWidget);
+    expect(find.text(l10n.recurringNextOccurrence('2026-11-05')), findsOneWidget);
 
     // a background refresh, then the expense is deleted and the list loaded again
     await resumeApp(tester);
@@ -115,7 +115,7 @@ void main() {
     answers[0].complete(rentExpenses);
     await tester.pumpAndSettle();
 
-    expect(find.text('Next: 2026-11-05'), findsNothing);
+    expect(find.text(l10n.recurringNextOccurrence('2026-11-05')), findsNothing);
   });
 
   testWidgets('A failed background refresh does not drop the first load', (tester) async {
@@ -137,7 +137,7 @@ void main() {
     answers[0].complete(rentExpenses);
     await tester.pumpAndSettle();
 
-    expect(find.text('Next: 2026-11-05'), findsOneWidget);
+    expect(find.text(l10n.recurringNextOccurrence('2026-11-05')), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
   });
 
@@ -161,7 +161,7 @@ void main() {
     answers[1].complete(rentExpenses);
     await tester.pumpAndSettle();
 
-    expect(find.text('Next: 2026-11-05'), findsOneWidget);
+    expect(find.text(l10n.recurringNextOccurrence('2026-11-05')), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
   });
 
@@ -191,7 +191,7 @@ void main() {
     final columnTabs = _tabsRouter(tester, _column);
     columnTabs.setActiveIndex(1);
     await tester.pumpAndSettle();
-    expect(find.text('Next: 2026-11-05'), findsOneWidget);
+    expect(find.text(l10n.recurringNextOccurrence('2026-11-05')), findsOneWidget);
 
     // another column of the main menu, the recurring tab stays selected
     final mainTabs = _tabsRouter(tester, _main);
@@ -201,7 +201,7 @@ void main() {
     mainTabs.setActiveIndex(0);
     await tester.pumpAndSettle();
     expect(refresh.isDone, true);
-    expect(find.text('Next: 2026-12-05'), findsOneWidget);
+    expect(find.text(l10n.recurringNextOccurrence('2026-12-05')), findsOneWidget);
 
     // a page pushed on top, like the settings
     router.push(const PageRouteInfo(_pushed));
@@ -210,7 +210,7 @@ void main() {
     router.pop();
     await tester.pumpAndSettle();
     expect(again.isDone, true);
-    expect(find.text('Next: 2027-01-05'), findsOneWidget);
+    expect(find.text(l10n.recurringNextOccurrence('2027-01-05')), findsOneWidget);
   });
 }
 

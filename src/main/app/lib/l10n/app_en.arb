@@ -1,0 +1,833 @@
+{
+  "@@locale": "en",
+  "appTitle": "SpendSpentSpent",
+  "cancel": "Cancel",
+  "save": "Save",
+  "ok": "OK",
+  "delete": "Delete",
+  "add": "Add",
+  "edit": "Edit",
+  "back": "Back",
+  "close": "Close",
+  "yes": "Yes",
+  "no": "No",
+  "loginInvalidCredentials": "Invalid email/password combination",
+  "loginServerConnectionError": "Error while connecting to server",
+  "loginAppNeedsUpgrade": "Application needs update\nThe server requires a newer application version please upgrade",
+  "loginBackendNeedsUpgrade": "Backend needs update\nThe backends is out dated and needs to be updated",
+  "loginServerUrl": "Server URL",
+  "loginEmail": "Email",
+  "loginPassword": "Password",
+  "loginLogIn": "Log in",
+  "loginOr": "or",
+  "@loginOr": {
+    "description": "Separator between the regular log in button and the single sign-on button"
+  },
+  "loginLogInWith": "Log in with {provider}",
+  "@loginLogInWith": {
+    "description": "Single sign-on button, provider is the configured OIDC provider name",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "loginOrSignUp": "or Sign Up",
+  "loginForgotPassword": "Forgot password ?",
+  "loginFillAllFields": "Please fill all the fields",
+  "loginInvalidEmail": "Please input a valid email",
+  "loginPasswordsDontMatch": "Passwords don't match",
+  "loginSignUpSuccessful": "Sign up successful, you can now log in",
+  "loginRepeatPassword": "Repeat Password",
+  "loginFirstName": "First name",
+  "loginFirstNameHint": "John",
+  "@loginFirstNameHint": {
+    "description": "Example first name shown as a hint in the sign up form"
+  },
+  "loginLastName": "Last name",
+  "loginLastNameHint": "Doe",
+  "@loginLastNameHint": {
+    "description": "Example last name shown as a hint in the sign up form"
+  },
+  "loginSignUp": "Sign up",
+  "loginResetPasswordSentViaLogs": "Reset password request sent. Ask your server administrator for the reset link, it's in the server logs",
+  "loginResetPasswordSent": "Reset password request sent successfully, check your email for instructions",
+  "loginResetPasswordViaLogsInfo": "This server does not send emails. After requesting a reset, your server administrator will find a reset link (valid for 24h) in the server logs.",
+  "loginResetPassword": "Reset password",
+  "householdInviteUser": "Invite user",
+  "@householdInviteUser": {
+    "description": "Title of the dialog to invite a user to the household"
+  },
+  "householdUserEmail": "User email",
+  "householdUserInvited": "User invited",
+  "householdYou": "You",
+  "@householdYou": {
+    "description": "Shown instead of the current user name in the household member list"
+  },
+  "householdAdmin": "Admin",
+  "@householdAdmin": {
+    "description": "Household administrator role"
+  },
+  "householdInviteUserToHousehold": "Invite user to household",
+  "householdTitle": "Household",
+  "householdLeaveConfirmTitle": "Leave household ?",
+  "householdLeaveConfirmContent": "After leaving the household, you will not be able to see the other users expenses",
+  "householdLeave": "Leave household",
+  "householdDeleteConfirmTitle": "Delete household ?",
+  "householdDeleteConfirmContent": "After deleting the household, every member will stop seeing anyone expenses",
+  "householdDelete": "Delete household",
+  "householdEmptyDescription": "A household lets you share expenses with family, roommates, or anyone you live with. All members can view each other’s expenses, and you can manage membership at any time. Keep in mind that once you add someone, they will have full visibility of all expenses in the household.",
+  "householdCreateConfirmTitle": "Adding household",
+  "householdCreateConfirmContent": "Keep in mind that once you add someone, they will have full visibility of all expenses in the household",
+  "householdCreate": "Create household",
+  "householdColor": "Color",
+  "@householdColor": {
+    "description": "The member color in the household"
+  },
+  "householdUseColorForTheme": "Use color to theme the whole application",
+  "householdRemoveMember": "Remove from household",
+  "householdRemoveMemberConfirmContent": "By removing this user from the household, they won;t be able to see the household expense, and the household will not be able to see their expense",
+  "householdInvitationCount": "{count, plural, =1{{count} invitation} other{{count} invitations}}",
+  "@householdInvitationCount": {
+    "description": "Number of pending household invitations",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "householdInvitationFrom": "From {name}",
+  "@householdInvitationFrom": {
+    "description": "Household invitation sent by the named user",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "householdAcceptInvitationTitle": "Accept invitation ?",
+  "householdAcceptInvitationContent": "If you accept the invitation, you will see the household expenses and the household members will see your expenses as well",
+  "householdRejectInvitationTitle": "Reject invitation ?",
+  "householdRejectInvitationContent": "You will need to be invited again if you want to join this household",
+  "householdSelectColor": "Select color",
+  "noteCleanupExpenseCount": "{count, plural, =1{{count} expense} other{{count} expenses}}",
+  "@noteCleanupExpenseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteCleanupRenamedTo": "{count, plural, =1{{count} expense} other{{count} expenses}} renamed to “{to}”",
+  "@noteCleanupRenamedTo": {
+    "description": "Snackbar after merging one group of notes into the note \"to\"",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCleanupRenamedInGroups": "{count, plural, =1{{count} expense} other{{count} expenses}} renamed in {groups, plural, =1{{groups} group} other{{groups} groups}}",
+  "@noteCleanupRenamedInGroups": {
+    "description": "Snackbar after merging several groups of notes",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "groups": {
+        "type": "int"
+      }
+    }
+  },
+  "noteCleanupKeptSeparateSnack": "Kept separate. It won't be suggested again.",
+  "noteCleanupUndo": "Undo",
+  "noteCleanupSummary": "{groups, plural, =1{{groups} group} other{{groups} groups}} of similar notes · {spellings, plural, =1{{spellings} spelling} other{{spellings} spellings}}",
+  "@noteCleanupSummary": {
+    "placeholders": {
+      "groups": {
+        "type": "int"
+      },
+      "spellings": {
+        "type": "int"
+      }
+    }
+  },
+  "noteCleanupDescription": "These notes look like the same thing written differently. Pick the spelling to keep and we'll rename the rest. Only your own expenses are renamed.",
+  "noteCleanupFilterAll": "All",
+  "@noteCleanupFilterAll": {
+    "description": "Filter chip showing every category"
+  },
+  "noteCleanupFilterCategoryTooltip": "Only this category",
+  "noteCleanupSuggestionCount": "{count, plural, =1{{count} suggestion} other{{count} suggestions}}",
+  "@noteCleanupSuggestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteCleanupAcceptAll": "Accept all suggestions",
+  "noteCleanupTidyTitle": "Your notes are tidy",
+  "noteCleanupTidyDescription": "Nothing else looks alike. We'll check again as you add expenses.",
+  "noteCleanupMergedInto": "Merged into “{to}”",
+  "@noteCleanupMergedInto": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCleanupExpensesRenamed": "{count, plural, =1{{count} expense} other{{count} expenses}} renamed",
+  "@noteCleanupExpensesRenamed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteCleanupKeptSeparate": "Kept separate: {notes}",
+  "@noteCleanupKeptSeparate": {
+    "description": "notes is a comma separated list of the notes kept separate",
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCleanupWontBeSuggested": "Won't be suggested again",
+  "noteCleanupGroupSummary": "{spellings, plural, =1{{spellings} spelling} other{{spellings} spellings}} · {expenses, plural, =1{{expenses} expense} other{{expenses} expenses}}",
+  "@noteCleanupGroupSummary": {
+    "placeholders": {
+      "spellings": {
+        "type": "int"
+      },
+      "expenses": {
+        "type": "int"
+      }
+    }
+  },
+  "noteCleanupSpellingsFound": "Spellings found",
+  "noteCleanupTypeNewName": "Or type a new name",
+  "noteCleanupNoTags": "Tags stay on each expense, don't add any here",
+  "noteCleanupClear": "Clear",
+  "@noteCleanupClear": {
+    "description": "Tooltip of the button clearing the typed name"
+  },
+  "noteCleanupNothingToRename": "Nothing to rename. Tick at least one other spelling.",
+  "noteCleanupRenamePreview": "{count, plural, =1{{count} expense} other{{count} expenses}} will be renamed to “{target}”. Their #tags and currency conversions stay as they are.",
+  "@noteCleanupRenamePreview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCleanupRenamePreviewUnticked": "{count, plural, =1{{count} expense} other{{count} expenses}} will be renamed to “{target}”. Their #tags and currency conversions stay as they are. Unticked spellings are left out.",
+  "@noteCleanupRenamePreviewUnticked": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCleanupNotTheSame": "Not the same",
+  "@noteCleanupNotTheSame": {
+    "description": "Button to mark a group of similar notes as different things"
+  },
+  "noteCleanupMerge": "Merge",
+  "noteCleanupVariantCountLessSure": "{count, plural, =1{{count} expense} other{{count} expenses}} · less sure",
+  "@noteCleanupVariantCountLessSure": {
+    "description": "Number of expenses using a spelling, which is a less certain match",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteCleanupKeep": "Keep",
+  "@noteCleanupKeep": {
+    "description": "Shown on the spelling that will be kept"
+  },
+  "noteCleanupUseThis": "Use this",
+  "@noteCleanupUseThis": {
+    "description": "Button to keep this spelling"
+  },
+  "notificationsSuggestedExpensesChannelName": "Suggested expenses",
+  "@notificationsSuggestedExpensesChannelName": {
+    "description": "Android notification channel name"
+  },
+  "notificationsSuggestedExpensesChannelDescription": "SpendSpentSpent will suggest expenses based on your other app notifications",
+  "notificationsAddExpenseTitle": "Add expense ?",
+  "notificationsExpenseDetectedBody": "Expense detected: {amount}, tap to add",
+  "@notificationsExpenseDetectedBody": {
+    "description": "amount is already formatted as currency",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationsForegroundChannelName": "Notification listener foreground server",
+  "@notificationsForegroundChannelName": {
+    "description": "Android notification channel name"
+  },
+  "notificationsForegroundChannelDescription": "This notification appears when SpendSpentSpent is monitoring your notifications to get new expenses.",
+  "notificationsMonitoringTitle": "Monitoring notifications",
+  "notificationsMonitoringText": "SpendSpentSpent will watch for notifications and try to find expenses in it",
+  "addExpenseRecurringCostBreakdown": "Recurring cost breakdown",
+  "addExpensePerDay": "Per Day",
+  "@addExpensePerDay": {
+    "description": "Label of the average daily cost of recurring expenses"
+  },
+  "addExpensePerWeek": "Per Week",
+  "@addExpensePerWeek": {
+    "description": "Label of the average weekly cost of recurring expenses"
+  },
+  "addExpensePerMonth": "Per Month",
+  "@addExpensePerMonth": {
+    "description": "Label of the average monthly cost of recurring expenses"
+  },
+  "addExpensePerYear": "Per Year",
+  "@addExpensePerYear": {
+    "description": "Label of the average yearly cost of recurring expenses"
+  },
+  "addExpenseNoteTitle": "Expense Note",
+  "addExpenseNoteOk": "Ok",
+  "@addExpenseNoteOk": {
+    "description": "Confirm button of the expense note dialog"
+  },
+  "addExpenseAnalyzingImage": "Analyzing image...",
+  "addExpenseGuessFailed": "Picture guessing failed, check the server logs",
+  "addExpenseSelectCategory": "Select category",
+  "addExpenseAddExpense": "Add expense",
+  "filesFoundTags": "Found tags",
+  "@filesFoundTags": {
+    "description": "Header above the tags detected in an attached picture"
+  },
+  "filesFoundAmounts": "Found amounts",
+  "@filesFoundAmounts": {
+    "description": "Header above the amounts detected in an attached picture"
+  },
+  "filesUpload": "Upload",
+  "filesTakePicture": "Take picture",
+  "filesPickFromGallery": "Pick from gallery",
+  "categoriesSearchHint": "Search",
+  "categoriesGroupShopping": "Shopping",
+  "@categoriesGroupShopping": {
+    "description": "Name of a group of category icons"
+  },
+  "categoriesGroupTransports": "Transports",
+  "@categoriesGroupTransports": {
+    "description": "Name of a group of category icons"
+  },
+  "categoriesGroupBrands": "Brands",
+  "@categoriesGroupBrands": {
+    "description": "Name of a group of category icons"
+  },
+  "categoriesGroupHobbies": "Hobbies",
+  "@categoriesGroupHobbies": {
+    "description": "Name of a group of category icons"
+  },
+  "categoriesGroupHealth": "Health",
+  "@categoriesGroupHealth": {
+    "description": "Name of a group of category icons"
+  },
+  "categoriesGroupEducation": "Education",
+  "@categoriesGroupEducation": {
+    "description": "Name of a group of category icons"
+  },
+  "categoriesGroupHousing": "Housing",
+  "@categoriesGroupHousing": {
+    "description": "Name of a group of category icons"
+  },
+  "categoriesGroupTech": "Tech",
+  "@categoriesGroupTech": {
+    "description": "Name of a group of category icons"
+  },
+  "categoriesGroupDocuments": "Documents",
+  "@categoriesGroupDocuments": {
+    "description": "Name of a group of category icons"
+  },
+  "categoriesAddCategoryButton": "Add category",
+  "categoriesEmptyGrid": "No expense categories yet, add one !",
+  "categoriesAddCategory": "Add Category",
+  "categoriesChooseNewIcon": "Choose new Icon",
+  "categoriesDeleteTitle": "Delete category",
+  "categoriesDeleteContent": "The category will only be deleted when you press the save button, this will delete all related expenses.",
+  "categoriesExpenseCount": "{count, plural, =0{No expenses} other{{count} expenses}}",
+  "@categoriesExpenseCount": {
+    "description": "Number of expenses in a category",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesSettingsTitle": "Category Settings",
+  "categoriesSettingsHelp": "Drag and drop the categoryies to change its order in the grid, all changes (edit, delete, reorder) are only applied when the save button is pressed.",
+  "categoriesSettingsEmpty": "No expense categories to manage",
+  "categoriesNotDeleted": "{count, plural, =1{1 category was not deleted, only its creator or a household admin can delete it.} other{{count} categories were not deleted, only their creator or a household admin can delete them.}}",
+  "@categoriesNotDeleted": {
+    "description": "Snackbar shown when some categories could not be deleted due to permissions",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesToDelete": "{count, plural, =1{1 category to delete.} other{{count} categories to delete.}}",
+  "@categoriesToDelete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "categoriesExpensesToDelete": "{count, plural, =0{0 expense to delete.} =1{1 expense to delete.} other{{count} expenses to delete.}}",
+  "@categoriesExpensesToDelete": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonError": "Error",
+  "@commonError": {
+    "description": "Title of the generic error dialog"
+  },
+  "commonErrorOk": "ok",
+  "@commonErrorOk": {
+    "description": "Dismiss button of the generic error dialog"
+  },
+  "commonMonthPickerSelected": "Selected: {month}",
+  "@commonMonthPickerSelected": {
+    "description": "Currently selected month in the month picker",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "commonSelect": "Select",
+  "@commonSelect": {
+    "description": "Confirm button of the month picker"
+  },
+  "commonMonthJanuary": "January",
+  "commonMonthFebruary": "February",
+  "commonMonthMarch": "March",
+  "commonMonthApril": "April",
+  "commonMonthMay": "May",
+  "@commonMonthMay": {
+    "description": "The month of May"
+  },
+  "commonMonthJune": "June",
+  "commonMonthJuly": "July",
+  "commonMonthAugust": "August",
+  "commonMonthSeptember": "September",
+  "commonMonthOctober": "October",
+  "commonMonthNovember": "November",
+  "commonMonthDecember": "December",
+  "homeTabNormal": "Normal",
+  "@homeTabNormal": {
+    "description": "Tab label for regular (non-recurring) expenses on the home screen"
+  },
+  "homeTabRecurring": "Recurring",
+  "@homeTabRecurring": {
+    "description": "Tab label for recurring expenses on the home screen"
+  },
+  "statsTabMonthly": "Monthly",
+  "@statsTabMonthly": {
+    "description": "Tab label for monthly statistics"
+  },
+  "statsTabYearly": "Yearly",
+  "@statsTabYearly": {
+    "description": "Tab label for yearly statistics"
+  },
+  "statsNoCategories": "No categories yet. Go back to the middle screen.",
+  "statsGraphAverage": "Avg: {amount}",
+  "@statsGraphAverage": {
+    "description": "Graph tooltip for the average value; amount is a formatted currency string",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "statsGraphPeriodMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@statsGraphPeriodMonths": {
+    "description": "Length of the period shown in the stats graph",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsGraphPeriodYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@statsGraphPeriodYears": {
+    "description": "Length of the period shown in the stats graph",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "statsGraphPeriodYearsAndMonths": "{years, plural, =1{1 year} other{{years} years}} and {months, plural, =1{1 month} other{{months} months}}",
+  "@statsGraphPeriodYearsAndMonths": {
+    "description": "Length of the period shown in the stats graph",
+    "placeholders": {
+      "years": {
+        "type": "int"
+      },
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "expensesDiffPeriodRange": "{start} to {end}",
+  "@expensesDiffPeriodRange": {
+    "description": "Legend of a period in the comparison graph; start and end are formatted months",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "expensesDiffIncludeRecurring": "Include recurring expenses in comparison",
+  "expensesDeleteTitle": "Delete Expense ?",
+  "expensesDeleteMessage": "This will only delete this expense, it is not recoverable.",
+  "expensesEditExpense": "Edit expense",
+  "expensesMapNoExpenses": "No expenses",
+  "expensesMapHeatmap": "Heatmap",
+  "@expensesMapHeatmap": {
+    "description": "Switch label to show the heatmap layer on the expenses map"
+  },
+  "expensesMapAmounts": "Amounts",
+  "@expensesMapAmounts": {
+    "description": "Switch label to show expense amounts on the expenses map"
+  },
+  "expensesSearch": "Search",
+  "@expensesSearch": {
+    "description": "Search field hint and date range picker confirm button"
+  },
+  "expensesNoExpensesYet": "No expenses yet. Go back to the middle screen.",
+  "expensesAiStatusPending": "Pending",
+  "@expensesAiStatusPending": {
+    "description": "AI processing status of an expense image"
+  },
+  "expensesAiStatusProcessing": "Processing",
+  "@expensesAiStatusProcessing": {
+    "description": "AI processing status of an expense image"
+  },
+  "recurringDaily": "Daily",
+  "@recurringDaily": {
+    "description": "Recurring expense frequency"
+  },
+  "recurringWeekly": "Weekly",
+  "@recurringWeekly": {
+    "description": "Recurring expense frequency"
+  },
+  "recurringMonthly": "Monthly",
+  "@recurringMonthly": {
+    "description": "Recurring expense frequency"
+  },
+  "recurringYearly": "Yearly",
+  "@recurringYearly": {
+    "description": "Recurring expense frequency"
+  },
+  "recurringMonday": "Monday",
+  "recurringTuesday": "Tuesday",
+  "recurringWednesday": "Wednesday",
+  "recurringThursday": "Thursday",
+  "recurringFriday": "Friday",
+  "recurringSaturday": "Saturday",
+  "recurringSunday": "Sunday",
+  "recurringScheduleNeedsNewerServer": "The schedule can only be changed with a newer server",
+  "recurringNextPayment": "Next payment",
+  "recurringFirstPayment": "First payment",
+  "recurringFirstPaymentPast": "Already past, the payments up to today are added within two hours",
+  "recurringNextOccurrence": "Next: {date}",
+  "@recurringNextOccurrence": {
+    "description": "Date of the next occurrence of a recurring expense",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringLastOccurrence": "Last: {date}",
+  "@recurringLastOccurrence": {
+    "description": "Date of the last occurrence of a recurring expense",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recurringStepWhat": "What ?",
+  "@recurringStepWhat": {
+    "description": "Recurring expense dialog step: choose category and name"
+  },
+  "recurringStepHowOften": "How often ?",
+  "@recurringStepHowOften": {
+    "description": "Recurring expense dialog step: choose the schedule"
+  },
+  "recurringStepHowMuch": "How much ?",
+  "@recurringStepHowMuch": {
+    "description": "Recurring expense dialog step: enter the amount"
+  },
+  "recurringNextStep": "Next",
+  "@recurringNextStep": {
+    "description": "Button that goes to the next step of the recurring expense dialog"
+  },
+  "recurringDeleteTitle": "Delete recurring expense ?",
+  "recurringDeleteMessage": "This will delete the scheduling of the expense, existing expenses won't be deleted.",
+  "recurringNameHint": "A name maybe ?",
+  "apiKeysKeyName": "Key name",
+  "@apiKeysKeyName": {
+    "description": "Label for the API key name field"
+  },
+  "apiKeysExpiry": "Expiry",
+  "@apiKeysExpiry": {
+    "description": "Label for the API key expiry dropdown"
+  },
+  "apiKeysExpiryDaysWithDate": "{count, plural, =1{{count} day ({date})} other{{count} days ({date})}}",
+  "@apiKeysExpiryDaysWithDate": {
+    "description": "API key expiry option: number of days and the resulting expiry date",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "apiKeysExpiryNeverNotRecommended": "Never (Not recommended)",
+  "@apiKeysExpiryNeverNotRecommended": {
+    "description": "API key expiry option for a key that never expires"
+  },
+  "apiKeysDeleteTitle": "Delete Key",
+  "@apiKeysDeleteTitle": {
+    "description": "Title of the dialog confirming an API key deletion"
+  },
+  "apiKeysDeleteContent": "This is not reversible.",
+  "apiKeysExpires": "Expires: ",
+  "@apiKeysExpires": {
+    "description": "Label shown before an API key's expiry date"
+  },
+  "apiKeysNever": "Never",
+  "@apiKeysNever": {
+    "description": "Shown as the expiry date of an API key that never expires"
+  },
+  "apiKeysLastUsed": "Last used: {date}",
+  "@apiKeysLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "apiKeysLastUsedNever": "Last used: Never",
+  "@apiKeysLastUsedNever": {
+    "description": "Shown when an API key has never been used"
+  },
+  "apiKeysDescription": "API Keys can be used to access your data using the api or the MCP server",
+  "apiKeysCreatedTitle": "API key created",
+  "apiKeysCreatedWarning": "This is the only time you will see the API key, make sure to make a copy of it",
+  "apiKeysCopied": "API key copied to the clipboard",
+  "settingsEmail": "Email",
+  "settingsEmailHint": "j.doe@example.org",
+  "@settingsEmailHint": {
+    "description": "Example email address shown as a hint"
+  },
+  "settingsFirstName": "First name",
+  "settingsFirstNameHint": "John",
+  "@settingsFirstNameHint": {
+    "description": "Example first name shown as a hint"
+  },
+  "settingsLastName": "Last name",
+  "settingsLastNameHint": "Doe",
+  "@settingsLastNameHint": {
+    "description": "Example last name shown as a hint"
+  },
+  "settingsPassword": "Password",
+  "settingsGeneratePassword": "Generate password",
+  "@settingsGeneratePassword": {
+    "description": "Button that generates a random password"
+  },
+  "settingsPasswordSaved": "Password saved",
+  "settingsNewPassword": "New password",
+  "settingsRepeatNewPassword": "Repeat new password",
+  "settingsPasswordsDontMatch": "Passwords don't match",
+  "settingsProfileSaved": "Profile saved",
+  "settingsDeleteUserTitle": "Delete user ?",
+  "settingsDeleteUserContent": "This will delete the user and all its expenses, it is not recoverable.",
+  "settingsName": "Name",
+  "@settingsName": {
+    "description": "Column header for a user's full name"
+  },
+  "settingsAdmin": "Admin",
+  "@settingsAdmin": {
+    "description": "Column header / switch label for whether a user is an administrator"
+  },
+  "settingsActions": "Actions",
+  "@settingsActions": {
+    "description": "Column header for per-user action buttons"
+  },
+  "settingsChangePassword": "Change password",
+  "settingsSearch": "Search",
+  "@settingsSearch": {
+    "description": "Hint of the user search field"
+  },
+  "settingsAddUser": "Add user",
+  "settingsNotificationListenerExplanation": "{appName} can listen to the notifications on your phone and detect if it could be logged as an expense. The app will then send you a notification and by tapping it you can add an expense.\n\nNo notification data is ever sent to the server you're using, ALL the processing is done locally.",
+  "@settingsNotificationListenerExplanation": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNotificationListenerWatch": "Watch device notifications for possible expenses",
+  "settingsNotificationListenerCaught": "Notifications caught by {appName}",
+  "@settingsNotificationListenerCaught": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNotificationListenerEmpty": "No relevant notifications caught by {appName} yet",
+  "@settingsNotificationListenerEmpty": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNotificationListenerLoadMore": "Load more",
+  "settingsNotificationListenerAmountFound": "Amount found: {amount}",
+  "@settingsNotificationListenerAmountFound": {
+    "description": "Amount detected in a caught notification, already formatted as currency",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNotificationListenerIgnoreApp": "Ignore app",
+  "@settingsNotificationListenerIgnoreApp": {
+    "description": "Switch label to ignore notifications from this app"
+  },
+  "settingsManageUsers": "Manage users",
+  "settingsLoginScreenMessage": "Login screen message",
+  "settingsCurrencyApiKeyPrompt": "currencyapi.com api key",
+  "settingsEditProfile": "Edit profile",
+  "settingsManageApiKeys": "Manage API Keys",
+  "settingsManageNotificationListener": "Manage notification listener",
+  "settingsCleanUpNotes": "Clean up notes",
+  "settingsTitle": "Settings",
+  "settingsLogout": "Logout",
+  "settingsApiKeys": "Api Keys",
+  "settingsApiKeysDescription": "Manage api keys",
+  "settingsExpensesSection": "Expenses",
+  "@settingsExpensesSection": {
+    "description": "Settings section title"
+  },
+  "settingsCleanUpNotesDescription": "Merge notes written differently that mean the same thing",
+  "settingsNotificationListenerSection": "Notification listener",
+  "@settingsNotificationListenerSection": {
+    "description": "Settings section title"
+  },
+  "settingsNotificationListenerDescription": "Watch device notifications to find expenses to add",
+  "settingsHouseholdSection": "Household",
+  "@settingsHouseholdSection": {
+    "description": "Settings section title"
+  },
+  "settingsManageHousehold": "Manage household",
+  "settingsNoHousehold": "No household, create one.",
+  "settingsHouseholdMembers": "{count, plural, other{{count} household members}}",
+  "@settingsHouseholdMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsHouseholdInvitations": "{count, plural, other{{count} invitations}}",
+  "@settingsHouseholdInvitations": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAdminSection": "Admin",
+  "@settingsAdminSection": {
+    "description": "Settings section title for administrator settings"
+  },
+  "settingsCurrencyApiKeyTitle": "Currencyapi.com api key",
+  "settingsCurrencyApiRemainingCalls": "{count} remaining api calls \nthis month",
+  "@settingsCurrencyApiRemainingCalls": {
+    "description": "Remaining currency conversion API quota",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCurrencyApiNoKey": "No api key set",
+  "settingsSetLoginScreenMessage": "Set login screen message",
+  "settingsAllowRegistration": "Allow registration",
+  "settingsDemoMode": "Demo mode",
+  "settingsDemoModeDescription": "Non-admin accounts cannot edit their profiles or change their passwords",
+  "settingsAppearanceSection": "Appearance",
+  "@settingsAppearanceSection": {
+    "description": "Settings section title"
+  },
+  "settingsMaterialYou": "Material you colors",
+  "settingsMaterialYouDescription": "Follow Material You colors, Android only",
+  "settingsBlackBackground": "Black background",
+  "settingsBlackBackgroundDescription": "Pure black background for dark theme",
+  "settingsAppInfoSection": "App info",
+  "@settingsAppInfoSection": {
+    "description": "Settings section title"
+  },
+  "settingsBackendInfoSection": "Backend info",
+  "@settingsBackendInfoSection": {
+    "description": "Settings section title"
+  },
+  "settingsVersion": "Version: {version}",
+  "@settingsVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBuild": "Build: {build}",
+  "@settingsBuild": {
+    "description": "App build number",
+    "placeholders": {
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsNotAvailable": "n/a",
+  "@settingsNotAvailable": {
+    "description": "Shown when a version or build number is unknown"
+  }
+}

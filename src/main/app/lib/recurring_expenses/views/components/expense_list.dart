@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:gap/gap.dart';
 import 'package:motor/motor.dart';
 import 'package:spend_spent_spent/add_expense_dialog/views/components/expense_averages.dart';
@@ -78,20 +79,20 @@ class ExpenseList extends StatelessWidget {
 
     children.add(RecurringExpenseAverages(expenses: expenses));
 
-    var daily = expensesFromSplit(context, this.daily, 'Daily');
+    var daily = expensesFromSplit(context, this.daily, context.l10n.recurringDaily);
     if (daily != null) {
       children.add(daily);
     }
-    var weekly = expensesFromSplit(context, this.weekly, 'Weekly');
+    var weekly = expensesFromSplit(context, this.weekly, context.l10n.recurringWeekly);
     if (weekly != null) {
       children.add(weekly);
     }
-    var monthly = expensesFromSplit(context, this.monthly, 'Monthly');
+    var monthly = expensesFromSplit(context, this.monthly, context.l10n.recurringMonthly);
     if (monthly != null) {
       children.add(monthly);
     }
 
-    var yearly = expensesFromSplit(context, this.yearly, 'Yearly');
+    var yearly = expensesFromSplit(context, this.yearly, context.l10n.recurringYearly);
     if (yearly != null) {
       children.add(yearly);
     }

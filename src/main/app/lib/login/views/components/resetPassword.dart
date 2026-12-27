@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/login/views/components/login.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class ResetPassword extends StatefulWidget {
   final Function onBack;
@@ -19,16 +20,10 @@ class ResetPasswordState extends State<ResetPassword> {
   TextEditingController usernameController = TextEditingController();
 
   Future<void> resetPassword(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final message = widget.viaLogs ? context.l10n.loginResetPasswordSentViaLogs : context.l10n.loginResetPasswordSent;
     await service.resetPassword(widget.server, usernameController.text.trim());
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          widget.viaLogs
-              ? "Reset password request sent. Ask your server administrator for the reset link, it's in the server logs"
-              : "Reset password request sent successfully, check your email for instructions",
-        ),
-      ),
-    );
+    messenger.showSnackBar(SnackBar(content: Text(message)));
 
     widget.onBack();
   }
@@ -45,8 +40,7 @@ class ResetPasswordState extends State<ResetPassword> {
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: Text(
-                'This server does not send emails. After requesting a reset, your server administrator '
-                'will find a reset link (valid for 24h) in the server logs.',
+                context.l10n.loginResetPasswordViaLogsInfo,
                 style: TextStyle(color: colors.onPrimaryContainer),
               ),
             ),
@@ -54,7 +48,7 @@ class ResetPasswordState extends State<ResetPassword> {
             padding: const EdgeInsets.only(left: 8.0),
             child: Container(
               alignment: Alignment.centerLeft,
-              child: Text('Email', style: TextStyle(color: colors.onPrimaryContainer)),
+              child: Text(context.l10n.loginEmail, style: TextStyle(color: colors.onPrimaryContainer)),
             ),
           ),
           Padding(
@@ -63,7 +57,7 @@ class ResetPasswordState extends State<ResetPassword> {
               controller: usernameController,
               autocorrect: false,
               keyboardType: TextInputType.emailAddress,
-              decoration: getFieldDecoration("Email", "user@example.org", colors),
+              decoration: getFieldDecoration(context.l10n.loginEmail, "user@example.org", colors),
             ),
           ),
           Padding(
@@ -73,13 +67,13 @@ class ResetPasswordState extends State<ResetPassword> {
                 Expanded(
                   child: FilledButton.tonal(
                     onPressed: () => resetPassword(context),
-                    child: const Text('Reset password'),
+                    child: Text(context.l10n.loginResetPassword),
                   ),
                 ),
               ],
             ),
           ),
-          TextButton(onPressed: () => widget.onBack(), child: const Text('Back')),
+          TextButton(onPressed: () => widget.onBack(), child: Text(context.l10n.back)),
         ],
       ),
     );

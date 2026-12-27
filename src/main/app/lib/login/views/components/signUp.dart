@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/login/views/components/login.dart';
 import 'package:spend_spent_spent/settings/models/user.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:spend_spent_spent/utils/stringUtils.dart';
 
 class SignUp extends StatefulWidget {
@@ -37,7 +38,7 @@ class SignUpState extends State<SignUp> {
 
     if (user.email.isEmpty || user.password?.length == 0 || user.firstName.isEmpty || user.lastName.isEmpty) {
       setState(() {
-        error = 'Please fill all the fields';
+        error = context.l10n.loginFillAllFields;
       });
 
       return;
@@ -45,18 +46,20 @@ class SignUpState extends State<SignUp> {
 
     if (!isValidEmail(user.email)) {
       setState(() {
-        error = 'Please input a valid email';
+        error = context.l10n.loginInvalidEmail;
       });
       return;
     }
 
     if (user.password != repeatPasswordController.text) {
       setState(() {
-        error = 'Passwords don\'t match';
+        error = context.l10n.loginPasswordsDontMatch;
       });
       return;
     }
 
+    final messenger = ScaffoldMessenger.of(context);
+    final successMessage = context.l10n.loginSignUpSuccessful;
     try {
       await service.signUp(widget.server, user);
     } catch (e) {
@@ -66,7 +69,7 @@ class SignUpState extends State<SignUp> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Sign up successful, you can now log in")));
+    messenger.showSnackBar(SnackBar(content: Text(successMessage)));
 
     widget.onBack();
   }
@@ -83,7 +86,7 @@ class SignUpState extends State<SignUp> {
             padding: const EdgeInsets.only(left: 8.0),
             child: Container(
               alignment: Alignment.centerLeft,
-              child: Text('Email', style: TextStyle(color: colors.onPrimaryContainer)),
+              child: Text(context.l10n.loginEmail, style: TextStyle(color: colors.onPrimaryContainer)),
             ),
           ),
           Padding(
@@ -92,14 +95,14 @@ class SignUpState extends State<SignUp> {
               controller: usernameController,
               autocorrect: false,
               keyboardType: TextInputType.emailAddress,
-              decoration: getFieldDecoration("Email", "user@example.org", colors),
+              decoration: getFieldDecoration(context.l10n.loginEmail, "user@example.org", colors),
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(left: 8.0),
             child: Container(
               alignment: Alignment.centerLeft,
-              child: Text('Password', style: TextStyle(color: colors.onPrimaryContainer)),
+              child: Text(context.l10n.loginPassword, style: TextStyle(color: colors.onPrimaryContainer)),
             ),
           ),
           Padding(
@@ -107,14 +110,14 @@ class SignUpState extends State<SignUp> {
             child: TextField(
               controller: passwordController,
               obscureText: true,
-              decoration: getFieldDecoration("Password", "", colors),
+              decoration: getFieldDecoration(context.l10n.loginPassword, "", colors),
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(left: 8.0),
             child: Container(
               alignment: Alignment.centerLeft,
-              child: Text('Repeat Password', style: TextStyle(color: colors.onPrimaryContainer)),
+              child: Text(context.l10n.loginRepeatPassword, style: TextStyle(color: colors.onPrimaryContainer)),
             ),
           ),
           Padding(
@@ -122,14 +125,14 @@ class SignUpState extends State<SignUp> {
             child: TextField(
               controller: repeatPasswordController,
               obscureText: true,
-              decoration: getFieldDecoration("Password", "", colors),
+              decoration: getFieldDecoration(context.l10n.loginRepeatPassword, "", colors),
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(left: 8.0),
             child: Container(
               alignment: Alignment.centerLeft,
-              child: Text('First name', style: TextStyle(color: colors.onPrimaryContainer)),
+              child: Text(context.l10n.loginFirstName, style: TextStyle(color: colors.onPrimaryContainer)),
             ),
           ),
           Padding(
@@ -138,14 +141,14 @@ class SignUpState extends State<SignUp> {
               controller: firstNameController,
               keyboardType: TextInputType.name,
               autocorrect: false,
-              decoration: getFieldDecoration("First name", "John", colors),
+              decoration: getFieldDecoration(context.l10n.loginFirstName, context.l10n.loginFirstNameHint, colors),
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(left: 8.0),
             child: Container(
               alignment: Alignment.centerLeft,
-              child: Text('Last name', style: TextStyle(color: colors.onPrimaryContainer)),
+              child: Text(context.l10n.loginLastName, style: TextStyle(color: colors.onPrimaryContainer)),
             ),
           ),
           Padding(
@@ -154,7 +157,7 @@ class SignUpState extends State<SignUp> {
               controller: lastNameController,
               keyboardType: TextInputType.name,
               autocorrect: false,
-              decoration: getFieldDecoration("Last name", "Doe", colors),
+              decoration: getFieldDecoration(context.l10n.loginLastName, context.l10n.loginLastNameHint, colors),
             ),
           ),
           Visibility(
@@ -172,12 +175,12 @@ class SignUpState extends State<SignUp> {
             child: Row(
               children: [
                 Expanded(
-                  child: FilledButton.tonal(onPressed: () => signup(context), child: const Text('Sign up')),
+                  child: FilledButton.tonal(onPressed: () => signup(context), child: Text(context.l10n.loginSignUp)),
                 ),
               ],
             ),
           ),
-          TextButton(onPressed: () => widget.onBack(), child: const Text('Back')),
+          TextButton(onPressed: () => widget.onBack(), child: Text(context.l10n.back)),
         ],
       ),
     );

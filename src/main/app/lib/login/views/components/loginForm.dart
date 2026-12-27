@@ -8,6 +8,7 @@ import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/icons.dart';
 import 'package:spend_spent_spent/login/views/components/login.dart';
 import 'package:spend_spent_spent/settings/models/config.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class LoginForm extends StatefulWidget {
   final Function showSignUp, showResetPassword;
@@ -72,7 +73,10 @@ class LoginFormState extends State<LoginForm> with AfterLayoutMixin<LoginForm> {
                           padding: const EdgeInsets.only(left: 8.0),
                           child: Container(
                             alignment: Alignment.centerLeft,
-                            child: Text('Server URL', style: TextStyle(color: colors.onPrimaryContainer)),
+                            child: Text(
+                              context.l10n.loginServerUrl,
+                              style: TextStyle(color: colors.onPrimaryContainer),
+                            ),
                           ),
                         ),
                       ),
@@ -93,7 +97,7 @@ class LoginFormState extends State<LoginForm> with AfterLayoutMixin<LoginForm> {
                         padding: const EdgeInsets.only(left: 8.0),
                         child: Container(
                           alignment: Alignment.centerLeft,
-                          child: Text('Email', style: TextStyle(color: colors.onPrimaryContainer)),
+                          child: Text(context.l10n.loginEmail, style: TextStyle(color: colors.onPrimaryContainer)),
                         ),
                       ),
                       Padding(
@@ -103,14 +107,14 @@ class LoginFormState extends State<LoginForm> with AfterLayoutMixin<LoginForm> {
                           keyboardType: TextInputType.emailAddress,
                           autofillHints: const [AutofillHints.username],
                           autocorrect: false,
-                          decoration: getFieldDecoration("Email", "user@example.org", colors),
+                          decoration: getFieldDecoration(context.l10n.loginEmail, "user@example.org", colors),
                         ),
                       ),
                       Padding(
                         padding: const EdgeInsets.only(left: 8.0),
                         child: Container(
                           alignment: Alignment.centerLeft,
-                          child: Text('Password', style: TextStyle(color: colors.onPrimaryContainer)),
+                          child: Text(context.l10n.loginPassword, style: TextStyle(color: colors.onPrimaryContainer)),
                         ),
                       ),
                       Padding(
@@ -119,7 +123,7 @@ class LoginFormState extends State<LoginForm> with AfterLayoutMixin<LoginForm> {
                           controller: passwordController,
                           autofillHints: const [AutofillHints.password],
                           obscureText: true,
-                          decoration: getFieldDecoration("Password", "", colors),
+                          decoration: getFieldDecoration(context.l10n.loginPassword, "", colors),
                         ),
                       ),
                       Visibility(
@@ -145,7 +149,7 @@ class LoginFormState extends State<LoginForm> with AfterLayoutMixin<LoginForm> {
                                     ? null
                                     : () =>
                                           widget.logIn(usernameController.text.trim(), passwordController.text.trim()),
-                                child: const Text('Log in'),
+                                child: Text(context.l10n.loginLogIn),
                               ),
                             ),
                           ],
@@ -156,11 +160,11 @@ class LoginFormState extends State<LoginForm> with AfterLayoutMixin<LoginForm> {
                           padding: const EdgeInsets.all(8.0),
                           child: Column(
                             children: [
-                              Text("or"),
+                              Text(context.l10n.loginOr),
                               const Gap(8),
                               FilledButton.tonal(
                                 onPressed: () => widget.loginWithSso(),
-                                child: Text('Log in with ${widget.config?.oidc?.name}'),
+                                child: Text(context.l10n.loginLogInWith('${widget.config?.oidc?.name}')),
                               ),
                             ],
                           ),
@@ -169,14 +173,17 @@ class LoginFormState extends State<LoginForm> with AfterLayoutMixin<LoginForm> {
                         visible: widget.config?.allowSignup ?? false,
                         child: TextButton(
                           onPressed: () => widget.showSignUp(),
-                          child: Text('or Sign Up', style: TextStyle(color: colors.onPrimaryContainer)),
+                          child: Text(context.l10n.loginOrSignUp, style: TextStyle(color: colors.onPrimaryContainer)),
                         ),
                       ),
                       Visibility(
                         visible: widget.config?.canResetPassword ?? false,
                         child: TextButton(
                           onPressed: () => widget.showResetPassword(),
-                          child: Text('Forgot password ?', style: TextStyle(color: colors.onPrimaryContainer)),
+                          child: Text(
+                            context.l10n.loginForgotPassword,
+                            style: TextStyle(color: colors.onPrimaryContainer),
+                          ),
                         ),
                       ),
                     ],

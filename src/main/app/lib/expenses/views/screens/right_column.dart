@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
@@ -133,7 +134,7 @@ class RightColumnTab extends StatelessWidget {
                           Icon(Icons.arrow_back, size: 100),
                           Gap(24),
                           Text(
-                            'No expenses yet. Go back to the middle screen.',
+                            context.l10n.expensesNoExpensesYet,
                             textAlign: TextAlign.center,
                             style: textTheme.titleLarge,
                           ),

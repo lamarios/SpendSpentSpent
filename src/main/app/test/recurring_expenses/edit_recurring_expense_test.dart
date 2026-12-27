@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nock/nock.dart';
+import '../helper_widget/test_app_setup_widget.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:spend_spent_spent/categories/models/category.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/recurring_expenses/models/recurring_expense.dart';
@@ -258,6 +260,8 @@ void main() {
     Future<void> show(WidgetTester tester, {required bool scheduleEditable}) async {
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: testLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: Step2(
               type: 2,
@@ -277,16 +281,16 @@ void main() {
     testWidgets('shows the next payment', (tester) async {
       await show(tester, scheduleEditable: true);
 
-      expect(find.text('Next payment'), findsOneWidget);
+      expect(find.text(l10n.recurringNextPayment), findsOneWidget);
       expect(find.widgetWithText(TextButton, nextOccurrence), findsOneWidget);
-      expect(find.textContaining('newer server'), findsNothing);
+      expect(find.text(l10n.recurringScheduleNeedsNewerServer), findsNothing);
     });
 
     testWidgets('says when the server cannot change the schedule, and shows the next payment', (tester) async {
       await show(tester, scheduleEditable: false);
 
-      expect(find.textContaining('newer server'), findsOneWidget);
-      expect(find.text('Next payment'), findsOneWidget);
+      expect(find.text(l10n.recurringScheduleNeedsNewerServer), findsOneWidget);
+      expect(find.text(l10n.recurringNextPayment), findsOneWidget);
       expect(find.text(nextOccurrence), findsOneWidget);
       expect(find.widgetWithText(TextButton, nextOccurrence), findsNothing);
     });

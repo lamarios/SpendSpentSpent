@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_loading_indicator/loading_indicator.dart';
 import 'package:motor/motor.dart';
@@ -36,9 +37,8 @@ class StatsGraph extends StatelessWidget {
           getTooltipItems: (list) {
             return list.map((e) {
               bool avg = e.bar.barWidth == AVG_BAR_WIDTH;
-              String text = avg ? "Avg: " : "";
               return LineTooltipItem(
-                text + formatCurrency(e.y),
+                avg ? context.l10n.statsGraphAverage(formatCurrency(e.y)) : formatCurrency(e.y),
                 TextStyle(color: avg ? Colors.white.withValues(alpha: 0.7) : Colors.white, fontSize: avg ? 12 : 20),
               );
             }).toList();
@@ -133,14 +133,14 @@ class StatsGraph extends StatelessWidget {
       int months = state.count % 12;
 
       if (years == 0) {
-        return '${state.count} months';
+        return context.l10n.statsGraphPeriodMonths(state.count);
       } else if (months == 0) {
-        return '$years year${years > 1 ? 's' : ''}';
+        return context.l10n.statsGraphPeriodYears(years);
       } else {
-        return '$years year${years > 1 ? 's' : ''} and $months month${months > 1 ? 's' : ''}';
+        return context.l10n.statsGraphPeriodYearsAndMonths(years, months);
       }
     } else {
-      return '${state.count} years';
+      return context.l10n.statsGraphPeriodYears(state.count);
     }
   }
 

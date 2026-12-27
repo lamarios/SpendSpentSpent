@@ -4,6 +4,7 @@ import 'package:after_layout/after_layout.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:random_string/random_string.dart';
 import 'package:spend_spent_spent/globals.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class ChangePasswordDialog extends StatefulWidget {
   final String userId;
@@ -23,10 +24,13 @@ class ChangePasswordDialogState extends State<ChangePasswordDialog> with AfterLa
   }
 
   Future<void> savePassword(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final savedMessage = context.l10n.settingsPasswordSaved;
     await service.setUserPassword(widget.userId, passwordController.text.trim());
-    Navigator.of(context).pop();
+    navigator.pop();
 
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Password saved")));
+    messenger.showSnackBar(SnackBar(content: Text(savedMessage)));
   }
 
   @override
@@ -38,12 +42,12 @@ class ChangePasswordDialogState extends State<ChangePasswordDialog> with AfterLa
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Password'),
+          Text(context.l10n.settingsPassword),
           Padding(
             padding: const EdgeInsets.only(bottom: 20.0),
             child: TextField(controller: passwordController),
           ),
-          TextButton(onPressed: randomPassword, child: const Text('Generate password')),
+          TextButton(onPressed: randomPassword, child: Text(context.l10n.settingsGeneratePassword)),
           const Spacer(),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -52,11 +56,11 @@ class ChangePasswordDialogState extends State<ChangePasswordDialog> with AfterLa
                 onPressed: () {
                   Navigator.pop(context);
                 },
-                child: const Text('Cancel', style: TextStyle()),
+                child: Text(context.l10n.cancel, style: const TextStyle()),
               ),
               TextButton(
                 onPressed: passwordController.text.trim().isNotEmpty ? () => savePassword(context) : null,
-                child: Text('Save', style: TextStyle(color: colors.primary)),
+                child: Text(context.l10n.save, style: TextStyle(color: colors.primary)),
               ),
             ],
           ),

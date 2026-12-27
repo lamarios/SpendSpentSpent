@@ -3,8 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:spend_spent_spent/categories/models/category.dart';
 import 'package:spend_spent_spent/icons.dart';
 import 'package:spend_spent_spent/note_cleanup/models/similar_note_group.dart';
-
-String _plural(int count, String one, String many) => '$count ${count == 1 ? one : many}';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 /// The icon of a category, in a small circle.
 class CategoryBadge extends StatelessWidget {
@@ -134,7 +133,7 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
                         Text(target, style: textTheme.titleMedium),
                         const Gap(2),
                         Text(
-                          '${_plural(variants.length, 'spelling', 'spellings')} · ${_plural(total, 'expense', 'expenses')}',
+                          context.l10n.noteCleanupGroupSummary(variants.length, total),
                           style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                         ),
                         if (!widget.open) ...[
@@ -186,7 +185,7 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Spellings found', style: label),
+          Text(context.l10n.noteCleanupSpellingsFound, style: label),
           const Gap(8),
           Container(
             decoration: BoxDecoration(
@@ -209,12 +208,16 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
             enabled: !widget.busy,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: 'Or type a new name',
+              labelText: context.l10n.noteCleanupTypeNewName,
               hintText: keep,
               border: const OutlineInputBorder(),
-              errorText: hasTag ? "Tags stay on each expense, don't add any here" : null,
+              errorText: hasTag ? context.l10n.noteCleanupNoTags : null,
               suffixIcon: typed
-                  ? IconButton(tooltip: 'Clear', icon: const Icon(Icons.close), onPressed: custom.clear)
+                  ? IconButton(
+                      tooltip: context.l10n.noteCleanupClear,
+                      icon: const Icon(Icons.close),
+                      onPressed: custom.clear,
+                    )
                   : null,
             ),
           ),
@@ -230,10 +233,10 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
                 Expanded(
                   child: Text(
                     renamedCount == 0
-                        ? 'Nothing to rename. Tick at least one other spelling.'
-                        : '${_plural(renamedCount, 'expense', 'expenses')} will be renamed to “$target”. '
-                              'Their #tags and currency conversions stay as they are.'
-                              '${unticked ? ' Unticked spellings are left out.' : ''}',
+                        ? context.l10n.noteCleanupNothingToRename
+                        : unticked
+                        ? context.l10n.noteCleanupRenamePreviewUnticked(renamedCount, target)
+                        : context.l10n.noteCleanupRenamePreview(renamedCount, target),
                     style: textTheme.bodyMedium?.copyWith(color: colors.onPrimaryContainer),
                   ),
                 ),
@@ -244,7 +247,10 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              TextButton(onPressed: widget.busy ? null : widget.onDismiss, child: const Text('Not the same')),
+              TextButton(
+                onPressed: widget.busy ? null : widget.onDismiss,
+                child: Text(context.l10n.noteCleanupNotTheSame),
+              ),
               const Gap(8),
               FilledButton(
                 onPressed: widget.busy || !canMerge
@@ -252,7 +258,7 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
                     : () => widget.onMerge(variants.where(isIncluded).map((v) => v.note).toList(), target),
                 child: widget.busy
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Merge'),
+                    : Text(context.l10n.noteCleanupMerge),
               ),
             ],
           ),
@@ -285,7 +291,9 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
                     ),
                   ),
                   Text(
-                    '${_plural(v.count, 'expense', 'expenses')}${lessSure ? ' · less sure' : ''}',
+                    lessSure
+                        ? context.l10n.noteCleanupVariantCountLessSure(v.count)
+                        : context.l10n.noteCleanupExpenseCount(v.count),
                     style: textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
@@ -301,12 +309,12 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
                       visualDensity: VisualDensity.compact,
                     ),
                     icon: const Icon(Icons.check, size: 16),
-                    label: const Text('Keep'),
+                    label: Text(context.l10n.noteCleanupKeep),
                   )
                 : OutlinedButton(
                     onPressed: widget.busy ? null : () => useSpelling(v),
                     style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
-                    child: const Text('Use this'),
+                    child: Text(context.l10n.noteCleanupUseThis),
                   ),
           ],
         ),
@@ -369,7 +377,7 @@ class DoneGroupRow extends StatelessWidget {
                   padding: EdgeInsets.all(12),
                   child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                 )
-              : TextButton(onPressed: onUndo, child: const Text('Undo')),
+              : TextButton(onPressed: onUndo, child: Text(context.l10n.noteCleanupUndo)),
         ],
       ),
     );

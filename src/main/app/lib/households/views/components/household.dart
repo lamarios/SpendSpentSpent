@@ -4,6 +4,7 @@ import 'package:spend_spent_spent/households/states/household_management.dart';
 import 'package:spend_spent_spent/households/views/components/member_management.dart';
 import 'package:spend_spent_spent/users/views/components/user_profile_icon.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 import '../../models/household.dart';
 import '../../models/household_enums.dart';
@@ -17,14 +18,14 @@ class HouseholdView extends StatelessWidget {
     var textEditingController = TextEditingController();
     showPromptDialog(
       context,
-      'Invite user',
-      'User email',
+      context.l10n.householdInviteUser,
+      context.l10n.householdUserEmail,
       textEditingController,
       () async {
         await context.read<HouseholdManagementCubit>().inviteUser(textEditingController.text);
 
         if (context.mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('User invited')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.householdUserInvited)));
         }
       },
       maxLines: 1,
@@ -64,12 +65,12 @@ class HouseholdView extends StatelessWidget {
               var hm = members[index];
               return ListTile(
                 leading: UserProfileIcon(user: hm.user, size: 40, colorScheme: hm.color.getColor(context)),
-                title: Text(index == 0 ? 'You' : '${hm.user.firstName} ${hm.user.lastName}'),
+                title: Text(index == 0 ? context.l10n.householdYou : '${hm.user.firstName} ${hm.user.lastName}'),
                 subtitle: Text(hm.user.email),
                 trailing: hm.admin
                     ? Chip(
                         labelStyle: TextStyle(color: colors.onSecondaryContainer),
-                        label: Text('Admin'),
+                        label: Text(context.l10n.householdAdmin),
                         avatar: Icon(Icons.admin_panel_settings_outlined, color: colors.onSecondaryContainer),
                         backgroundColor: colors.secondaryContainer,
                       )
@@ -93,7 +94,7 @@ class HouseholdView extends StatelessWidget {
         if (isAdmin)
           FilledButton.tonalIcon(
             onPressed: () => showInviteDialog(context),
-            label: Text('Invite user to household'),
+            label: Text(context.l10n.householdInviteUserToHousehold),
             icon: Icon(Icons.add),
           ),
       ],

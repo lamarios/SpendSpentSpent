@@ -208,7 +208,7 @@ class Service {
     if (response.statusCode == 200) {
       return response.body.replaceAll('"', '');
     } else {
-      throw Exception("Error while connecting to server");
+      throw ServerConnectionException();
     }
   }
 
@@ -221,11 +221,11 @@ class Service {
     final response = await http.post(await formatUrl(SESSION_LOGIN), body: jsonEncode(creds), headers: await headers);
 
     if (response.body == '"Invalid username or password"') {
-      throw Exception("Invalid email/password combination");
+      throw InvalidCredentialsException();
     } else if (response.statusCode == 200) {
       return response.body.replaceAll('"', '');
     } else {
-      throw Exception("Error while connecting to server");
+      throw ServerConnectionException();
     }
   }
 
@@ -754,4 +754,16 @@ class Service {
         throw Exception("Couldn't execute request ${statusCode} -> ${body}");
     }
   }
+}
+
+/// Thrown when logging in with a wrong email/password. The UI maps it to a localized message.
+class InvalidCredentialsException implements Exception {
+  @override
+  String toString() => 'Invalid email/password combination';
+}
+
+/// Thrown when the server doesn't answer a login request successfully. The UI maps it to a localized message.
+class ServerConnectionException implements Exception {
+  @override
+  String toString() => 'Error while connecting to server';
 }

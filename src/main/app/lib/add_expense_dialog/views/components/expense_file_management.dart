@@ -9,6 +9,7 @@ import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/sss_files/views/components/sss_file_listener.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
 import 'package:spend_spent_spent/utils/views/components/image_carousell.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 
 class ExpenseFileManagement extends StatelessWidget {
   final List<SssFile> files;
@@ -121,7 +122,7 @@ class ExpenseFileManagement extends StatelessWidget {
                       spacing: 4,
                       children: [
                         Icon(Icons.local_offer, size: 16),
-                        Text('Found tags', style: textTheme.labelMedium),
+                        Text(context.l10n.filesFoundTags, style: textTheme.labelMedium),
                       ],
                     ),
                     Gap(8),
@@ -154,7 +155,7 @@ class ExpenseFileManagement extends StatelessWidget {
                       spacing: 4,
                       children: [
                         Icon(Icons.attach_money, size: 16),
-                        Text('Found amounts', style: textTheme.labelMedium),
+                        Text(context.l10n.filesFoundAmounts, style: textTheme.labelMedium),
                       ],
                     ),
                     Gap(8),
@@ -190,7 +191,7 @@ class ExpenseFileManagement extends StatelessWidget {
                         Expanded(
                           child: FilledButton.tonalIcon(
                             onPressed: state.loading ? null : () => uploadFile(context),
-                            label: Text('Upload'),
+                            label: Text(context.l10n.filesUpload),
                             icon: Icon(Icons.upload),
                           ),
                         )
@@ -198,14 +199,14 @@ class ExpenseFileManagement extends StatelessWidget {
                         Expanded(
                           child: FilledButton.tonalIcon(
                             onPressed: state.loading ? null : () => takePicture(context),
-                            label: Text('Take picture'),
+                            label: Text(context.l10n.filesTakePicture),
                             icon: Icon(Icons.camera_alt),
                           ),
                         ),
                         Expanded(
                           child: FilledButton.tonalIcon(
                             onPressed: state.loading ? null : () => uploadFile(context),
-                            label: Text('Pick from gallery'),
+                            label: Text(context.l10n.filesPickFromGallery),
                             icon: Icon(Icons.upload),
                           ),
                         ),

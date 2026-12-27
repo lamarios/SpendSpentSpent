@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:spend_spent_spent/expenses/state/diff_with_previous_month_settings.dart';
@@ -102,7 +103,7 @@ class DiffWithPreviousPeriodSettings extends StatelessWidget {
                   onTap: () => cubit.setIncludeRecurringExpenses(!state.includeRecurringExpenses),
                   child: Row(
                     children: [
-                      Expanded(child: Text('Include recurring expenses in comparison')),
+                      Expanded(child: Text(context.l10n.expensesDiffIncludeRecurring)),
                       Switch(
                         value: state.includeRecurringExpenses,
                         onChanged: (value) => cubit.setIncludeRecurringExpenses(value),

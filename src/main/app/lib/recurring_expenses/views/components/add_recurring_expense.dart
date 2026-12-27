@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:animations/animations.dart';
 import 'package:spend_spent_spent/globals.dart';
@@ -108,7 +109,11 @@ class AddRecurringExpenseDialog extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Switcher(
-                  labels: const ['What ?', 'How often ?', 'How much ?'],
+                  labels: [
+                    context.l10n.recurringStepWhat,
+                    context.l10n.recurringStepHowOften,
+                    context.l10n.recurringStepHowMuch,
+                  ],
                   selected: state.step,
                   onSelect: (step) {},
                 ),
@@ -125,11 +130,18 @@ class AddRecurringExpenseDialog extends StatelessWidget {
                   children: [
                     TextButton(
                       onPressed: state.saving ? null : () => backward(context),
-                      child: Text(state.step == 0 ? 'Cancel' : 'Back', style: TextStyle(color: colors.secondary)),
+                      child: Text(
+                        state.step == 0 ? context.l10n.cancel : context.l10n.back,
+                        style: TextStyle(color: colors.secondary),
+                      ),
                     ),
                     TextButton(
                       onPressed: state.stepValid && !state.saving ? () => forward(context) : null,
-                      child: Text(state.step < 2 ? 'Next' : (expense == null ? 'Add' : 'Save')),
+                      child: Text(
+                        state.step < 2
+                            ? context.l10n.recurringNextStep
+                            : (expense == null ? context.l10n.add : context.l10n.save),
+                      ),
                     ),
                   ],
                 ),
