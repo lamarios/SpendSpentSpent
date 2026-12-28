@@ -100,7 +100,7 @@ public class AiFileProcessingService {
     var prompt = findCategoryPrompt.formatted(String.join(",", tags.tags()), join);
 
     var response =
-        aiClient.generateFormatted(textModel, prompt, CategoryMatchResponse.class).get(0);
+        aiClient.generateFormatted(textModel, prompt, CategoryMatchResponse.class).getFirst();
 
     log.info("Processing finished, response: {}", response);
 
@@ -178,7 +178,7 @@ public class AiFileProcessingService {
     var taggingResponse =
         aiClient
             .generateFormatted(textModel, tagPrompt.formatted(result), ImageTagsResponse.class)
-            .get(0);
+            .getFirst();
 
     log.info("Processing finished, response: {}", taggingResponse);
 

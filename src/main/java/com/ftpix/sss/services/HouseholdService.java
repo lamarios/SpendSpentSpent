@@ -149,11 +149,6 @@ public class HouseholdService {
   }
 
   @Transactional
-  public Household updateUser(User user, HouseholdMember member) {
-    return null;
-  }
-
-  @Transactional
   public void removeMember(User user, User memberId) {
     // waits for running bookings so the separation sees them
     householdLocks.exclusive();
@@ -340,6 +335,7 @@ public class HouseholdService {
    * current transaction is committed so they reload the new state. Only sent once per transaction.
    * It uses the householdUpdate message type as clients fail to parse types they don't know.
    */
+  @Transactional(readOnly = true)
   public void notifyOtherMembersAfterCommit(User user) {
     sendMessageToOtherUsers(getCurrentHousehold(user).orElse(null), user);
   }

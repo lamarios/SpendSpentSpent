@@ -49,12 +49,9 @@ public class ApiKeyService {
 
   @Transactional(readOnly = true)
   public List<ApiKey> getKeys(User currentUser) {
-    return apiKeyRepository.findByUser(currentUser).stream()
-        .map(k -> {
-          k.setApiKey(null);
-          return k;
-        })
-        .toList();
+    List<ApiKey> keys = apiKeyRepository.findByUser(currentUser);
+    keys.forEach(k -> k.setApiKey(null));
+    return keys;
   }
 
   @Transactional

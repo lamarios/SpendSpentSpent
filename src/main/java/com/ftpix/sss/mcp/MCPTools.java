@@ -177,7 +177,7 @@ public class MCPTools {
       throw new Exception("Category does not exist");
     }
     Expense expense = new Expense();
-    expense.setCategory(categories.get(0));
+    expense.setCategory(categories.getFirst());
     expense.setAmount(amount);
     expense.setTimeCreated(System.currentTimeMillis());
     expense.setNote(note);

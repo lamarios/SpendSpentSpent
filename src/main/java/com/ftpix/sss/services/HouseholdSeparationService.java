@@ -74,7 +74,7 @@ public class HouseholdSeparationService {
     String icon = current.getIcon();
     return targets.computeIfAbsent(
         user.getId() + "/" + icon.toLowerCase(),
-        key ->
+        _ ->
             categoryRepository.getHouseholdCategories(user).stream()
                 .filter(c -> c.getIcon().equalsIgnoreCase(icon))
                 .findFirst()

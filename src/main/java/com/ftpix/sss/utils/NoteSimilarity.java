@@ -118,7 +118,7 @@ public final class NoteSimilarity {
           .max(
               Comparator.comparingLong(Cluster::uses)
                   .thenComparing(c -> -c.words().size())
-                  .thenComparing(c -> c.main().note(), Comparator.reverseOrder()))
+                  .thenComparing(c -> c.mainBody().note(), Comparator.reverseOrder()))
           .ifPresent(p -> parent.put(cluster, p));
     }
 
@@ -137,7 +137,7 @@ public final class NoteSimilarity {
     return groups.entrySet().stream()
         .map(group -> {
           Cluster root = group.getKey();
-          Body keep = root.main();
+          Body keep = root.mainBody();
           List<Variant> variants = new ArrayList<>();
           variants.add(new Variant(keep.note(), keep.count(), Confidence.SURE));
           group.getValue().stream()
@@ -279,7 +279,7 @@ public final class NoteSimilarity {
       return bodies;
     }
 
-    Body main() {
+    Body mainBody() {
       return main;
     }
 

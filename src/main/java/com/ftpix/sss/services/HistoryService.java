@@ -2,7 +2,6 @@ package com.ftpix.sss.services;
 
 import com.ftpix.sss.models.*;
 import com.ftpix.sss.persistence.CategoryRepository;
-import com.ftpix.sss.persistence.ExpenseRepository;
 import com.ftpix.sss.persistence.MonthlyHistoryRepository;
 import com.ftpix.sss.persistence.YearlyHistoryRepository;
 import com.ftpix.sss.persistence.utils.Specifications;
@@ -34,7 +33,6 @@ public class HistoryService {
       private final MonthlyHistoryDao monthlyHistoryDaoJooq;
       private final YearlyHistoryDao yearlyHistoryDaoJooq;
   */
-  private final ExpenseRepository expenseRepository;
   private final CategoryRepository categoryRepository;
   private final YearlyHistoryRepository yearlyHistoryRepository;
   private final MonthlyHistoryRepository monthlyHistoryRepository;
@@ -43,13 +41,11 @@ public class HistoryService {
 
   @Autowired
   public HistoryService(
-      ExpenseRepository expenseRepository,
       CategoryRepository categoryRepository,
       YearlyHistoryRepository yearlyHistoryRepository,
       MonthlyHistoryRepository monthlyHistoryRepository,
       ZoneId zoneId,
       EntityManager entityManager) {
-    this.expenseRepository = expenseRepository;
     this.categoryRepository = categoryRepository;
     this.yearlyHistoryRepository = yearlyHistoryRepository;
     this.monthlyHistoryRepository = monthlyHistoryRepository;

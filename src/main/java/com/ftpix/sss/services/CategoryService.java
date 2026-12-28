@@ -11,7 +11,7 @@ import java.sql.SQLException;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -81,14 +81,14 @@ public class CategoryService {
    *
    * @param category the category getting the icon, null for a new one
    */
-  private void checkIconAvailable(String icon, Category category, User user) throws SQLException {
+  private void checkIconAvailable(String icon, Category category, User user) {
     if (category != null && icon.equalsIgnoreCase(category.getIcon())) {
       // not changing
       return;
     }
 
     boolean used =
-        getAll(user).stream()
+        categoryRepository.getHouseholdCategories(user).stream()
             .filter(c -> category == null || !c.getId().equals(category.getId()))
             .anyMatch(c -> icon.equalsIgnoreCase(c.getIcon()));
     if (used) {
@@ -233,11 +233,6 @@ public class CategoryService {
   }
 
   @Transactional(readOnly = true)
-  public List<Long> getUserCategoriesId(User user) throws Exception {
-    return getAll(user).stream().map(Category::getId).collect(Collectors.toList());
-  }
-
-  @Transactional(readOnly = true)
   public Map<String, Object> searchAvailableIcon(String name, User user) throws SQLException {
     List<Category> categories = getAll(user);
 
@@ -245,9 +240,7 @@ public class CategoryService {
         Stream.of(NewCategoryIcon.values())
             .filter(c ->
                 Arrays.stream(c.getSearchTerms())
-                    .anyMatch(t ->
-                        StringUtils.containsIgnoreCase(t, name)
-                            || StringUtils.containsIgnoreCase(name, t)))
+                    .anyMatch(t -> Strings.CI.contains(t, name) || Strings.CI.contains(name, t)))
             .filter(s -> categories.stream().noneMatch(c -> c.getIcon().equalsIgnoreCase(s.name())))
             .collect(Collectors.groupingBy(NewCategoryIcon::getCategory));
 
@@ -258,8 +251,11 @@ public class CategoryService {
     return result;
   }
 
-  public boolean isUsingLegacyIcons(User user) throws SQLException {
-    return getAll(user).stream().map(Category::getIcon).anyMatch(name -> name.startsWith("icon-"));
+  @Transactional(readOnly = true)
+  public boolean isUsingLegacyIcons(User user) {
+    return categoryRepository.getHouseholdCategories(user).stream()
+        .map(Category::getIcon)
+        .anyMatch(name -> name.startsWith("icon-"));
   }
 
   @Transactional
@@ -291,7 +287,7 @@ public class CategoryService {
   @Transactional(readOnly = true)
   public long countExpenses(long id, User currentUser) throws SQLException {
     return Optional.ofNullable(get(id, currentUser))
-        .map(c -> expenseRepository.countExpenses(currentUser, id))
+        .map(_ -> expenseRepository.countExpenses(currentUser, id))
         .orElse(0L);
   }
 

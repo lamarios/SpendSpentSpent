@@ -14,7 +14,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.sql.SQLException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -44,15 +43,14 @@ public class SearchController {
 
   @GetMapping
   public SearchParameters getSearchParameters(
-      @RequestParam(value = "category_id", required = false) Long categoryId) throws SQLException {
+      @RequestParam(value = "category_id", required = false) Long categoryId) {
     return this.searchService.getSearchParameters(userService.getCurrentUser(), categoryId);
   }
 
   @PostMapping
   public Map<String, DailyExpense> search(
       @RequestBody SearchParameters parameters,
-      @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String timezone)
-      throws SQLException {
+      @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String timezone) {
     return this.searchService.search(
         userService.getCurrentUser(), parameters, DateUtils.parseZoneId(timezone, zoneId));
   }
@@ -62,7 +60,7 @@ public class SearchController {
       @RequestBody SearchParameters parameters,
       HttpServletResponse response,
       @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String timezone)
-      throws SQLException, IOException {
+      throws IOException {
     var zoneId = DateUtils.parseZoneId(timezone, this.zoneId);
 
     var results =

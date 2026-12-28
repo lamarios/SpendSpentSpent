@@ -16,13 +16,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -33,7 +32,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserService {
   public static final String EMAIL_REGEX =
       "[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?";
-  private static final Logger logger = LogManager.getLogger();
   private final HouseholdService householdService;
   @PersistenceContext private EntityManager entityManager;
   private final EmailService emailService;
@@ -71,10 +69,12 @@ public class UserService {
   public User getCurrentUser() {
     final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-    org.springframework.security.core.userdetails.User user =
-        (org.springframework.security.core.userdetails.User) authentication.getPrincipal();
-
-    return getByEmail(user.getUsername());
+    if (authentication != null
+        && authentication.getPrincipal()
+            instanceof org.springframework.security.core.userdetails.User user) {
+      return getByEmail(user.getUsername());
+    }
+    throw new AuthenticationCredentialsNotFoundException("No authenticated user");
   }
 
   @Transactional(readOnly = true)
@@ -82,7 +82,7 @@ public class UserService {
 
     Pageable pageable = PageRequest.of(page, pageSize);
     Page<User> userResults;
-    if (search.trim().length() > 0) {
+    if (!search.trim().isEmpty()) {
       String searchQuery = "%" + search.trim() + "%";
 
       Specification<User> spec =
@@ -109,7 +109,7 @@ public class UserService {
   }
 
   @Transactional(readOnly = true)
-  public User getById(UUID id) throws SQLException {
+  public User getById(UUID id) {
     return userRepository.findFirstById(id);
     //        return userDaoJooq.getOneWhere(USER.ID.eq(id.toString())).orElse(null);
   }
@@ -208,7 +208,7 @@ public class UserService {
   }
 
   @Transactional
-  public boolean setUserPassword(String userId, String newPassword) throws SQLException {
+  public boolean setUserPassword(String userId, String newPassword) {
     return Optional.ofNullable(getById(UUID.fromString(userId)))
         .map(u -> {
           setPassword(u, newPassword);
@@ -235,11 +235,11 @@ public class UserService {
   }
 
   @Transactional
-  public User updateUserProfile(User user, User newUserData) throws Exception {
+  public void updateUserProfile(User user, User newUserData) throws Exception {
     if (newUserData.getFirstName() == null
-        || newUserData.getFirstName().length() == 0
+        || newUserData.getFirstName().isEmpty()
         || newUserData.getLastName() == null
-        || newUserData.getLastName().length() == 0) {
+        || newUserData.getLastName().isEmpty()) {
       throw new Exception("first name and lat name can't be empty");
     }
 
@@ -252,7 +252,7 @@ public class UserService {
             .map(s -> s.getValue().equalsIgnoreCase("1"))
             .orElse(false);
 
-    if ((!demo || demo && user.isAdmin())
+    if ((!demo || user.isAdmin())
         && newUserData.getPassword() != null
         && !newUserData.getPassword().isEmpty()) {
       setPassword(user, newUserData.getPassword());
@@ -260,7 +260,6 @@ public class UserService {
 
     //        userDaoJooq.update(user);
     userRepository.save(user);
-    return user;
   }
 
   /** Sets the bcrypt hash checked on login. */
@@ -270,7 +269,7 @@ public class UserService {
 
   @Transactional
   public User updateUser(User user) {
-    var updated = userRepository.save(user);
+    userRepository.save(user);
     return user;
   }
 }

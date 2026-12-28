@@ -218,12 +218,14 @@ public class HouseholdCategoryLockingTest extends TestContainerTest {
 
     CountDownLatch joined = new CountDownLatch(1);
     CountDownLatch commitJoin = new CountDownLatch(1);
+    // shut down explicitly, close() would wait for tasks stuck on the lock
+    @SuppressWarnings("resource")
     ExecutorService executor = Executors.newFixedThreadPool(3);
     try {
       Future<Optional<Household>> joining =
           executor.submit(() ->
               new TransactionTemplate(transactionManager)
-                  .execute(status -> {
+                  .execute(_ -> {
                     try {
                       Optional<Household> result =
                           householdService.acceptInvitation(newcomer, household);

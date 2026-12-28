@@ -81,7 +81,7 @@ public class CategoryControllerTest extends TestContainerTest {
 
     user = userService.createUser(user);
     User finalUser = user;
-    transactionTemplate.executeWithoutResult(status -> {
+    transactionTemplate.executeWithoutResult(_ -> {
       try {
 
         categoryService.create("apple", finalUser);
@@ -109,7 +109,7 @@ public class CategoryControllerTest extends TestContainerTest {
     });
 
     // we do in a new transaction to make sure it's not using session cache or anything
-    transactionTemplate.executeWithoutResult(status -> {
+    transactionTemplate.executeWithoutResult(_ -> {
       try {
         var all = categoryService.getAll(finalUser);
 

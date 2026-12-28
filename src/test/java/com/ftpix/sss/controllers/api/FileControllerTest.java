@@ -1,6 +1,7 @@
 package com.ftpix.sss.controllers.api;
 
 import static java.nio.file.Files.readAllBytes;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -14,7 +15,6 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import org.apache.commons.io.FileUtils;
@@ -44,7 +44,7 @@ public class FileControllerTest extends TestContainerTest {
     List<Double> amounts = List.of(0.1, 0.2, 0.2);
     List<String> tags = List.of("a", "b", "c");
     UUID fileId =
-        transactionTemplate.execute(transactionStatus -> {
+        transactionTemplate.execute(_ -> {
           SSSFile newFile = new SSSFile();
           newFile.setFileName("test");
           newFile.setStatus(AiProcessingStatus.DONE);
@@ -57,7 +57,7 @@ public class FileControllerTest extends TestContainerTest {
         });
 
     // now in a new transaction, we try to get back the file and it shouldn't fail
-    transactionTemplate.executeWithoutResult(transactionStatus -> {
+    transactionTemplate.executeWithoutResult(_ -> {
       var file = filesRepository.findFirstById(fileId);
       assertEquals(amounts.size(), file.getAmounts().size());
       assertTrue(amounts.containsAll(file.getAmounts()));
@@ -69,7 +69,7 @@ public class FileControllerTest extends TestContainerTest {
 
   @Test
   public void testFileUpload() throws Exception {
-    File testFile = loadTestFile("test.png");
+    File testFile = loadTestFile();
     MultipartFile file =
         new MockMultipartFile(
             "test.png",
@@ -106,7 +106,7 @@ public class FileControllerTest extends TestContainerTest {
   @Test
   public void testFileDownload() throws Exception {
 
-    File testFile = loadTestFile("test.png");
+    File testFile = loadTestFile();
     MultipartFile file =
         new MockMultipartFile(
             "test.png",
@@ -118,10 +118,11 @@ public class FileControllerTest extends TestContainerTest {
 
     var download = fileController.downloadFile(sssFile.getId().toString());
 
-    assertTrue(Arrays.equals(readAllBytes(testFile.toPath()), download.getBody()));
+    assertArrayEquals(readAllBytes(testFile.toPath()), download.getBody());
   }
 
-  private File loadTestFile(String resourceName) throws IOException {
+  private File loadTestFile() throws IOException {
+    String resourceName = "test.png";
     try (InputStream in = FileUtils.class.getClassLoader().getResourceAsStream(resourceName)) {
       if (in == null) {
         throw new IllegalArgumentException("Resource not found: " + resourceName);

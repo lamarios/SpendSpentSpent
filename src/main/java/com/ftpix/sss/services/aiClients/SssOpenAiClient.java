@@ -23,7 +23,7 @@ public class SssOpenAiClient implements AiClient {
     var client = OpenAIOkHttpClient.builder().baseUrl(url).checkJacksonVersionCompatibility(false);
 
     if (apiKey != null && !apiKey.trim().isBlank()) {
-      client = client.apiKey(apiKey);
+      client.apiKey(apiKey);
     }
 
     client.timeout(Duration.ofMinutes(2));
@@ -65,8 +65,7 @@ public class SssOpenAiClient implements AiClient {
   }
 
   @Override
-  public <T> List<T> generateFormatted(String model, String prompt, Class<T> format)
-      throws Exception {
+  public <T> List<T> generateFormatted(String model, String prompt, Class<T> format) {
     var client = getClient();
     StructuredChatCompletionCreateParams<T> params =
         ChatCompletionCreateParams.builder()

@@ -42,15 +42,15 @@ public class EmailServiceImpl implements EmailService {
   /**
    * Sends email with template
    *
-   * @param to
-   * @param message
-   * @param subject
+   * @param to the recipient's email address
+   * @param subject the email's subject
+   * @param message the HTML body
    */
   public void sendHtml(String to, String subject, String message) {
     try {
 
       mailer
-          .filter(m -> smtpFrom.trim().length() > 0)
+          .filter(_ -> !smtpFrom.trim().isEmpty())
           .ifPresent(m -> {
             logger.info("Sending email [{}]", subject);
             Email email =
