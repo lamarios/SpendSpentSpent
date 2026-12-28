@@ -8,44 +8,43 @@ dependencies:
   after_layout: 1.2.0
   animations: 3.0.0
   auto_route: 11.2.0
-  cached_network_image: 4.0.7
+  cached_network_image: 4.1.2
   carousel_slider: 5.1.2
-  cupertino_ui: 1.1.6
+  cupertino_ui: 1.1.8
   dynamic_color: 2.1.0
   easy_debounce: 2.0.3
-  fl_chart: 1.3.1
+  fl_chart: 1.3.2
   flutter:
     sdk: flutter
   flutter_animate: 4.5.2
-  flutter_bloc: 9.1.1
-  flutter_cache_manager: 3.5.0
-  flutter_device_apps: 1.1.0
+  flutter_bloc: 9.1.4
+  flutter_cache_manager: 3.6.0
+  flutter_device_apps: 2.5.0
   flutter_fadein: 2.0.0
   flutter_foreground_task: 11.0.3
-  flutter_local_notifications: 23.0.2
+  flutter_local_notifications: 23.2.0
   flutter_localizations:
     sdk: flutter
-  flutter_map: 8.3.2
+  flutter_map: 8.4.0
   flutter_map_heatmap:
     git:
       # https://github.com/tprebs/fluttermap_heatmap/pull/23
       url: https://github.com/ThomasAunvik/fluttermap_heatmap.git
   flutter_settings_ui: 3.1.0
-  flutter_svg: 2.4.0
+  flutter_svg: 2.5.1
   flutter_timezone: 5.1.1
   freezed_annotation: 3.1.0
-  gap: 3.1.0
-  geolocator: 14.1.2
+  gap: 3.1.1
+  geolocator: 14.2.0
   get_it: 9.3.0
-  http: 1.6.0
+  http: 1.7.0
   image_picker: 1.2.4
   intl: 0.20.3
   json_annotation: 4.12.0
   jwt_decoder: 2.0.1
   latlong2: 0.9.1
   logging: 1.3.0
-  material_loading_indicator: 1.0.0
-  material_ui: 1.11.0
+  material_ui: 1.14.0
   motor: 1.1.0
   notification_listener_service: 1.0.0
   oidc: 5.0.2
@@ -62,15 +61,15 @@ dependencies:
   tinycolor2: 3.0.1
   web_socket_channel: 3.0.3
 dev_dependencies:
-  analyzer: 13.3.0
-  auto_route_generator: 10.6.0
-  build_runner: 2.16.1
-  dart_jsonwebtoken: 3.4.1
+  analyzer: 14.7.0
+  auto_route_generator: 10.7.0
+  build_runner: 2.16.2+1
+  dart_jsonwebtoken: 3.4.2
   flutter_launcher_icons: 0.14.4
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
-  freezed: 4.0.1
+  freezed: 4.0.3
   json_serializable: 6.15.2
   nock: 1.2.3
   pubspec_dependency_sorter: 1.0.5

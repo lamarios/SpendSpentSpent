@@ -1,7 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_loading_indicator/loading_indicator.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/households/services/household.dart';
 import 'package:spend_spent_spent/households/states/household_management.dart';

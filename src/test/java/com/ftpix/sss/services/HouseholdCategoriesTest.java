@@ -22,7 +22,9 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.*;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -88,9 +90,9 @@ public class HouseholdCategoriesTest extends TestContainerTest {
     return userRepository.save(user);
   }
 
-  private Category ownCategory(User user, String icon) throws Exception {
+  private Category houseCategory(User user) throws Exception {
     return categoryService.getAll(user).stream()
-        .filter(c -> c.getIcon().equals(icon))
+        .filter(c -> c.getIcon().equals("house"))
         .findFirst()
         .orElseThrow();
   }
@@ -124,7 +126,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
     List<String> partnerIcons =
         categoryService.getAll(partner).stream().map(Category::getIcon).toList();
     assertEquals(
-        List.of("house", "cloud", "cloth").stream().sorted().toList(),
+        Stream.of("house", "cloud", "cloth").sorted().toList(),
         partnerIcons.stream().sorted().toList());
 
     // a category created by the partner is visible to everyone in the household
@@ -142,9 +144,8 @@ public class HouseholdCategoriesTest extends TestContainerTest {
     assertTrue(
         categoryService.getAvailable(partner).values().stream()
             .flatMap(List::stream)
-            .noneMatch(
-                icon ->
-                    icon.name().equalsIgnoreCase("house") || icon.name().equalsIgnoreCase("food")));
+            .noneMatch(icon ->
+                icon.name().equalsIgnoreCase("house") || icon.name().equalsIgnoreCase("food")));
     assertThrows(Exception.class, () -> categoryService.create("house", partner));
 
     // outsiders see none of it
@@ -154,7 +155,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void expensesKeepTheirCreator() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
 
     Expense partnerExpense = expenseService.create(newExpense(house, 25), partner);
     Expense myExpense = expenseService.create(newExpense(house, 10), currentUser);
@@ -194,7 +195,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
   @Test
   public void expensesCannotUseCategoriesOutsideTheHousehold() throws Exception {
     Category outsiderCategory = categoryService.create("food", outsider);
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
 
     assertThrows(
         Exception.class, () -> expenseService.create(newExpense(outsiderCategory, 10), partner));
@@ -213,7 +214,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void anyMemberCanEditButOnlyCreatorOrAdminCanDelete() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     Category partnerCategory = categoryService.create("food", partner);
     Category otherPartnerCategory = categoryService.create("gas", partner);
 
@@ -243,7 +244,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void recurringExpensesAreSharedAndProcessedOnceForTheirCreator() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
 
     RecurringExpense rent =
         recurringExpenseService.create(newRecurring(house, 800, "rent"), partner);
@@ -278,13 +279,13 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
     List<Expense> generated = expenseService.getAll(partner);
     assertEquals(1, generated.size());
-    assertEquals(850, generated.get(0).getAmount());
-    assertEquals(Expense.TYPE_RECURRENT, generated.get(0).getType());
+    assertEquals(850, generated.getFirst().getAmount());
+    assertEquals(Expense.TYPE_RECURRENT, generated.getFirst().getType());
     assertTrue(expenseService.getAll(currentUser).isEmpty());
 
     // only the creator gets the report
     assertEquals(1, mails.getEmails().size());
-    assertEquals(partner.getEmail(), mails.getEmails().peek().email());
+    assertEquals(partner.getEmail(), Objects.requireNonNull(mails.getEmails().peek()).email());
 
     // already processed, a second run doesn't duplicate it
     backgroundJob.run();
@@ -298,31 +299,31 @@ public class HouseholdCategoriesTest extends TestContainerTest {
   public void backgroundJobDoesntHoldTheHouseholdLockWhileSendingReports() throws Exception {
     RecurringExpense rent =
         recurringExpenseService.create(
-            newRecurring(ownCategory(currentUser, "house"), 800, "rent"), partner);
+            newRecurring(houseCategory(currentUser), 800, "rent"), partner);
     rent.setNextOccurrence(LocalDate.now().minusDays(1));
     recurringExpenseRepository.save(rent);
 
     // e.g. a slow mail server: a category change, which needs the exclusive lock, must not wait for
     // it
     List<Boolean> lockFreeWhileSending = new CopyOnWriteArrayList<>();
+    // shut down explicitly, close() would wait for tasks stuck on the lock
+    @SuppressWarnings("resource")
     ExecutorService executor = Executors.newSingleThreadExecutor();
     MockEmailService mails = (MockEmailService) emailService;
-    mails.setOnSend(
-        () -> {
-          Future<?> exclusive =
-              executor.submit(
-                  () ->
-                      new TransactionTemplate(transactionManager)
-                          .executeWithoutResult(status -> householdLocks.exclusive()));
-          try {
-            exclusive.get(5, TimeUnit.SECONDS);
-            lockFreeWhileSending.add(true);
-          } catch (TimeoutException e) {
-            lockFreeWhileSending.add(false);
-          } catch (Exception e) {
-            throw new RuntimeException(e);
-          }
-        });
+    mails.setOnSend(() -> {
+      Future<?> exclusive =
+          executor.submit(() ->
+              new TransactionTemplate(transactionManager)
+                  .executeWithoutResult(_ -> householdLocks.exclusive()));
+      try {
+        exclusive.get(5, TimeUnit.SECONDS);
+        lockFreeWhileSending.add(true);
+      } catch (TimeoutException e) {
+        lockFreeWhileSending.add(false);
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    });
     try {
       backgroundJob.run();
     } finally {
@@ -337,7 +338,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void entriesWithoutCreatorAreAssignedToTheCategoryOwner() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     Expense expense = expenseService.create(newExpense(house, 10), partner);
     RecurringExpense recurring =
         recurringExpenseService.create(newRecurring(house, 10, "legacy"), partner);
@@ -369,7 +370,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
       RecurringExpense partnerRecurringOnMine) {}
 
   private CrossBookings crossBook() throws Exception {
-    Category myCategory = ownCategory(currentUser, "house");
+    Category myCategory = houseCategory(currentUser);
     Category partnerCategory = categoryService.create("food", partner);
     return new CrossBookings(
         myCategory,
@@ -465,7 +466,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void joiningMergesCategoriesWithTheSameIcon() throws Exception {
-    Category myHouse = ownCategory(currentUser, "house");
+    Category myHouse = houseCategory(currentUser);
     Category partnerFood = categoryService.create("food", partner);
 
     // the outsider has their own categories and entries before joining
@@ -487,9 +488,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
         List.of("car", "cloth", "cloud", "food", "house"),
         categories.stream().map(Category::getIcon).sorted().toList());
     assertEquals(
-        List.of(myHouse.getId(), partnerFood.getId(), outsiderCar.getId()).stream()
-            .sorted()
-            .toList(),
+        Stream.of(myHouse.getId(), partnerFood.getId(), outsiderCar.getId()).sorted().toList(),
         categories.stream()
             .filter(c -> List.of("house", "food", "car").contains(c.getIcon()))
             .map(Category::getId)
@@ -522,7 +521,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void memberLeftWithoutCategoriesSeesNoDataOfOthers() throws Exception {
-    expenseService.create(newExpense(ownCategory(currentUser, "house"), 1200), currentUser);
+    expenseService.create(newExpense(houseCategory(currentUser), 1200), currentUser);
     // the outsider's only category is merged into mine, they leave again without booking anything
     categoryService.create("house", outsider);
     householdService.inviteUser(currentUser, outsider.getEmail());
@@ -548,7 +547,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void startupMergesCategoriesWithTheSameIcon() throws Exception {
-    Category myHouse = ownCategory(currentUser, "house");
+    Category myHouse = houseCategory(currentUser);
     // the household was created before categories were shared, both members have a "house" category
     Category partnerHouse = duplicateCategory(partner, "house");
     Expense partnerExpense = expenseService.create(newExpense(partnerHouse, 30), partner);
@@ -596,7 +595,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void mergingKeepsTheEntriesOfAnAlreadyLoadedCategory() throws Exception {
-    Category myHouse = ownCategory(currentUser, "house");
+    Category myHouse = houseCategory(currentUser);
     Category partnerHouse = duplicateCategory(partner, "house");
 
     SSSFile receipt = new SSSFile();
@@ -612,22 +611,21 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
     // something earlier in the transaction loaded the entries of the category being merged
     new TransactionTemplate(transactionManager)
-        .executeWithoutResult(
-            status -> {
-              householdLocks.exclusive();
-              entityManager
-                  .createQuery(
-                      "from Category c left join fetch c.expenses where c.id = :id", Category.class)
-                  .setParameter("id", partnerHouse.getId())
-                  .getSingleResult();
-              entityManager
-                  .createQuery(
-                      "from Category c left join fetch c.recurringExpenses where c.id = :id",
-                      Category.class)
-                  .setParameter("id", partnerHouse.getId())
-                  .getSingleResult();
-              backgroundJob.repairOwnership();
-            });
+        .executeWithoutResult(_ -> {
+          householdLocks.exclusive();
+          entityManager
+              .createQuery(
+                  "from Category c left join fetch c.expenses where c.id = :id", Category.class)
+              .setParameter("id", partnerHouse.getId())
+              .getSingleResult();
+          entityManager
+              .createQuery(
+                  "from Category c left join fetch c.recurringExpenses where c.id = :id",
+                  Category.class)
+              .setParameter("id", partnerHouse.getId())
+              .getSingleResult();
+          backgroundJob.repairOwnership();
+        });
 
     assertTrue(categoryRepository.findById(partnerHouse.getId()).isEmpty());
     assertEquals(myHouse.getId(), categoryOf(expense).getId());
@@ -660,7 +658,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void clientsSeeTheCreatorAsCategoryUser() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     Expense created = expenseService.create(newExpense(house, 25), partner);
     Expense expense = expenseRepository.findById(created.getId()).orElseThrow();
     expense.setFiles(new ArrayList<>());
@@ -713,10 +711,10 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void clientsSeeTheCreatorOfRecurringExpensesAsCategoryUser() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     RecurringExpense created =
         recurringExpenseService.create(newRecurring(house, 800, "rent"), partner);
-    RecurringExpense recurring = recurringExpenseService.get(currentUser).get(0);
+    RecurringExpense recurring = recurringExpenseService.get(currentUser).getFirst();
 
     JsonNode json = jsonMapper.readTree(jsonMapper.writeValueAsString(recurring));
     com.fasterxml.jackson.databind.JsonNode legacyJson =
@@ -749,7 +747,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void iconsStayUniqueWhenEditing() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     Category gas = categoryService.create("gas", partner);
 
     Category diff = new Category();
@@ -783,7 +781,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void categoriesCanSwapTheirIconsInOneList() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     Category gas = categoryService.create("gas", partner);
 
     Category houseToGas = new Category();
@@ -829,7 +827,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void categoryReferencesWithoutIdAreRejected() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     Category noId = new Category();
     noId.setIcon("house");
 
@@ -861,7 +859,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
     Category created = categoryService.create(stolenCategory, partner);
     assertNotEquals(outsiderCategory.getId(), created.getId());
 
-    RecurringExpense stolenRecurring = newRecurring(ownCategory(partner, "house"), 99, "partner");
+    RecurringExpense stolenRecurring = newRecurring(houseCategory(partner), 99, "partner");
     stolenRecurring.setId(outsiderRecurring.getId());
     RecurringExpense createdRecurring = recurringExpenseService.create(stolenRecurring, partner);
     assertNotEquals(outsiderRecurring.getId(), createdRecurring.getId());
@@ -901,7 +899,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void csvExportNamesTheCreator() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     expenseService.create(newExpense(house, 25), partner);
     expenseService.create(newExpense(house, 10), currentUser);
 
@@ -932,20 +930,18 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
     OpenTransaction(Callable<T> action) throws InterruptedException {
       result =
-          executor.submit(
-              () ->
-                  new TransactionTemplate(transactionManager)
-                      .execute(
-                          status -> {
-                            try {
-                              T value = action.call();
-                              done.countDown();
-                              assertTrue(release.await(15, TimeUnit.SECONDS));
-                              return value;
-                            } catch (Exception e) {
-                              throw new RuntimeException(e);
-                            }
-                          }));
+          executor.submit(() ->
+              new TransactionTemplate(transactionManager)
+                  .execute(_ -> {
+                    try {
+                      T value = action.call();
+                      done.countDown();
+                      assertTrue(release.await(15, TimeUnit.SECONDS));
+                      return value;
+                    } catch (Exception e) {
+                      throw new RuntimeException(e);
+                    }
+                  }));
       assertTrue(done.await(15, TimeUnit.SECONDS), "the action didn't complete");
     }
 
@@ -967,7 +963,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void leavingWaitsForRunningBookings() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     ExecutorService executor = Executors.newSingleThreadExecutor();
 
     try (OpenTransaction<Expense> booking =
@@ -993,21 +989,20 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void leavingWaitsForRunningDeletions() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     Expense expense = expenseService.create(newExpense(house, 10), partner);
     RecurringExpense recurring =
         recurringExpenseService.create(newRecurring(house, 20, "rent"), partner);
     ExecutorService executor = Executors.newSingleThreadExecutor();
 
     try (OpenTransaction<Boolean> deleting =
-        new OpenTransaction<>(
-            () -> {
-              boolean deleted =
-                  expenseService.delete(expense.getId(), partner)
-                      && recurringExpenseService.delete(recurring.getId(), partner);
-              expenseRepository.flush();
-              return deleted;
-            })) {
+        new OpenTransaction<>(() -> {
+          boolean deleted =
+              expenseService.delete(expense.getId(), partner)
+                  && recurringExpenseService.delete(recurring.getId(), partner);
+          expenseRepository.flush();
+          return deleted;
+        })) {
       Future<Boolean> leaving =
           inBackground(executor, () -> householdService.leaveHousehold(partner));
 
@@ -1027,7 +1022,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void bookingAfterLeavingCannotUseTheFormerHouseholdCategories() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     ExecutorService executor = Executors.newSingleThreadExecutor();
 
     try (OpenTransaction<Boolean> leaving =
@@ -1072,7 +1067,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void leavingMemberCannotEditTheFormerHouseholdCategories() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     ExecutorService executor = Executors.newSingleThreadExecutor();
 
     try (OpenTransaction<Boolean> leaving =
@@ -1095,7 +1090,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void bookingsDontBlockEachOther() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     try (OpenTransaction<Expense> booking =
         new OpenTransaction<>(() -> expenseService.create(newExpense(house, 1), partner))) {
       // would time out if bookings took exclusive locks
@@ -1136,15 +1131,14 @@ public class HouseholdCategoriesTest extends TestContainerTest {
           Exception.class,
           () ->
               new TransactionTemplate(transactionManager)
-                  .executeWithoutResult(
-                      status -> {
-                        try {
-                          categoryService.create("books", currentUser);
-                        } catch (Exception e) {
-                          throw new RuntimeException(e);
-                        }
-                        throw new IllegalStateException("rollback");
-                      }));
+                  .executeWithoutResult(_ -> {
+                    try {
+                      categoryService.create("books", currentUser);
+                    } catch (Exception e) {
+                      throw new RuntimeException(e);
+                    }
+                    throw new IllegalStateException("rollback");
+                  }));
       verify(partnerSession, never()).sendMessage(any());
     } finally {
       WebSocketSessionManager.remove(partner.getId().toString(), partnerSession);
@@ -1154,7 +1148,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void recurringExpenseChangesNotifyTheOtherMembersAfterCommit() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     WebSocketSession partnerSession = mock(WebSocketSession.class);
     when(partnerSession.isOpen()).thenReturn(true);
     WebSocketSession mySession = mock(WebSocketSession.class);
@@ -1190,12 +1184,12 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void membersAreNotifiedOfExpensesOnceTheHistoryIsUpToDate() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     // the client reloads the history as soon as it gets the message
     List<Double> monthTotalWhenNotified = new CopyOnWriteArrayList<>();
     WebSocketSession partnerSession = mock(WebSocketSession.class);
     when(partnerSession.isOpen()).thenReturn(true);
-    doAnswer(invocation -> monthTotalWhenNotified.add(monthTotal(partner)))
+    doAnswer(_ -> monthTotalWhenNotified.add(monthTotal(partner)))
         .when(partnerSession)
         .sendMessage(any());
     WebSocketSessionManager.register(partner.getId().toString(), partnerSession);
@@ -1212,7 +1206,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
   @Test
   public void failingNotificationsDontFailCommittedChanges() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     WebSocketSession broken = mock(WebSocketSession.class);
     when(broken.isOpen()).thenReturn(true);
     // e.g. Tomcat when a message is sent while another one is still being sent
@@ -1248,7 +1242,7 @@ public class HouseholdCategoriesTest extends TestContainerTest {
    */
   @Test
   public void outdatedListOverwritesIconChangesOfOthers() throws Exception {
-    Category house = ownCategory(currentUser, "house");
+    Category house = houseCategory(currentUser);
     List<Category> outdated = categoryService.getAll(partner);
 
     categoryService.update(house.getId(), "food", house.getCategoryOrder(), currentUser);

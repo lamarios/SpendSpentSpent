@@ -5,7 +5,6 @@ import com.ftpix.sss.models.ResetPasswordNew;
 import com.ftpix.sss.models.User;
 import com.ftpix.sss.persistence.ResetPasswordRepository;
 import com.ftpix.sss.persistence.UserRepository;
-import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -42,7 +41,7 @@ public class ResetPasswordService {
     this.rootUrl = rootUrl;
   }
 
-  private void clearExpiredRequests() throws SQLException {
+  private void clearExpiredRequests() {
     //        int i =
     // resetPasswordDaoJooq.deleteWhere(RESET_PASSWORD.EXPIRYDATE.lt(System.currentTimeMillis()));
     List<ResetPassword> expiredRequests =
@@ -70,7 +69,7 @@ public class ResetPasswordService {
    * each of them. Runs at every startup, so a restart gives fresh links once the old ones expire.
    */
   @Transactional
-  public void logResetLinksForUsersWithoutPassword() throws SQLException {
+  public void logResetLinksForUsersWithoutPassword() {
     List<User> users = userRepository.findAllByPasswordBcryptIsNullAndOidcSubIsNull();
     if (users.isEmpty()) {
       return;
@@ -88,44 +87,42 @@ public class ResetPasswordService {
   }
 
   @Transactional
-  public boolean createResetPasswordRequest(String email) throws SQLException {
+  public void createResetPasswordRequest(String email) {
     try {
       Optional.ofNullable(userService.getByEmail(email))
-          .ifPresent(
-              u -> {
-                try {
-                  String resetPasswordUrl = createResetUrl(u);
+          .ifPresent(u -> {
+            try {
+              String resetPasswordUrl = createResetUrl(u);
 
-                  if (!emailService.isEnabled()) {
-                    // no SMTP: self-hosted admins hand the link over from the logs
-                    logger.warn(
-                        "Password reset requested for {}, link valid for 24h: {}",
-                        u.getEmail(),
-                        resetPasswordUrl);
-                    return;
-                  }
+              if (!emailService.isEnabled()) {
+                // no SMTP: self-hosted admins hand the link over from the logs
+                logger.warn(
+                    "Password reset requested for {}, link valid for 24h: {}",
+                    u.getEmail(),
+                    resetPasswordUrl);
+                return;
+              }
 
-                  Map<String, Object> templateData = new HashMap<>();
-                  templateData.put("url", resetPasswordUrl);
-                  templateData.put("firstName", u.getFirstName());
+              Map<String, Object> templateData = new HashMap<>();
+              templateData.put("url", resetPasswordUrl);
+              templateData.put("firstName", u.getFirstName());
 
-                  emailService.sendTemplate(
-                      u.getEmail(),
-                      "[SpendSpentSpent] Reset password request",
-                      "email/reset-password.ftl",
-                      templateData);
-                  // sending email
-                } catch (Exception e) {
-                  throw new RuntimeException(e);
-                }
-              });
+              emailService.sendTemplate(
+                  u.getEmail(),
+                  "[SpendSpentSpent] Reset password request",
+                  "email/reset-password.ftl",
+                  templateData);
+              // sending email
+            } catch (Exception e) {
+              throw new RuntimeException(e);
+            }
+          });
     } catch (Exception e) {
       logger.error("error while resetting password", e);
     }
 
-    clearExpiredRequests();
     // never fail a reset password request, so people can't try to find emails in system
-    return true;
+    clearExpiredRequests();
   }
 
   @Transactional

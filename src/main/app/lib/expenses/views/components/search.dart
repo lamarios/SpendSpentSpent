@@ -3,7 +3,6 @@ import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
-import 'package:material_loading_indicator/loading_indicator.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:spend_spent_spent/expenses/models/search_parameters.dart';
 import 'package:spend_spent_spent/expenses/utils/search_dates.dart';

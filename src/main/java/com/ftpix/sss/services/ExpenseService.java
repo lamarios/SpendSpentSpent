@@ -14,13 +14,11 @@ import com.ftpix.sss.websockets.AfterCommitMessages;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.sql.SQLException;
-import java.text.SimpleDateFormat;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.*;
-import java.util.concurrent.ExecutionException;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -41,8 +39,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ExpenseService {
-  public static final String DATE = "date";
-  private static final String CATEGORY_ID = "CATEGORY_ID";
   private static final int MAX_NOTE_SUGGESTIONS = 20;
   // how far from the amount the amounts of a note can be, as a share of the amount, from the
   // closest bracket on
@@ -56,13 +52,8 @@ public class ExpenseService {
   public final CategoryService categoryService;
   public final SettingsService settingsService;
   protected final Log logger = LogFactory.getLog(this.getClass());
-  private final SimpleDateFormat monthOnly = new SimpleDateFormat("yyyy-MM");
   private final ZoneId zoneId;
 
-  //    private final ExpenseDao expenseDaoJooq;
-  private final FileService fileService;
-  //    private final ExpenseDao expenseDao;
-  private final AiFileProcessingService aiFileProcessingService;
   private final HouseholdService householdService;
   private final ExpenseRepository expenseRepository;
   private final UserRepository userRepository;
@@ -75,8 +66,6 @@ public class ExpenseService {
       CategoryService categoryService,
       SettingsService settingsService,
       ZoneId zoneId,
-      FileService fileService,
-      AiFileProcessingService aiFileProcessingService,
       HouseholdService householdService,
       ExpenseRepository expenseRepository,
       UserRepository userRepository,
@@ -87,10 +76,6 @@ public class ExpenseService {
     this.categoryService = categoryService;
     this.settingsService = settingsService;
     this.zoneId = zoneId;
-    //        this.expenseDaoJooq = expenseDaoJooq;
-    this.fileService = fileService;
-    //        this.expenseDao = expenseDao;
-    this.aiFileProcessingService = aiFileProcessingService;
     this.householdService = householdService;
     this.expenseRepository = expenseRepository;
     this.userRepository = userRepository;
@@ -111,6 +96,7 @@ public class ExpenseService {
 
   @Transactional
   @EventListener(ApplicationReadyEvent.class)
+  @SuppressWarnings("deprecation") // migrates the legacy date and time columns
   public void fixLegacyExpensesTimeZones() throws SQLException {
     householdLocks.shared();
 
@@ -127,27 +113,26 @@ public class ExpenseService {
     DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     for (User user : users) {
       getAll(user)
-          .forEach(
-              expense -> {
-                var localDate =
-                    LocalDateTime.parse(
-                        expense.getDate()
-                            + " "
-                            + Optional.ofNullable(expense.getTime()).orElse("00:00"),
-                        dateFormatter);
-                var zoned = localDate.atZone(zoneId);
+          .forEach(expense -> {
+            var localDate =
+                LocalDateTime.parse(
+                    expense.getDate()
+                        + " "
+                        + Optional.ofNullable(expense.getTime()).orElse("00:00"),
+                    dateFormatter);
+            var zoned = localDate.atZone(zoneId);
 
-                logger.info(
-                    "Migrating expense:"
-                        + localDate
-                        + " zoned: "
-                        + zoned
-                        + " -> "
-                        + (zoned.toEpochSecond() * 1000));
-                expense.setTimestamp(zoned.toEpochSecond() * 1000);
-                expense.setTimeCreated(expense.getTimestamp());
-                expenseRepository.save(expense);
-              });
+            logger.info(
+                "Migrating expense:"
+                    + localDate
+                    + " zoned: "
+                    + zoned
+                    + " -> "
+                    + (zoned.toEpochSecond() * 1000));
+            expense.setTimestamp(zoned.toEpochSecond() * 1000);
+            expense.setTimeCreated(expense.getTimestamp());
+            expenseRepository.save(expense);
+          });
     }
 
     settingsService.save(new Settings(Settings.TIMESTAMP_FIXED, "1"));
@@ -197,21 +182,20 @@ public class ExpenseService {
             .collect(Collectors.groupingBy(use -> use.note().toLowerCase(Locale.ROOT)));
 
     return uses.values().stream()
-        .map(
-            sameNote -> {
-              Map<Integer, Long> usesPerBracket =
+        .map(sameNote -> {
+          Map<Integer, Long> usesPerBracket =
+              sameNote.stream()
+                  .collect(
+                      Collectors.groupingBy(
+                          use -> amountBracket(use.amount(), expense.getAmount()),
+                          Collectors.counting()));
+          int bracket = Collections.min(usesPerBracket.keySet());
+          String spelling =
+              mostUsedSpelling(
                   sameNote.stream()
-                      .collect(
-                          Collectors.groupingBy(
-                              use -> amountBracket(use.amount(), expense.getAmount()),
-                              Collectors.counting()));
-              int bracket = Collections.min(usesPerBracket.keySet());
-              String spelling =
-                  mostUsedSpelling(
-                      sameNote.stream()
-                          .collect(Collectors.groupingBy(NoteUse::note, Collectors.counting())));
-              return new NoteSuggestion(spelling, bracket, usesPerBracket.get(bracket));
-            })
+                      .collect(Collectors.groupingBy(NoteUse::note, Collectors.counting())));
+          return new NoteSuggestion(spelling, bracket, usesPerBracket.get(bracket));
+        })
         .sorted(
             Comparator.comparingInt(NoteSuggestion::bracket)
                 .thenComparing(NoteSuggestion::uses, Comparator.reverseOrder())
@@ -267,17 +251,16 @@ public class ExpenseService {
           suggestions.keySet().stream()
               .collect(Collectors.toMap(s -> s.toLowerCase(Locale.ROOT), s -> s));
       countIgnoringCase(tags)
-          .forEach(
-              (tag, count) -> {
-                String completed = beforeTag + tag;
-                String suggested = spellings.get(completed.toLowerCase(Locale.ROOT));
-                if (suggested == null) {
-                  suggestions.put(completed, count);
-                } else if (count > suggestions.get(suggested)) {
-                  suggestions.remove(suggested);
-                  suggestions.put(completed, count);
-                }
-              });
+          .forEach((tag, count) -> {
+            String completed = beforeTag + tag;
+            String suggested = spellings.get(completed.toLowerCase(Locale.ROOT));
+            if (suggested == null) {
+              suggestions.put(completed, count);
+            } else if (count > suggestions.get(suggested)) {
+              suggestions.remove(suggested);
+              suggestions.put(completed, count);
+            }
+          });
     }
 
     return suggestions;
@@ -322,8 +305,7 @@ public class ExpenseService {
   }
 
   @Transactional(readOnly = true)
-  public Map<String, DailyExpense> getByDay(String month, User user, ZoneId userZone)
-      throws Exception {
+  public Map<String, DailyExpense> getByDay(String month, User user, ZoneId userZone) {
 
     ZoneId zone = userZone == null ? zoneId : userZone;
     ZonedDateTime zoned =
@@ -340,21 +322,19 @@ public class ExpenseService {
                 user, from.toInstant().toEpochMilli(), to.toInstant().toEpochMilli())
             .stream()
             .collect(
-                Collectors.groupingBy(
-                    expense ->
-                        Constants.dateFormatter.format(
-                            DateUtils.fromTimestamp(expense.getTimestamp(), zone))));
+                Collectors.groupingBy(expense ->
+                    Constants.dateFormatter.format(
+                        DateUtils.fromTimestamp(expense.getTimestamp(), zone))));
 
     Map<String, DailyExpense> result = new TreeMap<>(Collections.reverseOrder());
 
-    grouped.forEach(
-        (s, expenses) -> {
-          DailyExpense exp = new DailyExpense();
-          exp.setDate(s);
-          exp.setExpenses(expenses);
-          exp.setTotal(expenses.stream().mapToDouble(Expense::getAmount).sum());
-          result.put(s, exp);
-        });
+    grouped.forEach((s, expenses) -> {
+      DailyExpense exp = new DailyExpense();
+      exp.setDate(s);
+      exp.setExpenses(expenses);
+      exp.setTotal(expenses.stream().mapToDouble(Expense::getAmount).sum());
+      result.put(s, exp);
+    });
 
     return result;
   }
@@ -372,12 +352,11 @@ public class ExpenseService {
 
       List<SSSFile> managedFiles =
           expense.getFiles().stream()
-              .map(
-                  f -> {
-                    SSSFile managed = entityManager.merge(f);
-                    managed.setExpense(expense);
-                    return managed;
-                  })
+              .map(f -> {
+                SSSFile managed = entityManager.merge(f);
+                managed.setExpense(expense);
+                return managed;
+              })
               .collect(Collectors.toList());
       expense.setFiles(managedFiles);
 
@@ -416,12 +395,11 @@ public class ExpenseService {
     if (expense.getFiles() != null) {
       List<SSSFile> managedFiles =
           expense.getFiles().stream()
-              .map(
-                  f -> {
-                    SSSFile managed = entityManager.merge(f);
-                    managed.setExpense(expense);
-                    return managed;
-                  })
+              .map(f -> {
+                SSSFile managed = entityManager.merge(f);
+                managed.setExpense(expense);
+                return managed;
+              })
               .collect(Collectors.toList());
       expense.setFiles(managedFiles);
     }
@@ -462,7 +440,7 @@ public class ExpenseService {
   }
 
   /**
-   * @return
+   * @return how many years and months ago the user's oldest expense was made
    */
   @Transactional(readOnly = true)
   public ExpenseLimits getLimits(User user) {
@@ -473,7 +451,7 @@ public class ExpenseService {
     if (data.getContent().isEmpty()) {
       return new ExpenseLimits(0, 0);
     }
-    Expense exp = data.getContent().get(0);
+    Expense exp = data.getContent().getFirst();
     ZonedDateTime localDate =
         ZonedDateTime.ofInstant(Instant.ofEpochMilli(exp.getTimestamp()), zoneId);
     ZonedDateTime now = ZonedDateTime.now(zoneId);
@@ -483,10 +461,10 @@ public class ExpenseService {
   }
 
   @Transactional(readOnly = true)
-  public List<String> getMonths(User user, ZoneId zone) throws Exception {
-
+  public List<String> getMonths(User user, ZoneId zone) {
+    ZoneId monthZone = Optional.ofNullable(zone).orElse(zoneId);
     return expenseRepository.getHouseholdExpenseTimes(user).stream()
-        .map(s -> ZonedDateTime.ofInstant(Instant.ofEpochMilli(s), zoneId))
+        .map(s -> ZonedDateTime.ofInstant(Instant.ofEpochMilli(s), monthZone))
         .map(d -> DateTimeFormatter.ofPattern("yyyy-MM").format(d))
         .sorted()
         .distinct()
@@ -501,9 +479,9 @@ public class ExpenseService {
         Specification.where(betweenTimestamps(from, to))
             .and(
                 includeHousehold
-                    ? Specifications.<Expense>onlyIn(
+                    ? Specifications.onlyIn(
                         "category", categoryRepository.getHouseholdCategories(user))
-                    : Specifications.<Expense>createdBy(user));
+                    : Specifications.createdBy(user));
 
     if (!includeRecurring) {
       spec = spec.and(excludeRecurring());
@@ -517,11 +495,11 @@ public class ExpenseService {
    * ex: we're currently the 10 of july, this should retrieve the amount spent in june from the
    * first to the 10th of june
    *
-   * @param user
+   * @param user the user whose household expenses are compared
    * @param userCurrentDay current date in yyyy-MM-dd format this should be sent by the front end as
    *     it might not always be at the same day of the server
-   * @param includeRecurring
-   * @return
+   * @param includeRecurring whether recurring expenses are counted
+   * @return the current period's total divided by the previous period's
    */
   @Transactional(readOnly = true)
   public double diffWithPreviousPeriod(
@@ -570,15 +548,14 @@ public class ExpenseService {
 
   @Transactional(readOnly = true)
   public List<CategoryPredictor.CategoryPrediction> getExpenseCategorySuggestion(
-      User currentUser, ZoneId timeZone, Double latitude, Double longitude)
-      throws ExecutionException, InterruptedException {
+      User currentUser, ZoneId timeZone) {
     // we only select expenses that have been created on the spot and not back dated, backdated
     // expenses will have a time of 00:00 of the user's timezone
 
     // the user's own habits only, the categories might still belong to other household members
     Specification<Expense> spec =
         Specification.where(createdOnTheSpot())
-            .and(Specifications.<Expense>createdBy(currentUser))
+            .and(Specifications.createdBy(currentUser))
             .and(
                 Specifications.greaterThan(
                     "timestamp", System.currentTimeMillis() - 1000L * 60 * 60 * 24 * 90));
@@ -601,12 +578,11 @@ public class ExpenseService {
   private List<User> getHouseholdOtherMembers(User user) {
     return householdService
         .getCurrentHousehold(user)
-        .map(
-            household ->
-                household.getMembers().stream()
-                    .map(HouseholdMember::getUser)
-                    .filter(user1 -> !user1.getId().equals(user.getId()))
-                    .toList())
+        .map(household ->
+            household.getMembers().stream()
+                .map(HouseholdMember::getUser)
+                .filter(user1 -> !user1.getId().equals(user.getId()))
+                .toList())
         .orElseGet(List::of);
   }
 

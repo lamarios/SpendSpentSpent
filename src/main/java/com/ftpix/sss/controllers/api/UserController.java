@@ -8,9 +8,6 @@ import com.ftpix.sss.services.UserService;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import java.sql.SQLException;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.InvalidMediaTypeException;
@@ -24,7 +21,6 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Users")
 @SecurityRequirement(name = "bearerAuth")
 public class UserController {
-  private static final Logger logger = LogManager.getLogger();
 
   private final UserService userService;
   private final JwtTokenUtil jwtTokenUtil;
@@ -49,8 +45,7 @@ public class UserController {
     final UserDetails userDetails =
         jwtUserDetailsService.loadUserByUsername(currentUser.getEmail());
 
-    final String token = jwtTokenUtil.generateToken(userDetails);
-    return token;
+    return jwtTokenUtil.generateToken(userDetails);
   }
 
   @GetMapping
@@ -115,7 +110,7 @@ public class UserController {
   }
 
   @GetMapping("/current")
-  public User getcurrentUser() throws SQLException {
+  public User getcurrentUser() {
     return userService.getCurrentUser();
   }
 }

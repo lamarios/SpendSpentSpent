@@ -5,6 +5,7 @@ import com.ftpix.sss.services.UserService;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -29,14 +30,15 @@ public class JwtUserDetailsService implements UserDetailsService {
   }
 
   @Override
-  public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+  public @NonNull UserDetails loadUserByUsername(@NonNull String email)
+      throws UsernameNotFoundException {
     return loadUserByUsername(email, null);
   }
 
   public UserDetails loadUserByUsername(String email, String accessToken)
       throws UsernameNotFoundException {
     try {
-      com.ftpix.sss.models.User user = null;
+      com.ftpix.sss.models.User user;
       if (email.matches(EMAIL_REGEX)) {
         user = userService.getByEmail(email);
       } else if (oidcService.getParser() != null) {
@@ -46,17 +48,16 @@ public class JwtUserDetailsService implements UserDetailsService {
       }
 
       return Optional.ofNullable(user)
-          .map(
-              u -> {
-                List<GrantedAuthority> authorityList = new ArrayList<>();
-                if (u.isAdmin()) {
-                  authorityList.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
-                }
-                return new User(
-                    u.getEmail(),
-                    u.getPasswordBcrypt() == null ? "" : u.getPasswordBcrypt(),
-                    authorityList);
-              })
+          .map(u -> {
+            List<GrantedAuthority> authorityList = new ArrayList<>();
+            if (u.isAdmin()) {
+              authorityList.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+            }
+            return new User(
+                u.getEmail(),
+                u.getPasswordBcrypt() == null ? "" : u.getPasswordBcrypt(),
+                authorityList);
+          })
           .orElseThrow(() -> new UsernameNotFoundException("No user with email " + email));
     } catch (Exception e) {
       throw new UsernameNotFoundException("No user with email " + email);

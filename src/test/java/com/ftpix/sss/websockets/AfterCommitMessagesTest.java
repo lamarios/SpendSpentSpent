@@ -27,16 +27,15 @@ public class AfterCommitMessagesTest {
   public void equalMessagesAreSentOnceAndOthersAreKept() {
     try (MockedStatic<WebSocketSessionManager> manager =
         mockStatic(WebSocketSessionManager.class)) {
-      inTransaction(
-          () -> {
-            AfterCommitMessages.sendToUsers(List.of("a"), new NewHouseholdExpense());
-            AfterCommitMessages.sendToUsers(List.of("a", "b"), new NewHouseholdExpense());
-            AfterCommitMessages.sendToUsers(List.of("a"), new ExpenseChanged(1));
-            AfterCommitMessages.sendToUsers(List.of("a"), new ExpenseChanged(2));
-            AfterCommitMessages.sendToUsers(List.of("a"), new ExpenseChanged(1));
+      inTransaction(() -> {
+        AfterCommitMessages.sendToUsers(List.of("a"), new NewHouseholdExpense());
+        AfterCommitMessages.sendToUsers(List.of("a", "b"), new NewHouseholdExpense());
+        AfterCommitMessages.sendToUsers(List.of("a"), new ExpenseChanged(1));
+        AfterCommitMessages.sendToUsers(List.of("a"), new ExpenseChanged(2));
+        AfterCommitMessages.sendToUsers(List.of("a"), new ExpenseChanged(1));
 
-            manager.verifyNoInteractions();
-          });
+        manager.verifyNoInteractions();
+      });
 
       manager.verify(
           () -> WebSocketSessionManager.sendToUser("a", new NewHouseholdExpense()), times(1));

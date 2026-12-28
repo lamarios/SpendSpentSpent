@@ -89,13 +89,13 @@ public class ApplicationController {
   /**
    * Returns few values that will be use by the login screen so it knows what to display
    *
-   * @return
+   * @return the configuration values, by name
    */
   @GetMapping(
       value = "/config",
       produces = {MediaType.APPLICATION_JSON_VALUE})
   @ResponseBody
-  @Transactional()
+  @Transactional
   public Map<String, Object> getConfig() throws SQLException, JsonProcessingException {
 
     Map<String, Object> results = new HashMap<>();
@@ -105,7 +105,7 @@ public class ApplicationController {
     Optional<String> motd =
         Optional.ofNullable(settingsService.getByName(Settings.MOTD)).map(Settings::getValue);
 
-    if (!motd.isPresent()) {
+    if (motd.isEmpty()) {
       motd = Constants.ANNOUNCEMENT_MESSAGE;
     }
 
@@ -114,7 +114,7 @@ public class ApplicationController {
     long userCount = userRepository.count();
 
     if (userCount == 0) {
-      if (sb.length() > 0) {
+      if (!sb.isEmpty()) {
         sb.append("\n\n");
       }
       sb.append(
@@ -157,8 +157,7 @@ public class ApplicationController {
     CurrencyStatus currencyStatus = currencyService.getQuota();
     if (currencyStatus != null) {
       results.put(
-          "convertCurrencyQuota",
-          "" + currencyStatus.getRemaining() + "/" + currencyStatus.getTotal());
+          "convertCurrencyQuota", currencyStatus.getRemaining() + "/" + currencyStatus.getTotal());
     } else {
       results.put("convertCurrencyQuota", "");
     }
@@ -173,12 +172,14 @@ public class ApplicationController {
   }
 
   @RequestMapping("/signup-screen")
-  public String serveSignUp() throws IOException {
+  public String serveSignUp() {
     return serveIndex();
   }
 
   @RequestMapping(value = "/")
   public String serveIndex() {
+    // index.html is the Flutter web app, served from the static resources at runtime
+    //noinspection SpringMVCViewInspection
     return "index.html";
   }
 
@@ -202,27 +203,27 @@ public class ApplicationController {
   }
 
   @RequestMapping(value = "/history")
-  public String serveHistory() throws IOException {
+  public String serveHistory() {
     return serveIndex();
   }
 
   @RequestMapping(value = "/login-screen")
-  public String servceLogin() throws IOException {
+  public String servceLogin() {
     return serveIndex();
   }
 
   @RequestMapping(value = "/settings")
-  public String serveSettings() throws IOException {
+  public String serveSettings() {
     return serveIndex();
   }
 
   @RequestMapping(value = "/graphs")
-  public String serveGraphs() throws IOException {
+  public String serveGraphs() {
     return serveIndex();
   }
 
   @RequestMapping(value = "/edit-profile")
-  public String editProfile() throws IOException {
+  public String editProfile() {
     return serveIndex();
   }
 }

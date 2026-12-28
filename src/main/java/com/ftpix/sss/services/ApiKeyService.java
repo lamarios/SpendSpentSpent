@@ -49,16 +49,12 @@ public class ApiKeyService {
 
   @Transactional(readOnly = true)
   public List<ApiKey> getKeys(User currentUser) {
-    return apiKeyRepository.findByUser(currentUser).stream()
-        .map(
-            k -> {
-              k.setApiKey(null);
-              return k;
-            })
-        .toList();
+    List<ApiKey> keys = apiKeyRepository.findByUser(currentUser);
+    keys.forEach(k -> k.setApiKey(null));
+    return keys;
   }
 
-  @Transactional()
+  @Transactional
   public Optional<User> getUserForKey(String clearKey) {
     BCryptPasswordEncoder bCryptPasswordEncoder = new BCryptPasswordEncoder();
     //        return
@@ -66,17 +62,14 @@ public class ApiKeyService {
     String hashedKey = DigestUtils.sha256Hex(clearKey);
     List<ApiKey> possibleMatches = apiKeyRepository.findByApiKeyHash(hashedKey);
     return possibleMatches.stream()
-        .filter(
-            apiKey ->
-                apiKey.getExpiryDate() == null
-                    || apiKey.getExpiryDate() > System.currentTimeMillis())
+        .filter(apiKey ->
+            apiKey.getExpiryDate() == null || apiKey.getExpiryDate() > System.currentTimeMillis())
         .filter(apiKey -> bCryptPasswordEncoder.matches(clearKey, apiKey.getApiKey()))
-        .map(
-            apiKey1 -> {
-              apiKey1.setLastUsed(System.currentTimeMillis());
-              apiKeyRepository.save(apiKey1);
-              return apiKey1.getUser();
-            })
+        .map(apiKey1 -> {
+          apiKey1.setLastUsed(System.currentTimeMillis());
+          apiKeyRepository.save(apiKey1);
+          return apiKey1.getUser();
+        })
         .findFirst();
   }
 

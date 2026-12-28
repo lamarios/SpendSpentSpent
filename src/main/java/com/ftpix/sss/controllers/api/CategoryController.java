@@ -4,14 +4,12 @@ import com.ftpix.sss.models.Category;
 import com.ftpix.sss.models.NewCategoryIcon;
 import com.ftpix.sss.models.User;
 import com.ftpix.sss.services.CategoryService;
-import com.ftpix.sss.services.HistoryService;
 import com.ftpix.sss.services.UserService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,21 +25,17 @@ public class CategoryController {
 
   private final UserService userService;
   private final CategoryService categoryService;
-  private final HistoryService historyService;
 
   @Autowired
-  public CategoryController(
-      UserService userService, CategoryService categoryService, HistoryService historyService) {
+  public CategoryController(UserService userService, CategoryService categoryService) {
     this.userService = userService;
     this.categoryService = categoryService;
-    this.historyService = historyService;
   }
 
   /**
    * Get all categories
    *
    * @return list of categories
-   * @throws SQLException
    */
   @GetMapping
   public List<Category> getAll() throws Exception {
@@ -55,7 +49,6 @@ public class CategoryController {
    *
    * @param id the id of the category to get
    * @return the category
-   * @throws SQLException
    */
   @GetMapping(value = "/ById/{id}")
   public Category get(@PathVariable("id") long id) throws Exception {
@@ -66,8 +59,7 @@ public class CategoryController {
   /**
    * get the available categories
    *
-   * @return a list of categories
-   * @throws SQLException
+   * @return the available icons, grouped by icon category
    */
   @GetMapping(value = "/Available")
   public Map<String, List<NewCategoryIcon>> getAvailable() throws Exception {
@@ -78,8 +70,7 @@ public class CategoryController {
    * Creates a single category
    *
    * @param category The category to create
-   * @return
-   * @throws SQLException
+   * @return the created category
    */
   @PostMapping
   public Category create(@RequestBody Category category) throws Exception {
@@ -100,7 +91,6 @@ public class CategoryController {
    * @param id the id of the category
    * @param catdiff the category with the changes to make
    * @return true of false if the update went smoothly
-   * @throws SQLException
    */
   @PutMapping("/{id}")
   public boolean update(@PathVariable("id") long id, @RequestBody Category catdiff)
@@ -126,7 +116,6 @@ public class CategoryController {
    *
    * @param id the id of the category to delete
    * @return true or false depending on what happened
-   * @throws SQLException
    */
   @DeleteMapping(value = "/{id}")
   public boolean delete(@PathVariable("id") long id) throws Exception {
@@ -138,8 +127,7 @@ public class CategoryController {
    * Search within the available categories.
    *
    * @param name the string to search for
-   * @return a list of icon names
-   * @throws SQLException
+   * @return the query and the matching icons, grouped by icon category
    */
   @PostMapping("/search-icon")
   public Map<String, Object> searchAvailableIcon(@RequestBody String name) throws SQLException {
@@ -148,11 +136,7 @@ public class CategoryController {
   }
 
   @GetMapping("/is-using-legacy")
-  public boolean isUsingLegacy() throws SQLException {
+  public boolean isUsingLegacy() {
     return categoryService.isUsingLegacyIcons(userService.getCurrentUser());
-  }
-
-  public List<Long> getUserCategoriesId() throws Exception {
-    return getAll().stream().map(Category::getId).collect(Collectors.toList());
   }
 }

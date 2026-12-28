@@ -14,7 +14,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.sql.SQLException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -44,15 +43,14 @@ public class SearchController {
 
   @GetMapping
   public SearchParameters getSearchParameters(
-      @RequestParam(value = "category_id", required = false) Long categoryId) throws SQLException {
+      @RequestParam(value = "category_id", required = false) Long categoryId) {
     return this.searchService.getSearchParameters(userService.getCurrentUser(), categoryId);
   }
 
   @PostMapping
   public Map<String, DailyExpense> search(
       @RequestBody SearchParameters parameters,
-      @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String timezone)
-      throws SQLException {
+      @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String timezone) {
     return this.searchService.search(
         userService.getCurrentUser(), parameters, DateUtils.parseZoneId(timezone, zoneId));
   }
@@ -62,7 +60,7 @@ public class SearchController {
       @RequestBody SearchParameters parameters,
       HttpServletResponse response,
       @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String timezone)
-      throws SQLException, IOException {
+      throws IOException {
     var zoneId = DateUtils.parseZoneId(timezone, this.zoneId);
 
     var results =
@@ -81,40 +79,39 @@ public class SearchController {
     try (PrintWriter writer = response.getWriter()) {
       writer.println("date,category,amount,type,latitude,longitude,note,user");
 
-      results.forEach(
-          expense -> {
-            try {
-              Instant t = Instant.ofEpochMilli(expense.getTimestamp());
-              var date = ZonedDateTime.ofInstant(t, zoneId);
+      results.forEach(expense -> {
+        try {
+          Instant t = Instant.ofEpochMilli(expense.getTimestamp());
+          var date = ZonedDateTime.ofInstant(t, zoneId);
 
-              var type = expense.getType() == 1 ? "normal" : "recurring";
-              var latitude =
-                  expense.getLatitude() == null || expense.getLatitude() == 0
-                      ? ""
-                      : Double.toString(expense.getLatitude());
-              var longitude =
-                  expense.getLongitude() == null || expense.getLongitude() == 0
-                      ? ""
-                      : Double.toString(expense.getLongitude());
+          var type = expense.getType() == 1 ? "normal" : "recurring";
+          var latitude =
+              expense.getLatitude() == null || expense.getLatitude() == 0
+                  ? ""
+                  : Double.toString(expense.getLatitude());
+          var longitude =
+              expense.getLongitude() == null || expense.getLongitude() == 0
+                  ? ""
+                  : Double.toString(expense.getLongitude());
 
-              String str =
-                  "%s,%s,%s,%s,%s,%s,%s,%s"
-                      .formatted(
-                          Constants.dateFormatter.format(date),
-                          expense.getCategory().getIcon(),
-                          Double.toString(expense.getAmount()),
-                          type,
-                          latitude,
-                          longitude,
-                          escapeCsv(expense.getNote()),
-                          Optional.ofNullable(expense.getUser())
-                              .orElseGet(() -> expense.getCategory().getUser())
-                              .getEmail());
-              writer.println(str);
-            } catch (Exception e) {
-              throw new RuntimeException(e);
-            }
-          });
+          String str =
+              "%s,%s,%s,%s,%s,%s,%s,%s"
+                  .formatted(
+                      Constants.dateFormatter.format(date),
+                      expense.getCategory().getIcon(),
+                      Double.toString(expense.getAmount()),
+                      type,
+                      latitude,
+                      longitude,
+                      escapeCsv(expense.getNote()),
+                      Optional.ofNullable(expense.getUser())
+                          .orElseGet(() -> expense.getCategory().getUser())
+                          .getEmail());
+          writer.println(str);
+        } catch (Exception e) {
+          throw new RuntimeException(e);
+        }
+      });
     }
   }
 

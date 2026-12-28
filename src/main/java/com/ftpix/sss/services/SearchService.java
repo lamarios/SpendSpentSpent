@@ -6,7 +6,6 @@ import com.ftpix.sss.models.*;
 import com.ftpix.sss.persistence.CategoryRepository;
 import com.ftpix.sss.persistence.ExpenseRepository;
 import com.ftpix.sss.persistence.utils.Specifications;
-import java.sql.SQLException;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -22,40 +21,30 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class SearchService {
-  private final CategoryService categoryService;
-  private final FileService fileService;
   private final ZoneId zoneId;
   private final ExpenseRepository expenseRepository;
   private final CategoryRepository categoryRepository;
 
   @Autowired
   public SearchService(
-      CategoryService categoryService,
-      FileService fileService,
-      ZoneId zoneId,
-      ExpenseRepository expenseRepository,
-      CategoryRepository categoryRepository) {
-    this.categoryService = categoryService;
-    this.fileService = fileService;
-
+      ZoneId zoneId, ExpenseRepository expenseRepository, CategoryRepository categoryRepository) {
     this.zoneId = zoneId;
     this.expenseRepository = expenseRepository;
     this.categoryRepository = categoryRepository;
   }
 
   @Transactional(readOnly = true)
-  public SearchParameters getSearchParameters(User currentUser, Long categoryId)
-      throws SQLException {
+  public SearchParameters getSearchParameters(User currentUser, Long categoryId) {
 
     //        List<Category> categories =
     // expenseDao.getHouseholdCategories(currentUser).values().stream().toList();
     List<Category> categories = categoryRepository.getHouseholdCategories(currentUser);
 
     Specification<Expense> categorySpec =
-        Specification.where(Specifications.<Expense>onlyIn("category", categories));
+        Specification.where(Specifications.onlyIn("category", categories));
 
     if (categoryId != null) {
-      categorySpec = categorySpec.and(Specifications.<Expense>equal("category.id", categoryId));
+      categorySpec = categorySpec.and(Specifications.equal("category.id", categoryId));
     }
 
     //        Condition[] categoryCondition = categoryId != null ? new
@@ -110,7 +99,7 @@ public class SearchService {
     List<Category> categories = categoryRepository.getHouseholdCategories(currentUser);
 
     Specification<Expense> spec =
-        Specification.where(Specifications.<Expense>onlyIn("category", categories));
+        Specification.where(Specifications.onlyIn("category", categories));
 
     //        List<Condition> conditions = new ArrayList<>();
 
@@ -162,23 +151,21 @@ public class SearchService {
     Map<String, List<Expense>> grouped =
         searchResult.stream()
             .collect(
-                Collectors.groupingBy(
-                    expense ->
-                        dateFormatter.format(
-                            ZonedDateTime.ofInstant(
-                                Instant.ofEpochMilli(expense.getTimestamp()),
-                                Optional.ofNullable(zone).orElse(zoneId)))));
+                Collectors.groupingBy(expense ->
+                    dateFormatter.format(
+                        ZonedDateTime.ofInstant(
+                            Instant.ofEpochMilli(expense.getTimestamp()),
+                            Optional.ofNullable(zone).orElse(zoneId)))));
 
     Map<String, DailyExpense> result = new TreeMap<>(Collections.reverseOrder());
 
-    grouped.forEach(
-        (s, expenses) -> {
-          DailyExpense exp = new DailyExpense();
-          exp.setDate(s);
-          exp.setExpenses(expenses);
-          exp.setTotal(expenses.stream().mapToDouble(Expense::getAmount).sum());
-          result.put(s, exp);
-        });
+    grouped.forEach((s, expenses) -> {
+      DailyExpense exp = new DailyExpense();
+      exp.setDate(s);
+      exp.setExpenses(expenses);
+      exp.setTotal(expenses.stream().mapToDouble(Expense::getAmount).sum());
+      result.put(s, exp);
+    });
 
     return result;
   }

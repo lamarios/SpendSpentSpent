@@ -159,7 +159,7 @@ class _SpendSpentSpentState extends State<SpendSpentSpent> with WidgetsBindingOb
                 // the legacy flutter_localizations Material/Cupertino ones.
                 localizationsDelegates: const [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
                 supportedLocales: AppLocalizations.supportedLocales,
-                // Some dependencies (flutter_settings_ui, material_loading_indicator, fl_chart, flutter_map...)
+                // Some dependencies (flutter_settings_ui, fl_chart, flutter_map...)
                 // still use the legacy package:flutter/material.dart, which has its own Theme that doesn't see ours.
                 // The bridge maps our material_ui theme onto the legacy one. Remove once they migrate to material_ui.
                 // ignore: deprecated_member_use

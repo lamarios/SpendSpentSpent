@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart' as foundation;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
-import 'package:material_loading_indicator/loading_indicator.dart';
 import 'package:motor/motor.dart';
 import 'package:spend_spent_spent/add_expense_dialog/state/add_expense_dialog.dart';
 import 'package:spend_spent_spent/add_expense_dialog/views/components/actions.dart';

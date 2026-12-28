@@ -23,7 +23,7 @@ public class SssOpenAiClient implements AiClient {
     var client = OpenAIOkHttpClient.builder().baseUrl(url).checkJacksonVersionCompatibility(false);
 
     if (apiKey != null && !apiKey.trim().isBlank()) {
-      client = client.apiKey(apiKey);
+      client.apiKey(apiKey);
     }
 
     client.timeout(Duration.ofMinutes(2));
@@ -59,14 +59,13 @@ public class SssOpenAiClient implements AiClient {
             .addUserMessageOfArrayOfContentParts(List.of(questionContentPart, imageContentPart))
             .build();
 
-    return client.chat().completions().create(createParams).choices().stream()
-        .flatMap(choice -> choice.message().content().stream())
+    return client.chat().completions().create(createParams).choicesOrThrow().stream()
+        .flatMap(choice -> choice.messageOrThrow().content().stream())
         .collect(Collectors.joining("\n"));
   }
 
   @Override
-  public <T> List<T> generateFormatted(String model, String prompt, Class<T> format)
-      throws Exception {
+  public <T> List<T> generateFormatted(String model, String prompt, Class<T> format) {
     var client = getClient();
     StructuredChatCompletionCreateParams<T> params =
         ChatCompletionCreateParams.builder()
@@ -75,8 +74,8 @@ public class SssOpenAiClient implements AiClient {
             .responseFormat(format)
             .build();
 
-    return client.chat().completions().create(params).choices().stream()
-        .flatMap(choice -> choice.message().content().stream())
+    return client.chat().completions().create(params).choicesOrThrow().stream()
+        .flatMap(choice -> choice.messageOrThrow().content().stream())
         .toList();
   }
 }

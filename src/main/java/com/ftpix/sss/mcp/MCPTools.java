@@ -54,14 +54,11 @@ public class MCPTools {
   @Tool(name = "get_categories", description = "Get all user's expense categories")
   public List<McpCategory> getCategories() throws SQLException {
     return categoryService.getAll(userService.getCurrentUser()).stream()
-        .map(
-            category -> {
-              NewCategoryIcon newCategoryIcon = NewCategoryIcon.valueOf(category.getIcon());
-              return new McpCategory(
-                  category.getIcon(),
-                  newCategoryIcon.getCategory(),
-                  newCategoryIcon.getSearchTerms());
-            })
+        .map(category -> {
+          NewCategoryIcon newCategoryIcon = NewCategoryIcon.valueOf(category.getIcon());
+          return new McpCategory(
+              category.getIcon(), newCategoryIcon.getCategory(), newCategoryIcon.getSearchTerms());
+        })
         .toList();
   }
 
@@ -97,21 +94,16 @@ public class MCPTools {
     User currentMcpUser = userService.getCurrentUser();
     var categoryFilter =
         categoryService.getAll(currentMcpUser).stream()
-            .filter(
-                cat ->
-                    categories == null
-                        || categories.isEmpty()
-                        || categories.contains(cat.getIcon()))
+            .filter(cat ->
+                categories == null || categories.isEmpty() || categories.contains(cat.getIcon()))
             .toList();
     SearchParameters params =
         new SearchParameters(categoryFilter, 0, Integer.MAX_VALUE, fromTime, toTime, null);
 
     return searchService.search(currentMcpUser, params, zone).values().stream()
         .flatMap(dailyExpense -> dailyExpense.getExpenses().stream())
-        .map(
-            e ->
-                new McpExpense(
-                    e.getAmount(), e.getTimestamp(), e.getCategory().getIcon(), e.getNote()))
+        .map(e ->
+            new McpExpense(e.getAmount(), e.getTimestamp(), e.getCategory().getIcon(), e.getNote()))
         .toList();
   }
 
@@ -185,7 +177,7 @@ public class MCPTools {
       throw new Exception("Category does not exist");
     }
     Expense expense = new Expense();
-    expense.setCategory(categories.get(0));
+    expense.setCategory(categories.getFirst());
     expense.setAmount(amount);
     expense.setTimeCreated(System.currentTimeMillis());
     expense.setNote(note);
@@ -199,14 +191,13 @@ public class MCPTools {
   @Tool(name = "get_recurring_expenses", description = "Gets the user's recurring expenses")
   public List<McpRecurringExpense> getRecurringExpenses() throws Exception {
     return recurringExpenseService.get(userService.getCurrentUser()).stream()
-        .map(
-            re ->
-                new McpRecurringExpense(
-                    re.getCategory().getIcon(),
-                    re.getAmount(),
-                    re.getName(),
-                    re.getLastOccurrence().format(sdf),
-                    re.getNextOccurrence().format(sdf)))
+        .map(re ->
+            new McpRecurringExpense(
+                re.getCategory().getIcon(),
+                re.getAmount(),
+                re.getName(),
+                re.getLastOccurrence().format(sdf),
+                re.getNextOccurrence().format(sdf)))
         .toList();
   }
 }

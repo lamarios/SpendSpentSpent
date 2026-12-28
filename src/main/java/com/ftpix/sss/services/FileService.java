@@ -59,9 +59,7 @@ public class FileService {
     this.filesRepository = filesRepository;
     this.householdService = householdService;
     File folder = new File(filePath);
-    if (!folder.exists()) {
-      folder.mkdir();
-    }
+    Files.createDirectories(folder.toPath());
 
     if (!folder.isDirectory()) {
       throw new RuntimeException("File folder not a directory! Please check the configuration!");
@@ -84,78 +82,70 @@ public class FileService {
     long oneDayFromNow = System.currentTimeMillis() - ONE_DAY;
     // we get all the pictures older than one day
     filesRepository.findByTimeCreatedBefore(oneDayFromNow).stream()
-        .filter(
-            file -> {
-              boolean toDelete = file.getExpense() == null;
+        .filter(file -> {
+          boolean toDelete = file.getExpense() == null;
 
-              if (toDelete) {
-                deleteFile(file);
-              }
+          if (toDelete) {
+            deleteFile(file);
+          }
 
-              return !toDelete;
-            })
+          return !toDelete;
+        })
         // then we remove anything that is already done
-        .filter(
-            file ->
-                file.getStatus() != AiProcessingStatus.DONE
-                    && file.getStatus() != AiProcessingStatus.NO_PROCESSING)
+        .filter(file ->
+            file.getStatus() != AiProcessingStatus.DONE
+                && file.getStatus() != AiProcessingStatus.NO_PROCESSING)
         // with the remaining files, we reprocess them through our ai
-        .forEach(
-            file -> {
-              if (aiFileProcessingService.isAiEnabled()) {
-                file.setStatus(AiProcessingStatus.PENDING);
-                filesRepository.save(file);
-                processFileWithAi(file);
-              }
-            });
+        .forEach(file -> {
+          if (aiFileProcessingService.isAiEnabled()) {
+            file.setStatus(AiProcessingStatus.PENDING);
+            filesRepository.save(file);
+            processFileWithAi(file);
+          }
+        });
 
     // we delete any physical file that has no sssFile linked to it
-    Files.list(Path.of(filePath))
-        .filter(
-            path -> {
-              var name = FilenameUtils.getBaseName(path.toString());
-              var file = filesRepository.findFirstById(UUID.fromString(name));
-              return file == null;
-              //                    var file = filesDAO.getOneWhere(FILES.ID.eq(name));
-              //
-              //                    return file.isEmpty();
-            })
-        .forEach(
-            path -> {
-              log.info("Deleting {}, it has no SssFile attached to it", path);
-              path.toFile().delete();
-            });
+    try (var paths = Files.list(Path.of(filePath))) {
+      paths
+          .filter(path -> {
+            var name = FilenameUtils.getBaseName(path.toString());
+            var file = filesRepository.findFirstById(UUID.fromString(name));
+            return file == null;
+            //                    var file = filesDAO.getOneWhere(FILES.ID.eq(name));
+            //
+            //                    return file.isEmpty();
+          })
+          .forEach(path -> {
+            log.info("Deleting {}, it has no SssFile attached to it", path);
+            deletePhysicalFile(path.toFile());
+          });
+    }
+  }
+
+  /** Deletes a file from the disk, logging instead of failing when it can't. */
+  private void deletePhysicalFile(File f) {
+    if (f.exists() && !f.delete()) {
+      log.warn("Couldn't delete file {}", f.getAbsolutePath());
+    }
   }
 
   @Transactional
-  public boolean deleteFile(SSSFile file) {
-    File f = new File(filePath + "/" + file.getFileName());
-    if (f.exists()) {
-      try {
-        f.delete();
-      } catch (Exception e) {
-        log.error("Couldn't delete file " + f.getAbsolutePath(), e);
-      }
-    }
+  public void deleteFile(SSSFile file) {
+    deletePhysicalFile(new File(filePath + "/" + file.getFileName()));
     filesRepository.delete(file);
-    return true;
   }
 
   @Transactional
   public SSSFile createFile(User currentUser, MultipartFile file) throws Exception {
     boolean aiEnabled = aiFileProcessingService.isAiEnabled();
 
-    try {
-      SSSFile sssFile = createFromUpload(currentUser, file);
+    SSSFile sssFile = createFromUpload(currentUser, file);
 
-      if (aiEnabled) {
-        processFileWithAi(sssFile);
-      }
-
-      return sssFile;
-    } catch (Exception e) {
-      throw e;
+    if (aiEnabled) {
+      processFileWithAi(sssFile);
     }
+
+    return sssFile;
   }
 
   @Transactional
@@ -183,7 +173,7 @@ public class FileService {
       filesRepository.save(sssFile);
       return sssFile;
     } finally {
-      dest.delete();
+      deletePhysicalFile(dest);
     }
   }
 
@@ -191,47 +181,46 @@ public class FileService {
   public CategorySuggestionResponse findFileCategory(User currentUser, MultipartFile file)
       throws ExecutionException, InterruptedException {
     var work =
-        AiFileProcessingService.exec.submit(
-            () -> {
-              boolean aiEnabled = aiFileProcessingService.isAiEnabled();
-              SSSFile sssFile = createFromUpload(currentUser, file);
+        AiFileProcessingService.exec.submit(() -> {
+          boolean aiEnabled = aiFileProcessingService.isAiEnabled();
+          SSSFile sssFile = createFromUpload(currentUser, file);
 
-              try {
+          try {
 
-                List<NewCategoryIcon> categories =
-                    categoryService.getUsed(currentUser).values().stream()
-                        .flatMap(Collection::stream)
-                        .toList();
+            List<NewCategoryIcon> categories =
+                categoryService.getUsed(currentUser).values().stream()
+                    .flatMap(Collection::stream)
+                    .toList();
 
-                if (aiEnabled) {
-                  return decryptAndDo(
-                      sssFile,
-                      dest -> {
-                        // we refresh the file before saving it to avoid issues
-                        CategorySuggestionResponse bestCategory = null;
-                        try {
-                          bestCategory = aiFileProcessingService.findBestCategory(dest, categories);
-                          sssFile.setAiTags(bestCategory.file().getAiTags());
-                          sssFile.setAmounts(bestCategory.file().getAmounts());
-                          bestCategory =
-                              new CategorySuggestionResponse(bestCategory.categories(), sssFile);
-                          bestCategory.file().setStatus(AiProcessingStatus.DONE);
+            if (aiEnabled) {
+              return decryptAndDo(
+                  sssFile,
+                  dest -> {
+                    // we refresh the file before saving it to avoid issues
+                    try {
+                      CategorySuggestionResponse bestCategory =
+                          aiFileProcessingService.findBestCategory(dest, categories);
+                      sssFile.setAiTags(bestCategory.file().getAiTags());
+                      sssFile.setAmounts(bestCategory.file().getAmounts());
+                      bestCategory =
+                          new CategorySuggestionResponse(bestCategory.categories(), sssFile);
+                      bestCategory.file().setStatus(AiProcessingStatus.DONE);
 
-                          filesRepository.save(bestCategory.file());
+                      filesRepository.save(bestCategory.file());
 
-                          return bestCategory;
-                        } catch (Exception e) {
-                          throw new RuntimeException(e);
-                        }
-                      });
-                } else {
-                  return new CategorySuggestionResponse(categories, sssFile);
-                }
+                      return bestCategory;
+                    } catch (Exception e) {
+                      throw new RuntimeException(e);
+                    }
+                  });
+            } else {
+              return new CategorySuggestionResponse(categories, sssFile);
+            }
 
-              } catch (Exception e) {
-                throw new RuntimeException(e);
-              }
-            });
+          } catch (Exception e) {
+            throw new RuntimeException(e);
+          }
+        });
 
     return work.get();
   }
@@ -249,10 +238,8 @@ public class FileService {
         f = new File(filePath + "/" + sssFile.getFileName());
         return consumer.apply(f);
       }
-    } catch (Exception e) {
-      throw e;
     } finally {
-      temp.delete();
+      deletePhysicalFile(temp);
     }
   }
 
@@ -296,7 +283,7 @@ public class FileService {
     log.info("Decrypt done in {}ms", (System.currentTimeMillis() - start));
   }
 
-  private File encryptFile(SSSFile sssFile, File f) throws Exception {
+  private void encryptFile(SSSFile sssFile, File f) throws Exception {
     long start = System.currentTimeMillis();
     byte[] iv = new byte[IV_SIZE];
     byte[] salt = new byte[SALT_SIZE];
@@ -321,8 +308,6 @@ public class FileService {
         "Encrypt file done, encrypted file: {} in {}ms",
         outputFile.getAbsolutePath(),
         (System.currentTimeMillis() - start));
-
-    return outputFile;
   }
 
   // Derive key from password + salt
@@ -334,51 +319,48 @@ public class FileService {
   }
 
   private void processFileWithAi(SSSFile file) {
-    AiFileProcessingService.exec.submit(
-        () -> {
-          User user = new User();
-          user.setId(file.getId());
-          try {
-            decryptAndDo(
-                file,
-                f -> {
-                  SSSFile toProcess;
-                  try {
-                    // we refresh the file before saving it to avoid issues
-                    //                        filesDAO.updateField(file, FILES.STATUS,
-                    // AiProcessingStatus.PROCESSING.name());
-                    file.setStatus(AiProcessingStatus.PROCESSING);
-                    var tags = aiFileProcessingService.getTagsForFile(f);
+    AiFileProcessingService.exec.submit(() -> {
+      try {
+        decryptAndDo(
+            file,
+            f -> {
+              SSSFile toProcess;
+              try {
+                // we refresh the file before saving it to avoid issues
+                //                        filesDAO.updateField(file, FILES.STATUS,
+                // AiProcessingStatus.PROCESSING.name());
+                file.setStatus(AiProcessingStatus.PROCESSING);
+                var tags = aiFileProcessingService.getTagsForFile(f);
 
-                    //                        toProcess =
-                    // filesDAO.getOneWhere(FILES.ID.eq(file.getId().toString())).get();
-                    toProcess = filesRepository.findFirstById(file.getId());
-                    toProcess.setAiTags(tags.tags());
-                    toProcess.setAmounts(tags.amounts());
-                    toProcess.setStatus(AiProcessingStatus.DONE);
+                //                        toProcess =
+                // filesDAO.getOneWhere(FILES.ID.eq(file.getId().toString())).get();
+                toProcess = filesRepository.findFirstById(file.getId());
+                toProcess.setAiTags(tags.tags());
+                toProcess.setAmounts(tags.amounts());
+                toProcess.setStatus(AiProcessingStatus.DONE);
 
-                    filesRepository.save(toProcess);
-                    /*
-                                            filesDAO.updateField(file, FILES.STATUS, AiProcessingStatus.DONE.name());
-                                            filesDAO.updateField(file, FILES.AI_TAGS, record.getAiTags());
-                                            filesDAO.updateField(file, FILES.AMOUNTS, record.getAmounts());
-                    */
+                filesRepository.save(toProcess);
+                /*
+                                        filesDAO.updateField(file, FILES.STATUS, AiProcessingStatus.DONE.name());
+                                        filesDAO.updateField(file, FILES.AI_TAGS, record.getAiTags());
+                                        filesDAO.updateField(file, FILES.AMOUNTS, record.getAmounts());
+                */
 
-                  } catch (Exception e) {
-                    log.error("Error while processing file " + file.getId(), e);
-                    //                        filesDAO.updateField(file, FILES.STATUS,
-                    // AiProcessingStatus.ERROR.name());
-                    file.setStatus(AiProcessingStatus.ERROR);
-                    filesRepository.save(file);
-                    throw new RuntimeException(e);
-                  }
+              } catch (Exception e) {
+                log.error("Error while processing file {}", file.getId(), e);
+                //                        filesDAO.updateField(file, FILES.STATUS,
+                // AiProcessingStatus.ERROR.name());
+                file.setStatus(AiProcessingStatus.ERROR);
+                filesRepository.save(file);
+                throw new RuntimeException(e);
+              }
 
-                  return null;
-                });
-          } catch (Exception e) {
-            throw new RuntimeException(e);
-          }
-        });
+              return null;
+            });
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    });
   }
 
   @Transactional(readOnly = true)
@@ -396,26 +378,5 @@ public class FileService {
     return Optional.ofNullable(
         filesRepository.findFirstByIdAndUserIn(UUID.fromString(fileId), users));
     //        return filesDAO.getOneWhere(FILES.ID.eq(fileId).and(FILES.USER_ID.in(users)));
-  }
-
-  @Transactional(readOnly = true)
-  public void updateFile(SSSFile file) {
-    filesRepository.save(file);
-  }
-
-  @Transactional(readOnly = true)
-  public List<SSSFile> getFiles(List<Expense> expenses) {
-    return filesRepository.findAllByExpenseIn(expenses);
-    //        return
-    // filesDAO.getWhere(FILES.EXPENSE_ID.in(expenses.stream().map(Expense::getId).toList()));
-  }
-
-  @Transactional(readOnly = true)
-  public File getFileAsFile(User currentUser, String fileId) throws FileNotFoundException {
-    var sssFile = filesRepository.findFirstByIdAndUser(UUID.fromString(fileId), currentUser);
-    if (sssFile == null) {
-      throw new FileNotFoundException();
-    }
-    return new File(filePath + "/" + sssFile.getFileName());
   }
 }

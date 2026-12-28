@@ -13,12 +13,10 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.sql.SQLException;
-import java.text.ParseException;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ExecutionException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,7 +28,6 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Expenses")
 @SecurityRequirement(name = "bearerAuth")
 public class ExpenseController {
-  public static final String DATE = "date";
   protected final Log logger = LogFactory.getLog(this.getClass());
   private final UserService userService;
   private final ExpenseService expenseService;
@@ -53,7 +50,6 @@ public class ExpenseController {
    * Gets all expenses
    *
    * @return the list of expenses
-   * @throws SQLException
    */
   @GetMapping
   public List<Expense> getAll() throws Exception {
@@ -66,7 +62,6 @@ public class ExpenseController {
    *
    * @param id the id of the expense to get
    * @return the Expense
-   * @throws SQLException
    */
   @GetMapping(value = "/ById/{id}")
   public Expense get(@PathVariable("id") long id) throws Exception {
@@ -78,32 +73,27 @@ public class ExpenseController {
    * Gets the expenses in dending on dates given as parameter
    *
    * @param month yyyy-mm if only requesting for a specific month
-   * @return
-   * @throws SQLException
-   * @throws ParseException
+   * @return the month's expenses, by day
    */
   @GetMapping(value = "/ByDay")
   @Operation(description = "Gets the expenses of a given month day by day")
   public Map<String, DailyExpense> getByDay(
       @Parameter(description = "Given month, format yyyy-mm ex: 2020-03") @RequestParam
           String month,
-      @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String zoneId)
-      throws Exception {
+      @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String zoneId) {
     final User currentUser = userService.getCurrentUser();
 
-    Map<String, DailyExpense> byDay =
-        expenseService.getByDay(month, currentUser, DateUtils.parseZoneId(zoneId, this.zoneId));
-    return byDay;
+    return expenseService.getByDay(month, currentUser, DateUtils.parseZoneId(zoneId, this.zoneId));
   }
 
   /**
    * Get the list of months where expenses are available
    *
-   * @return
+   * @return the months, formatted yyyy-MM
    */
   @GetMapping("/GetMonths")
   public List<String> getMonths(
-      @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String zone) throws Exception {
+      @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String zone) {
     final User currentUser = userService.getCurrentUser();
     return expenseService.getMonths(currentUser, DateUtils.parseZoneId(zone, zoneId));
   }
@@ -112,7 +102,6 @@ public class ExpenseController {
    * create an Expense
    *
    * @return the expense
-   * @throws SQLException
    */
   @PostMapping
   public Expense createOrUpdate(@RequestBody Expense expense) throws Exception {
@@ -129,30 +118,27 @@ public class ExpenseController {
    *
    * @param id the id of the expense to delete
    * @return true if it went well
-   * @throws SQLException
    */
   @DeleteMapping("/{id}")
   public boolean delete(@PathVariable("id") long id) throws Exception {
     final User currentUser = userService.getCurrentUser();
-    Expense expense = get(id);
-    boolean delete = expenseService.delete(id, currentUser);
-    return delete;
+    return expenseService.delete(id, currentUser);
   }
 
   @PostMapping("/suggest-notes")
-  public Map<String, Long> suggestNotes(@RequestBody Expense expense) throws Exception {
+  public Map<String, Long> suggestNotes(@RequestBody Expense expense) {
     final User currentUser = userService.getCurrentUser();
     return expenseService.suggestNotes(currentUser, expense);
   }
 
   @PostMapping("/suggest-notes-ranked")
-  public List<String> suggestNotesRanked(@RequestBody Expense expense) throws Exception {
+  public List<String> suggestNotesRanked(@RequestBody Expense expense) {
     final User currentUser = userService.getCurrentUser();
     return expenseService.suggestNotesRanked(currentUser, expense);
   }
 
   @PostMapping("/notes-autocomplete")
-  public Map<String, Long> noteAutoComplete(@RequestBody String text) throws SQLException {
+  public Map<String, Long> noteAutoComplete(@RequestBody String text) {
     if (text.isBlank()) {
       return new HashMap<>();
     }
@@ -228,7 +214,7 @@ public class ExpenseController {
   }
 
   @GetMapping("/limits")
-  public ExpenseLimits getExpenseLimits() throws Exception {
+  public ExpenseLimits getExpenseLimits() {
     final User currentUser = userService.getCurrentUser();
     return expenseService.getLimits(currentUser);
   }
@@ -247,12 +233,9 @@ public class ExpenseController {
 
   @GetMapping("/suggest")
   public List<CategoryPredictor.CategoryPrediction> suggestCategory(
-      @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String timeZone,
-      @RequestParam(value = "latitude", required = false) Double latitude,
-      @RequestParam(value = "longitude", required = false) Double longitude)
-      throws SQLException, ExecutionException, InterruptedException {
+      @RequestHeader(value = TIMEZONE_HEADER, defaultValue = "") String timeZone) {
     var currentUser = userService.getCurrentUser();
     return expenseService.getExpenseCategorySuggestion(
-        currentUser, DateUtils.parseZoneId(timeZone, zoneId), latitude, longitude);
+        currentUser, DateUtils.parseZoneId(timeZone, zoneId));
   }
 }

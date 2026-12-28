@@ -63,16 +63,14 @@ public class NoteCleanupService {
                     Collectors.mapping(d -> Set.copyOf(d.getNotes()), Collectors.toList())));
 
     return usesPerCategory.entrySet().stream()
-        .flatMap(
-            category ->
-                NoteSimilarity.group(category.getValue()).stream()
-                    .filter(variants -> !isDismissed(variants, dismissed.get(category.getKey())))
-                    .map(
-                        variants ->
-                            new SimilarNoteGroup(
-                                category.getKey(),
-                                variants.stream().mapToLong(NoteSimilarity.Variant::count).sum(),
-                                variants)))
+        .flatMap(category ->
+            NoteSimilarity.group(category.getValue()).stream()
+                .filter(variants -> !isDismissed(variants, dismissed.get(category.getKey())))
+                .map(variants ->
+                    new SimilarNoteGroup(
+                        category.getKey(),
+                        variants.stream().mapToLong(NoteSimilarity.Variant::count).sum(),
+                        variants)))
         .sorted(
             Comparator.comparingLong(SimilarNoteGroup::total)
                 .reversed()
@@ -136,19 +134,18 @@ public class NoteCleanupService {
                     Collectors.groupingBy(Map.Entry::getValue, Collectors.counting())));
 
     return uses.entrySet().stream()
-        .map(
-            note -> {
-              List<NoteSearchResult.CategoryUse> categories =
-                  note.getValue().entrySet().stream()
-                      .map(c -> new NoteSearchResult.CategoryUse(c.getKey(), c.getValue()))
-                      .sorted(
-                          Comparator.comparingLong(NoteSearchResult.CategoryUse::count)
-                              .reversed()
-                              .thenComparingLong(NoteSearchResult.CategoryUse::categoryId))
-                      .toList();
-              long total = categories.stream().mapToLong(NoteSearchResult.CategoryUse::count).sum();
-              return new NoteSearchResult(note.getKey(), total, categories);
-            })
+        .map(note -> {
+          List<NoteSearchResult.CategoryUse> categories =
+              note.getValue().entrySet().stream()
+                  .map(c -> new NoteSearchResult.CategoryUse(c.getKey(), c.getValue()))
+                  .sorted(
+                      Comparator.comparingLong(NoteSearchResult.CategoryUse::count)
+                          .reversed()
+                          .thenComparingLong(NoteSearchResult.CategoryUse::categoryId))
+                  .toList();
+          long total = categories.stream().mapToLong(NoteSearchResult.CategoryUse::count).sum();
+          return new NoteSearchResult(note.getKey(), total, categories);
+        })
         .sorted(
             Comparator.comparing((NoteSearchResult r) -> !startsWith(r.note(), plainQuery))
                 .thenComparing(Comparator.comparingLong(NoteSearchResult::total).reversed())
