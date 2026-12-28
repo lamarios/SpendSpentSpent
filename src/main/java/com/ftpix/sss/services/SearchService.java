@@ -162,23 +162,21 @@ public class SearchService {
     Map<String, List<Expense>> grouped =
         searchResult.stream()
             .collect(
-                Collectors.groupingBy(
-                    expense ->
-                        dateFormatter.format(
-                            ZonedDateTime.ofInstant(
-                                Instant.ofEpochMilli(expense.getTimestamp()),
-                                Optional.ofNullable(zone).orElse(zoneId)))));
+                Collectors.groupingBy(expense ->
+                    dateFormatter.format(
+                        ZonedDateTime.ofInstant(
+                            Instant.ofEpochMilli(expense.getTimestamp()),
+                            Optional.ofNullable(zone).orElse(zoneId)))));
 
     Map<String, DailyExpense> result = new TreeMap<>(Collections.reverseOrder());
 
-    grouped.forEach(
-        (s, expenses) -> {
-          DailyExpense exp = new DailyExpense();
-          exp.setDate(s);
-          exp.setExpenses(expenses);
-          exp.setTotal(expenses.stream().mapToDouble(Expense::getAmount).sum());
-          result.put(s, exp);
-        });
+    grouped.forEach((s, expenses) -> {
+      DailyExpense exp = new DailyExpense();
+      exp.setDate(s);
+      exp.setExpenses(expenses);
+      exp.setTotal(expenses.stream().mapToDouble(Expense::getAmount).sum());
+      result.put(s, exp);
+    });
 
     return result;
   }

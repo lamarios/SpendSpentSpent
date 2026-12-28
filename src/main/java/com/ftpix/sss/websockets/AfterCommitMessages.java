@@ -37,12 +37,11 @@ public final class AfterCommitMessages {
             .map(Pending.class::cast)
             .filter(p -> p.message.equals(message))
             .findFirst()
-            .orElseGet(
-                () -> {
-                  Pending created = new Pending(message);
-                  TransactionSynchronizationManager.registerSynchronization(created);
-                  return created;
-                });
+            .orElseGet(() -> {
+              Pending created = new Pending(message);
+              TransactionSynchronizationManager.registerSynchronization(created);
+              return created;
+            });
     pending.recipients.addAll(userIds);
   }
 
@@ -57,14 +56,13 @@ public final class AfterCommitMessages {
     @Override
     public void afterCommit() {
       // the change is committed, a failing message must not make it look like it failed
-      recipients.forEach(
-          userId -> {
-            try {
-              WebSocketSessionManager.sendToUser(userId, message);
-            } catch (RuntimeException e) {
-              logger.error("Error notifying user {}", userId, e);
-            }
-          });
+      recipients.forEach(userId -> {
+        try {
+          WebSocketSessionManager.sendToUser(userId, message);
+        } catch (RuntimeException e) {
+          logger.error("Error notifying user {}", userId, e);
+        }
+      });
     }
   }
 }

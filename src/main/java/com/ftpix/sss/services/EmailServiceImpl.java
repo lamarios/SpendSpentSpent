@@ -51,20 +51,19 @@ public class EmailServiceImpl implements EmailService {
 
       mailer
           .filter(m -> smtpFrom.trim().length() > 0)
-          .ifPresent(
-              m -> {
-                logger.info("Sending email [{}]", subject);
-                Email email =
-                    EmailBuilder.startingBlank()
-                        .withRecipients(new Recipient(null, to, Message.RecipientType.TO, null))
-                        .from(smtpFrom)
-                        .withSubject(subject)
-                        .withHTMLText(message)
-                        //                        .withPlainText(message)
-                        .buildEmail();
+          .ifPresent(m -> {
+            logger.info("Sending email [{}]", subject);
+            Email email =
+                EmailBuilder.startingBlank()
+                    .withRecipients(new Recipient(null, to, Message.RecipientType.TO, null))
+                    .from(smtpFrom)
+                    .withSubject(subject)
+                    .withHTMLText(message)
+                    //                        .withPlainText(message)
+                    .buildEmail();
 
-                m.sendMail(email);
-              });
+            m.sendMail(email);
+          });
     } catch (Exception e) {
       logger.error("Error while sending email", e);
     }

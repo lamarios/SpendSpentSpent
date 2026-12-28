@@ -12,17 +12,17 @@ import org.springframework.data.repository.query.Param;
 public interface CategoryRepository extends JpaRepository<Category, Long> {
   String GET_HOUSEHOLD_CATEGORIES_INNER =
       """
-            from Category c where c.user = :user or c.user in (
-                SELECT hm.user FROM HouseholdMember hm
-                                   WHERE hm.household IN (
-                                       SELECT hm2.household FROM HouseholdMember hm2
-                                       WHERE hm2.user = :user
-                                       AND hm2.status = com.ftpix.sss.models.HouseholdInviteStatus.accepted
-                                   )
-                                   AND hm.status = com.ftpix.sss.models.HouseholdInviteStatus.accepted
-                                   AND hm.user <> :user
-                )
-            """;
+      from Category c where c.user = :user or c.user in (
+          SELECT hm.user FROM HouseholdMember hm
+                             WHERE hm.household IN (
+                                 SELECT hm2.household FROM HouseholdMember hm2
+                                 WHERE hm2.user = :user
+                                 AND hm2.status = com.ftpix.sss.models.HouseholdInviteStatus.accepted
+                             )
+                             AND hm.status = com.ftpix.sss.models.HouseholdInviteStatus.accepted
+                             AND hm.user <> :user
+          )
+      """;
   String GET_HOUSEHOLD_CATEGORIES = " ( " + GET_HOUSEHOLD_CATEGORIES_INNER + " ) ";
 
   /**
@@ -31,15 +31,15 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
    */
   String CREATOR_OUTSIDE_CATEGORY_HOUSEHOLD =
       """
-            e.user is not null and e.user <> e.category.user and not exists (
-                SELECT m1 FROM HouseholdMember m1, HouseholdMember m2
-                WHERE m1.user = e.user
-                AND m2.user = e.category.user
-                AND m1.household = m2.household
-                AND m1.status = com.ftpix.sss.models.HouseholdInviteStatus.accepted
-                AND m2.status = com.ftpix.sss.models.HouseholdInviteStatus.accepted
-            )
-            """;
+      e.user is not null and e.user <> e.category.user and not exists (
+          SELECT m1 FROM HouseholdMember m1, HouseholdMember m2
+          WHERE m1.user = e.user
+          AND m2.user = e.category.user
+          AND m1.household = m2.household
+          AND m1.status = com.ftpix.sss.models.HouseholdInviteStatus.accepted
+          AND m2.status = com.ftpix.sss.models.HouseholdInviteStatus.accepted
+      )
+      """;
 
   /**
    * @return the categories of the user's household, in their display order

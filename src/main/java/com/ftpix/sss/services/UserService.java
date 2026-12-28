@@ -167,11 +167,10 @@ public class UserService {
     if (count == 0) {
       categoryRepository
           .findAll()
-          .forEach(
-              c -> {
-                c.setUser(toReturn);
-                categoryRepository.save(c);
-              });
+          .forEach(c -> {
+            c.setUser(toReturn);
+            categoryRepository.save(c);
+          });
     }
 
     return toReturn;
@@ -184,40 +183,38 @@ public class UserService {
     }
 
     return Optional.ofNullable(getById(UUID.fromString(userId)))
-        .map(
-            user -> {
-              try {
-                // leaving the household first moves the user's entries on other members' categories
-                // to their own ones
-                // and the other members' entries on the user's categories to theirs, so they don't
-                // get deleted below.
-                householdService.leaveHousehold(user);
+        .map(user -> {
+          try {
+            // leaving the household first moves the user's entries on other members' categories
+            // to their own ones
+            // and the other members' entries on the user's categories to theirs, so they don't
+            // get deleted below.
+            householdService.leaveHousehold(user);
 
-                // entries were moved between categories, start from a fresh persistence context so
-                // the cascades
-                // below see where they are now.
-                entityManager.flush();
-                entityManager.clear();
+            // entries were moved between categories, start from a fresh persistence context so
+            // the cascades
+            // below see where they are now.
+            entityManager.flush();
+            entityManager.clear();
 
-                // categories, expenses and recurring expenses are deleted along with the user
-                userRepository.delete(getById(user.getId()));
-                return true;
-              } catch (Exception e) {
-                throw new RuntimeException(e);
-              }
-            })
+            // categories, expenses and recurring expenses are deleted along with the user
+            userRepository.delete(getById(user.getId()));
+            return true;
+          } catch (Exception e) {
+            throw new RuntimeException(e);
+          }
+        })
         .orElse(false);
   }
 
   @Transactional
   public boolean setUserPassword(String userId, String newPassword) throws SQLException {
     return Optional.ofNullable(getById(UUID.fromString(userId)))
-        .map(
-            u -> {
-              setPassword(u, newPassword);
-              userRepository.save(u);
-              return true;
-            })
+        .map(u -> {
+          setPassword(u, newPassword);
+          userRepository.save(u);
+          return true;
+        })
         .orElse(false);
   }
 
@@ -228,13 +225,12 @@ public class UserService {
     }
 
     return Optional.ofNullable(getById(UUID.fromString(userId)))
-        .map(
-            u -> {
-              u.setAdmin(isAdmin);
-              //            userDaoJooq.update(u);
-              userRepository.save(u);
-              return true;
-            })
+        .map(u -> {
+          u.setAdmin(isAdmin);
+          //            userDaoJooq.update(u);
+          userRepository.save(u);
+          return true;
+        })
         .orElse(false);
   }
 

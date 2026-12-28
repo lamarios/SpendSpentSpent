@@ -44,29 +44,27 @@ public class FileControllerTest extends TestContainerTest {
     List<Double> amounts = List.of(0.1, 0.2, 0.2);
     List<String> tags = List.of("a", "b", "c");
     UUID fileId =
-        transactionTemplate.execute(
-            transactionStatus -> {
-              SSSFile newFile = new SSSFile();
-              newFile.setFileName("test");
-              newFile.setStatus(AiProcessingStatus.DONE);
-              newFile.setUser(currentUser);
+        transactionTemplate.execute(transactionStatus -> {
+          SSSFile newFile = new SSSFile();
+          newFile.setFileName("test");
+          newFile.setStatus(AiProcessingStatus.DONE);
+          newFile.setUser(currentUser);
 
-              newFile.setAmounts(amounts);
-              newFile.setAiTags(tags);
+          newFile.setAmounts(amounts);
+          newFile.setAiTags(tags);
 
-              return filesRepository.save(newFile).getId();
-            });
+          return filesRepository.save(newFile).getId();
+        });
 
     // now in a new transaction, we try to get back the file and it shouldn't fail
-    transactionTemplate.executeWithoutResult(
-        transactionStatus -> {
-          var file = filesRepository.findFirstById(fileId);
-          assertEquals(amounts.size(), file.getAmounts().size());
-          assertTrue(amounts.containsAll(file.getAmounts()));
+    transactionTemplate.executeWithoutResult(transactionStatus -> {
+      var file = filesRepository.findFirstById(fileId);
+      assertEquals(amounts.size(), file.getAmounts().size());
+      assertTrue(amounts.containsAll(file.getAmounts()));
 
-          assertEquals(tags.size(), file.getAiTags().size());
-          assertTrue(tags.containsAll(file.getAiTags()));
-        });
+      assertEquals(tags.size(), file.getAiTags().size());
+      assertTrue(tags.containsAll(file.getAiTags()));
+    });
   }
 
   @Test

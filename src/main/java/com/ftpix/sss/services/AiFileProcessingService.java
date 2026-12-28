@@ -77,25 +77,25 @@ public class AiFileProcessingService {
 
     String findCategoryPrompt =
         """
-                You are an AI system that classifies items into the most relevant categories. \s
-                You will be given two inputs: \s
+        You are an AI system that classifies items into the most relevant categories. \s
+        You will be given two inputs: \s
 
-                1. A list of tags generated from an image. \s
-                2. A list of possible categories (CSV format). \s
+        1. A list of tags generated from an image. \s
+        2. A list of possible categories (CSV format). \s
 
-                Your task: \s
-                - Select the categories that are most relevant to the tags. \s
-                - Do not invent new categories. \s
-                - Only return categories from the provided list. \s
-                - If multiple categories apply, return them all. \s
-                - Format your output as a CSV list of category names.
+        Your task: \s
+        - Select the categories that are most relevant to the tags. \s
+        - Do not invent new categories. \s
+        - Only return categories from the provided list. \s
+        - If multiple categories apply, return them all. \s
+        - Format your output as a CSV list of category names.
 
-                Tags:
-                %s
+        Tags:
+        %s
 
-                Categories:
-                %s
-                """;
+        Categories:
+        %s
+        """;
 
     var prompt = findCategoryPrompt.formatted(String.join(",", tags.tags()), join);
 
@@ -106,11 +106,10 @@ public class AiFileProcessingService {
 
     var sorted =
         availableCategories.stream()
-            .sorted(
-                (o1, o2) ->
-                    Long.compare(
-                        countMatches(o2, response.categories()),
-                        countMatches(o1, response.categories())))
+            .sorted((o1, o2) ->
+                Long.compare(
+                    countMatches(o2, response.categories()),
+                    countMatches(o1, response.categories())))
             .toList();
 
     SSSFile file = new SSSFile();
@@ -136,13 +135,13 @@ public class AiFileProcessingService {
 
     String imagePrompt =
         """
-                You are an AI system that analyze images to find what it is. \s
+        You are an AI system that analyze images to find what it is. \s
 
-                Your task: \s
-                - Describe the image focusing on items, and their descriptions. if a price is written you may add it. \s
-                - Find a total price if it is written, do not do esimations \s
-                - Find any information about a seller
-                """;
+        Your task: \s
+        - Describe the image focusing on items, and their descriptions. if a price is written you may add it. \s
+        - Find a total price if it is written, do not do esimations \s
+        - Find any information about a seller
+        """;
 
     var result = aiClient.processImage(visionModel, imagePrompt, f);
 
@@ -154,27 +153,27 @@ public class AiFileProcessingService {
 
     String tagPrompt =
         """
-                You are an AI that categorizes image descriptions for an expense tracker application.
-                You will be given one input:
+        You are an AI that categorizes image descriptions for an expense tracker application.
+        You will be given one input:
 
-                - An image description
+        - An image description
 
-                Your task:
-                - Find tags that can help categorisation of an expense
-                - Your tags can include the seller information if you find any
-                - Find any amount and format it into a java parseable format
-                - Do not include price information in the tags
-                - Do not include location information in the tags
-                - You will include up to 7 tags
-                - The tags will be sorted in order of relevance
-                - The tags will be in proper english, no special characters
+        Your task:
+        - Find tags that can help categorisation of an expense
+        - Your tags can include the seller information if you find any
+        - Find any amount and format it into a java parseable format
+        - Do not include price information in the tags
+        - Do not include location information in the tags
+        - You will include up to 7 tags
+        - The tags will be sorted in order of relevance
+        - The tags will be in proper english, no special characters
 
 
 
-                The description:
-                %s
+        The description:
+        %s
 
-                """;
+        """;
 
     var taggingResponse =
         aiClient

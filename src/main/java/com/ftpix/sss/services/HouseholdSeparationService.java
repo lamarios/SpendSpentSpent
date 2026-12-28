@@ -51,17 +51,15 @@ public class HouseholdSeparationService {
     Map<String, Category> targets = new HashMap<>();
 
     List<Expense> expenses = expenseRepository.findExpensesOnCategoriesOutsideHousehold();
-    expenses.forEach(
-        expense ->
-            expense.setCategory(targetCategory(expense.getUser(), expense.getCategory(), targets)));
+    expenses.forEach(expense ->
+        expense.setCategory(targetCategory(expense.getUser(), expense.getCategory(), targets)));
     expenseRepository.saveAll(expenses);
 
     List<RecurringExpense> recurringExpenses =
         recurringExpenseRepository.findRecurringExpensesOnCategoriesOutsideHousehold();
-    recurringExpenses.forEach(
-        recurring ->
-            recurring.setCategory(
-                targetCategory(recurring.getUser(), recurring.getCategory(), targets)));
+    recurringExpenses.forEach(recurring ->
+        recurring.setCategory(
+            targetCategory(recurring.getUser(), recurring.getCategory(), targets)));
     recurringExpenseRepository.saveAll(recurringExpenses);
 
     if (!expenses.isEmpty() || !recurringExpenses.isEmpty()) {
@@ -80,11 +78,10 @@ public class HouseholdSeparationService {
             categoryRepository.getHouseholdCategories(user).stream()
                 .filter(c -> c.getIcon().equalsIgnoreCase(icon))
                 .findFirst()
-                .orElseGet(
-                    () -> {
-                      Category category = new Category();
-                      category.setIcon(icon);
-                      return categoryRepository.saveAtEndOfHousehold(category, user);
-                    }));
+                .orElseGet(() -> {
+                  Category category = new Category();
+                  category.setIcon(icon);
+                  return categoryRepository.saveAtEndOfHousehold(category, user);
+                }));
   }
 }

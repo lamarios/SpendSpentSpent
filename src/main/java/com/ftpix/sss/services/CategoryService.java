@@ -243,13 +243,11 @@ public class CategoryService {
 
     Map<String, List<NewCategoryIcon>> results =
         Stream.of(NewCategoryIcon.values())
-            .filter(
-                c ->
-                    Arrays.stream(c.getSearchTerms())
-                        .anyMatch(
-                            t ->
-                                StringUtils.containsIgnoreCase(t, name)
-                                    || StringUtils.containsIgnoreCase(name, t)))
+            .filter(c ->
+                Arrays.stream(c.getSearchTerms())
+                    .anyMatch(t ->
+                        StringUtils.containsIgnoreCase(t, name)
+                            || StringUtils.containsIgnoreCase(name, t)))
             .filter(s -> categories.stream().noneMatch(c -> c.getIcon().equalsIgnoreCase(s.name())))
             .collect(Collectors.groupingBy(NewCategoryIcon::getCategory));
 

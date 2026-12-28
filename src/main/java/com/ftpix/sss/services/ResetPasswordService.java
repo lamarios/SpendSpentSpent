@@ -91,34 +91,33 @@ public class ResetPasswordService {
   public boolean createResetPasswordRequest(String email) throws SQLException {
     try {
       Optional.ofNullable(userService.getByEmail(email))
-          .ifPresent(
-              u -> {
-                try {
-                  String resetPasswordUrl = createResetUrl(u);
+          .ifPresent(u -> {
+            try {
+              String resetPasswordUrl = createResetUrl(u);
 
-                  if (!emailService.isEnabled()) {
-                    // no SMTP: self-hosted admins hand the link over from the logs
-                    logger.warn(
-                        "Password reset requested for {}, link valid for 24h: {}",
-                        u.getEmail(),
-                        resetPasswordUrl);
-                    return;
-                  }
+              if (!emailService.isEnabled()) {
+                // no SMTP: self-hosted admins hand the link over from the logs
+                logger.warn(
+                    "Password reset requested for {}, link valid for 24h: {}",
+                    u.getEmail(),
+                    resetPasswordUrl);
+                return;
+              }
 
-                  Map<String, Object> templateData = new HashMap<>();
-                  templateData.put("url", resetPasswordUrl);
-                  templateData.put("firstName", u.getFirstName());
+              Map<String, Object> templateData = new HashMap<>();
+              templateData.put("url", resetPasswordUrl);
+              templateData.put("firstName", u.getFirstName());
 
-                  emailService.sendTemplate(
-                      u.getEmail(),
-                      "[SpendSpentSpent] Reset password request",
-                      "email/reset-password.ftl",
-                      templateData);
-                  // sending email
-                } catch (Exception e) {
-                  throw new RuntimeException(e);
-                }
-              });
+              emailService.sendTemplate(
+                  u.getEmail(),
+                  "[SpendSpentSpent] Reset password request",
+                  "email/reset-password.ftl",
+                  templateData);
+              // sending email
+            } catch (Exception e) {
+              throw new RuntimeException(e);
+            }
+          });
     } catch (Exception e) {
       logger.error("error while resetting password", e);
     }

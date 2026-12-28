@@ -68,25 +68,25 @@ public class HistoryService {
     List.of(
             "DROP MATERIALIZED VIEW IF EXISTS monthly_history;",
             """
-                CREATE MATERIALIZED VIEW monthly_history AS
-                SELECT category_id,
-                       to_char(to_timestamp(timestamp / 1000) AT TIME ZONE '%s', 'YYYYMM')::INTEGER AS date,
-                       ROUND(SUM(amount)::NUMERIC, 2)                                                     AS total,
-                       COUNT(*)                                                                           AS expenses
-                FROM expense
-                GROUP BY category_id, to_char(to_timestamp(timestamp / 1000) AT TIME ZONE '%s', 'YYYYMM')::INTEGER;
-                """
+            CREATE MATERIALIZED VIEW monthly_history AS
+            SELECT category_id,
+                   to_char(to_timestamp(timestamp / 1000) AT TIME ZONE '%s', 'YYYYMM')::INTEGER AS date,
+                   ROUND(SUM(amount)::NUMERIC, 2)                                                     AS total,
+                   COUNT(*)                                                                           AS expenses
+            FROM expense
+            GROUP BY category_id, to_char(to_timestamp(timestamp / 1000) AT TIME ZONE '%s', 'YYYYMM')::INTEGER;
+            """
                 .formatted(zoneId.toString(), zoneId.toString()),
             "DROP MATERIALIZED VIEW IF EXISTS yearly_history;",
             """
-                CREATE MATERIALIZED VIEW yearly_history AS
-                SELECT category_id,
-                       to_char(to_timestamp(timestamp / 1000) AT TIME ZONE '%s', 'YYYY')::INTEGER AS date,
-                       ROUND(SUM(amount)::NUMERIC, 2)                  AS total,
-                       COUNT(*)                                        AS expenses
-                FROM expense
-                GROUP BY category_id, to_char(to_timestamp(timestamp / 1000) AT TIME ZONE '%s', 'YYYY')::INTEGER;
-                """
+            CREATE MATERIALIZED VIEW yearly_history AS
+            SELECT category_id,
+                   to_char(to_timestamp(timestamp / 1000) AT TIME ZONE '%s', 'YYYY')::INTEGER AS date,
+                   ROUND(SUM(amount)::NUMERIC, 2)                  AS total,
+                   COUNT(*)                                        AS expenses
+            FROM expense
+            GROUP BY category_id, to_char(to_timestamp(timestamp / 1000) AT TIME ZONE '%s', 'YYYY')::INTEGER;
+            """
                 .formatted(zoneId.toString(), zoneId.toString()),
             "CREATE UNIQUE INDEX yearly_index on yearly_history (category_id, date);",
             "CREATE UNIQUE INDEX monthly_index on monthly_history (category_id, date);")
@@ -244,7 +244,6 @@ public class HistoryService {
       //            conditions.add(YEARLY_HISTORY.CATEGORY_ID.eq(categoryId));
     }
 
-    ;
     //        Map<Integer, List<YearlyHistory>> history =
     // yearlyHistoryDaoJooq.getFromHouseholdWhere(user, conditions.toArray(new Condition[0]))
     Map<Integer, List<YearlyHistory>> history =

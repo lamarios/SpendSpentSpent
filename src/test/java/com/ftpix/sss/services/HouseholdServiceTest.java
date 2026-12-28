@@ -42,13 +42,12 @@ public class HouseholdServiceTest extends TestContainerTest {
     assertEquals(1, hs.getMembers().size());
     assertEquals(currentUser.getId(), hs.getMembers().get(0).getUser().getId());
 
-    transactionTemplate.executeWithoutResult(
-        transactionStatus -> {
-          var newhs = householdService.getCurrentHousehold(currentUser).get();
-          assertNotNull(newhs.getId());
-          assertEquals(1, newhs.getMembers().size());
-          assertEquals(currentUser.getId(), newhs.getMembers().get(0).getUser().getId());
-        });
+    transactionTemplate.executeWithoutResult(transactionStatus -> {
+      var newhs = householdService.getCurrentHousehold(currentUser).get();
+      assertNotNull(newhs.getId());
+      assertEquals(1, newhs.getMembers().size());
+      assertEquals(currentUser.getId(), newhs.getMembers().get(0).getUser().getId());
+    });
 
     // create a new user
     User invitee = new User();
@@ -81,13 +80,12 @@ public class HouseholdServiceTest extends TestContainerTest {
     var inviteeHs = householdService.getCurrentHousehold(invitee);
     assertTrue(inviteeHs.isEmpty());
 
-    transactionTemplate.executeWithoutResult(
-        transactionStatus -> {
-          var newhs = householdService.getCurrentHousehold(currentUser).get();
-          assertNotNull(newhs.getId());
-          assertEquals(1, newhs.getMembers().size());
-          assertEquals(currentUser.getId(), newhs.getMembers().get(0).getUser().getId());
-        });
+    transactionTemplate.executeWithoutResult(transactionStatus -> {
+      var newhs = householdService.getCurrentHousehold(currentUser).get();
+      assertNotNull(newhs.getId());
+      assertEquals(1, newhs.getMembers().size());
+      assertEquals(currentUser.getId(), newhs.getMembers().get(0).getUser().getId());
+    });
 
     // reinvite
     householdService.inviteUser(currentUser, invitee.getEmail());
@@ -96,50 +94,46 @@ public class HouseholdServiceTest extends TestContainerTest {
     // set user as admin
     householdService.setAdmin(currentUser, invitee, true);
 
-    transactionTemplate.executeWithoutResult(
-        status -> {
-          var membership =
-              householdService
-                  .getCurrentHousehold(invitee)
-                  .flatMap(
-                      household ->
-                          household.getMembers().stream()
-                              .filter(member -> member.getUser().getId().equals(invitee.getId()))
-                              .findFirst())
-                  .get();
-          assertTrue(membership.isAdmin());
+    transactionTemplate.executeWithoutResult(status -> {
+      var membership =
+          householdService
+              .getCurrentHousehold(invitee)
+              .flatMap(household ->
+                  household.getMembers().stream()
+                      .filter(member -> member.getUser().getId().equals(invitee.getId()))
+                      .findFirst())
+              .get();
+      assertTrue(membership.isAdmin());
 
-          // set user as admin
-          householdService.setAdmin(currentUser, invitee, false);
-          membership =
-              householdService
-                  .getCurrentHousehold(invitee)
-                  .flatMap(
-                      household ->
-                          household.getMembers().stream()
-                              .filter(member -> member.getUser().getId().equals(invitee.getId()))
-                              .findFirst())
-                  .get();
+      // set user as admin
+      householdService.setAdmin(currentUser, invitee, false);
+      membership =
+          householdService
+              .getCurrentHousehold(invitee)
+              .flatMap(household ->
+                  household.getMembers().stream()
+                      .filter(member -> member.getUser().getId().equals(invitee.getId()))
+                      .findFirst())
+              .get();
 
-          assertFalse(membership.isAdmin());
+      assertFalse(membership.isAdmin());
 
-          // remove user from household
-          householdService.removeMember(currentUser, invitee);
-        });
+      // remove user from household
+      householdService.removeMember(currentUser, invitee);
+    });
 
-    transactionTemplate.executeWithoutResult(
-        status -> {
-          var newHs = householdService.getCurrentHousehold(currentUser).get();
+    transactionTemplate.executeWithoutResult(status -> {
+      var newHs = householdService.getCurrentHousehold(currentUser).get();
 
-          assertEquals(1, newHs.getMembers().size());
-          assertEquals(currentUser.getId(), newHs.getMembers().get(0).getUser().getId());
+      assertEquals(1, newHs.getMembers().size());
+      assertEquals(currentUser.getId(), newHs.getMembers().get(0).getUser().getId());
 
-          // user updates his color
-          householdService.setColor(currentUser, HouseholdColor.cyan);
+      // user updates his color
+      householdService.setColor(currentUser, HouseholdColor.cyan);
 
-          newHs = householdService.getCurrentHousehold(currentUser).get();
-          assertEquals(HouseholdColor.cyan, newHs.getMembers().get(0).getColor());
-        });
+      newHs = householdService.getCurrentHousehold(currentUser).get();
+      assertEquals(HouseholdColor.cyan, newHs.getMembers().get(0).getColor());
+    });
   }
 
   @Test

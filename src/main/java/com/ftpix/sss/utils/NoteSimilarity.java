@@ -135,25 +135,23 @@ public final class NoteSimilarity {
         Comparator.comparingLong(Body::count).reversed().thenComparing(Body::note);
 
     return groups.entrySet().stream()
-        .map(
-            group -> {
-              Cluster root = group.getKey();
-              Body keep = root.main();
-              List<Variant> variants = new ArrayList<>();
-              variants.add(new Variant(keep.note(), keep.count(), Confidence.SURE));
-              group.getValue().stream()
-                  .flatMap(c -> c.bodies().stream().map(b -> Map.entry(b, c == root)))
-                  .filter(e -> e.getKey() != keep)
-                  .sorted(Map.Entry.comparingByKey(byUse))
-                  .forEach(
-                      e ->
-                          variants.add(
-                              new Variant(
-                                  e.getKey().note(),
-                                  e.getKey().count(),
-                                  e.getValue() ? Confidence.SURE : Confidence.LESS_SURE)));
-              return variants;
-            })
+        .map(group -> {
+          Cluster root = group.getKey();
+          Body keep = root.main();
+          List<Variant> variants = new ArrayList<>();
+          variants.add(new Variant(keep.note(), keep.count(), Confidence.SURE));
+          group.getValue().stream()
+              .flatMap(c -> c.bodies().stream().map(b -> Map.entry(b, c == root)))
+              .filter(e -> e.getKey() != keep)
+              .sorted(Map.Entry.comparingByKey(byUse))
+              .forEach(e ->
+                  variants.add(
+                      new Variant(
+                          e.getKey().note(),
+                          e.getKey().count(),
+                          e.getValue() ? Confidence.SURE : Confidence.LESS_SURE)));
+          return variants;
+        })
         .filter(variants -> variants.size() > 1)
         .sorted(
             Comparator.comparingLong(

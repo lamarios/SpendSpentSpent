@@ -7,6 +7,7 @@ import jakarta.persistence.PostUpdate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.Ordered;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -18,8 +19,10 @@ public class HistoryServiceRefresher {
 
   private static HistoryService historyService;
 
+  // Lazy: Hibernate creates this listener while building the EntityManagerFactory, which
+  // HistoryService's repositories depend on, so resolving it eagerly is a circular dependency.
   @Autowired
-  public void setHistoryService(HistoryService historyService) {
+  public void setHistoryService(@Lazy HistoryService historyService) {
     HistoryServiceRefresher.historyService = historyService;
   }
 

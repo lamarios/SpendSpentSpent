@@ -46,17 +46,16 @@ public class JwtUserDetailsService implements UserDetailsService {
       }
 
       return Optional.ofNullable(user)
-          .map(
-              u -> {
-                List<GrantedAuthority> authorityList = new ArrayList<>();
-                if (u.isAdmin()) {
-                  authorityList.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
-                }
-                return new User(
-                    u.getEmail(),
-                    u.getPasswordBcrypt() == null ? "" : u.getPasswordBcrypt(),
-                    authorityList);
-              })
+          .map(u -> {
+            List<GrantedAuthority> authorityList = new ArrayList<>();
+            if (u.isAdmin()) {
+              authorityList.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+            }
+            return new User(
+                u.getEmail(),
+                u.getPasswordBcrypt() == null ? "" : u.getPasswordBcrypt(),
+                authorityList);
+          })
           .orElseThrow(() -> new UsernameNotFoundException("No user with email " + email));
     } catch (Exception e) {
       throw new UsernameNotFoundException("No user with email " + email);

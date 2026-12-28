@@ -142,9 +142,8 @@ public class HouseholdCategoriesTest extends TestContainerTest {
     assertTrue(
         categoryService.getAvailable(partner).values().stream()
             .flatMap(List::stream)
-            .noneMatch(
-                icon ->
-                    icon.name().equalsIgnoreCase("house") || icon.name().equalsIgnoreCase("food")));
+            .noneMatch(icon ->
+                icon.name().equalsIgnoreCase("house") || icon.name().equalsIgnoreCase("food")));
     assertThrows(Exception.class, () -> categoryService.create("house", partner));
 
     // outsiders see none of it
@@ -307,22 +306,20 @@ public class HouseholdCategoriesTest extends TestContainerTest {
     List<Boolean> lockFreeWhileSending = new CopyOnWriteArrayList<>();
     ExecutorService executor = Executors.newSingleThreadExecutor();
     MockEmailService mails = (MockEmailService) emailService;
-    mails.setOnSend(
-        () -> {
-          Future<?> exclusive =
-              executor.submit(
-                  () ->
-                      new TransactionTemplate(transactionManager)
-                          .executeWithoutResult(status -> householdLocks.exclusive()));
-          try {
-            exclusive.get(5, TimeUnit.SECONDS);
-            lockFreeWhileSending.add(true);
-          } catch (TimeoutException e) {
-            lockFreeWhileSending.add(false);
-          } catch (Exception e) {
-            throw new RuntimeException(e);
-          }
-        });
+    mails.setOnSend(() -> {
+      Future<?> exclusive =
+          executor.submit(() ->
+              new TransactionTemplate(transactionManager)
+                  .executeWithoutResult(status -> householdLocks.exclusive()));
+      try {
+        exclusive.get(5, TimeUnit.SECONDS);
+        lockFreeWhileSending.add(true);
+      } catch (TimeoutException e) {
+        lockFreeWhileSending.add(false);
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    });
     try {
       backgroundJob.run();
     } finally {
@@ -612,22 +609,21 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
     // something earlier in the transaction loaded the entries of the category being merged
     new TransactionTemplate(transactionManager)
-        .executeWithoutResult(
-            status -> {
-              householdLocks.exclusive();
-              entityManager
-                  .createQuery(
-                      "from Category c left join fetch c.expenses where c.id = :id", Category.class)
-                  .setParameter("id", partnerHouse.getId())
-                  .getSingleResult();
-              entityManager
-                  .createQuery(
-                      "from Category c left join fetch c.recurringExpenses where c.id = :id",
-                      Category.class)
-                  .setParameter("id", partnerHouse.getId())
-                  .getSingleResult();
-              backgroundJob.repairOwnership();
-            });
+        .executeWithoutResult(status -> {
+          householdLocks.exclusive();
+          entityManager
+              .createQuery(
+                  "from Category c left join fetch c.expenses where c.id = :id", Category.class)
+              .setParameter("id", partnerHouse.getId())
+              .getSingleResult();
+          entityManager
+              .createQuery(
+                  "from Category c left join fetch c.recurringExpenses where c.id = :id",
+                  Category.class)
+              .setParameter("id", partnerHouse.getId())
+              .getSingleResult();
+          backgroundJob.repairOwnership();
+        });
 
     assertTrue(categoryRepository.findById(partnerHouse.getId()).isEmpty());
     assertEquals(myHouse.getId(), categoryOf(expense).getId());
@@ -932,20 +928,18 @@ public class HouseholdCategoriesTest extends TestContainerTest {
 
     OpenTransaction(Callable<T> action) throws InterruptedException {
       result =
-          executor.submit(
-              () ->
-                  new TransactionTemplate(transactionManager)
-                      .execute(
-                          status -> {
-                            try {
-                              T value = action.call();
-                              done.countDown();
-                              assertTrue(release.await(15, TimeUnit.SECONDS));
-                              return value;
-                            } catch (Exception e) {
-                              throw new RuntimeException(e);
-                            }
-                          }));
+          executor.submit(() ->
+              new TransactionTemplate(transactionManager)
+                  .execute(status -> {
+                    try {
+                      T value = action.call();
+                      done.countDown();
+                      assertTrue(release.await(15, TimeUnit.SECONDS));
+                      return value;
+                    } catch (Exception e) {
+                      throw new RuntimeException(e);
+                    }
+                  }));
       assertTrue(done.await(15, TimeUnit.SECONDS), "the action didn't complete");
     }
 
@@ -1000,14 +994,13 @@ public class HouseholdCategoriesTest extends TestContainerTest {
     ExecutorService executor = Executors.newSingleThreadExecutor();
 
     try (OpenTransaction<Boolean> deleting =
-        new OpenTransaction<>(
-            () -> {
-              boolean deleted =
-                  expenseService.delete(expense.getId(), partner)
-                      && recurringExpenseService.delete(recurring.getId(), partner);
-              expenseRepository.flush();
-              return deleted;
-            })) {
+        new OpenTransaction<>(() -> {
+          boolean deleted =
+              expenseService.delete(expense.getId(), partner)
+                  && recurringExpenseService.delete(recurring.getId(), partner);
+          expenseRepository.flush();
+          return deleted;
+        })) {
       Future<Boolean> leaving =
           inBackground(executor, () -> householdService.leaveHousehold(partner));
 
@@ -1136,15 +1129,14 @@ public class HouseholdCategoriesTest extends TestContainerTest {
           Exception.class,
           () ->
               new TransactionTemplate(transactionManager)
-                  .executeWithoutResult(
-                      status -> {
-                        try {
-                          categoryService.create("books", currentUser);
-                        } catch (Exception e) {
-                          throw new RuntimeException(e);
-                        }
-                        throw new IllegalStateException("rollback");
-                      }));
+                  .executeWithoutResult(status -> {
+                    try {
+                      categoryService.create("books", currentUser);
+                    } catch (Exception e) {
+                      throw new RuntimeException(e);
+                    }
+                    throw new IllegalStateException("rollback");
+                  }));
       verify(partnerSession, never()).sendMessage(any());
     } finally {
       WebSocketSessionManager.remove(partner.getId().toString(), partnerSession);

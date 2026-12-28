@@ -95,7 +95,7 @@ public class ApplicationController {
       value = "/config",
       produces = {MediaType.APPLICATION_JSON_VALUE})
   @ResponseBody
-  @Transactional()
+  @Transactional
   public Map<String, Object> getConfig() throws SQLException, JsonProcessingException {
 
     Map<String, Object> results = new HashMap<>();

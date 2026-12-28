@@ -59,8 +59,8 @@ public class SssOpenAiClient implements AiClient {
             .addUserMessageOfArrayOfContentParts(List.of(questionContentPart, imageContentPart))
             .build();
 
-    return client.chat().completions().create(createParams).choices().stream()
-        .flatMap(choice -> choice.message().content().stream())
+    return client.chat().completions().create(createParams).choicesOrThrow().stream()
+        .flatMap(choice -> choice.messageOrThrow().content().stream())
         .collect(Collectors.joining("\n"));
   }
 
@@ -75,8 +75,8 @@ public class SssOpenAiClient implements AiClient {
             .responseFormat(format)
             .build();
 
-    return client.chat().completions().create(params).choices().stream()
-        .flatMap(choice -> choice.message().content().stream())
+    return client.chat().completions().create(params).choicesOrThrow().stream()
+        .flatMap(choice -> choice.messageOrThrow().content().stream())
         .toList();
   }
 }

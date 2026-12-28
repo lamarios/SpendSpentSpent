@@ -25,15 +25,14 @@ public class FileAmountsConverter implements AttributeConverter<List<Double>, St
     return new ArrayList<>(Arrays.asList(dbValue.split(DELIMITER)))
         .stream()
             .filter(s -> !s.isBlank())
-            .map(
-                s -> {
-                  try {
-                    return Double.parseDouble(s);
-                  } catch (NumberFormatException e) {
-                    log.info("Couldn't parse double {}", s);
-                    return null;
-                  }
-                })
+            .map(s -> {
+              try {
+                return Double.parseDouble(s);
+              } catch (NumberFormatException e) {
+                log.info("Couldn't parse double {}", s);
+                return null;
+              }
+            })
             .toList();
   }
 }

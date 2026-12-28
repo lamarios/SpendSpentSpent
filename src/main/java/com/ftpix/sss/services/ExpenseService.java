@@ -127,27 +127,26 @@ public class ExpenseService {
     DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     for (User user : users) {
       getAll(user)
-          .forEach(
-              expense -> {
-                var localDate =
-                    LocalDateTime.parse(
-                        expense.getDate()
-                            + " "
-                            + Optional.ofNullable(expense.getTime()).orElse("00:00"),
-                        dateFormatter);
-                var zoned = localDate.atZone(zoneId);
+          .forEach(expense -> {
+            var localDate =
+                LocalDateTime.parse(
+                    expense.getDate()
+                        + " "
+                        + Optional.ofNullable(expense.getTime()).orElse("00:00"),
+                    dateFormatter);
+            var zoned = localDate.atZone(zoneId);
 
-                logger.info(
-                    "Migrating expense:"
-                        + localDate
-                        + " zoned: "
-                        + zoned
-                        + " -> "
-                        + (zoned.toEpochSecond() * 1000));
-                expense.setTimestamp(zoned.toEpochSecond() * 1000);
-                expense.setTimeCreated(expense.getTimestamp());
-                expenseRepository.save(expense);
-              });
+            logger.info(
+                "Migrating expense:"
+                    + localDate
+                    + " zoned: "
+                    + zoned
+                    + " -> "
+                    + (zoned.toEpochSecond() * 1000));
+            expense.setTimestamp(zoned.toEpochSecond() * 1000);
+            expense.setTimeCreated(expense.getTimestamp());
+            expenseRepository.save(expense);
+          });
     }
 
     settingsService.save(new Settings(Settings.TIMESTAMP_FIXED, "1"));
@@ -197,21 +196,20 @@ public class ExpenseService {
             .collect(Collectors.groupingBy(use -> use.note().toLowerCase(Locale.ROOT)));
 
     return uses.values().stream()
-        .map(
-            sameNote -> {
-              Map<Integer, Long> usesPerBracket =
+        .map(sameNote -> {
+          Map<Integer, Long> usesPerBracket =
+              sameNote.stream()
+                  .collect(
+                      Collectors.groupingBy(
+                          use -> amountBracket(use.amount(), expense.getAmount()),
+                          Collectors.counting()));
+          int bracket = Collections.min(usesPerBracket.keySet());
+          String spelling =
+              mostUsedSpelling(
                   sameNote.stream()
-                      .collect(
-                          Collectors.groupingBy(
-                              use -> amountBracket(use.amount(), expense.getAmount()),
-                              Collectors.counting()));
-              int bracket = Collections.min(usesPerBracket.keySet());
-              String spelling =
-                  mostUsedSpelling(
-                      sameNote.stream()
-                          .collect(Collectors.groupingBy(NoteUse::note, Collectors.counting())));
-              return new NoteSuggestion(spelling, bracket, usesPerBracket.get(bracket));
-            })
+                      .collect(Collectors.groupingBy(NoteUse::note, Collectors.counting())));
+          return new NoteSuggestion(spelling, bracket, usesPerBracket.get(bracket));
+        })
         .sorted(
             Comparator.comparingInt(NoteSuggestion::bracket)
                 .thenComparing(NoteSuggestion::uses, Comparator.reverseOrder())
@@ -267,17 +265,16 @@ public class ExpenseService {
           suggestions.keySet().stream()
               .collect(Collectors.toMap(s -> s.toLowerCase(Locale.ROOT), s -> s));
       countIgnoringCase(tags)
-          .forEach(
-              (tag, count) -> {
-                String completed = beforeTag + tag;
-                String suggested = spellings.get(completed.toLowerCase(Locale.ROOT));
-                if (suggested == null) {
-                  suggestions.put(completed, count);
-                } else if (count > suggestions.get(suggested)) {
-                  suggestions.remove(suggested);
-                  suggestions.put(completed, count);
-                }
-              });
+          .forEach((tag, count) -> {
+            String completed = beforeTag + tag;
+            String suggested = spellings.get(completed.toLowerCase(Locale.ROOT));
+            if (suggested == null) {
+              suggestions.put(completed, count);
+            } else if (count > suggestions.get(suggested)) {
+              suggestions.remove(suggested);
+              suggestions.put(completed, count);
+            }
+          });
     }
 
     return suggestions;
@@ -340,21 +337,19 @@ public class ExpenseService {
                 user, from.toInstant().toEpochMilli(), to.toInstant().toEpochMilli())
             .stream()
             .collect(
-                Collectors.groupingBy(
-                    expense ->
-                        Constants.dateFormatter.format(
-                            DateUtils.fromTimestamp(expense.getTimestamp(), zone))));
+                Collectors.groupingBy(expense ->
+                    Constants.dateFormatter.format(
+                        DateUtils.fromTimestamp(expense.getTimestamp(), zone))));
 
     Map<String, DailyExpense> result = new TreeMap<>(Collections.reverseOrder());
 
-    grouped.forEach(
-        (s, expenses) -> {
-          DailyExpense exp = new DailyExpense();
-          exp.setDate(s);
-          exp.setExpenses(expenses);
-          exp.setTotal(expenses.stream().mapToDouble(Expense::getAmount).sum());
-          result.put(s, exp);
-        });
+    grouped.forEach((s, expenses) -> {
+      DailyExpense exp = new DailyExpense();
+      exp.setDate(s);
+      exp.setExpenses(expenses);
+      exp.setTotal(expenses.stream().mapToDouble(Expense::getAmount).sum());
+      result.put(s, exp);
+    });
 
     return result;
   }
@@ -372,12 +367,11 @@ public class ExpenseService {
 
       List<SSSFile> managedFiles =
           expense.getFiles().stream()
-              .map(
-                  f -> {
-                    SSSFile managed = entityManager.merge(f);
-                    managed.setExpense(expense);
-                    return managed;
-                  })
+              .map(f -> {
+                SSSFile managed = entityManager.merge(f);
+                managed.setExpense(expense);
+                return managed;
+              })
               .collect(Collectors.toList());
       expense.setFiles(managedFiles);
 
@@ -416,12 +410,11 @@ public class ExpenseService {
     if (expense.getFiles() != null) {
       List<SSSFile> managedFiles =
           expense.getFiles().stream()
-              .map(
-                  f -> {
-                    SSSFile managed = entityManager.merge(f);
-                    managed.setExpense(expense);
-                    return managed;
-                  })
+              .map(f -> {
+                SSSFile managed = entityManager.merge(f);
+                managed.setExpense(expense);
+                return managed;
+              })
               .collect(Collectors.toList());
       expense.setFiles(managedFiles);
     }
@@ -601,12 +594,11 @@ public class ExpenseService {
   private List<User> getHouseholdOtherMembers(User user) {
     return householdService
         .getCurrentHousehold(user)
-        .map(
-            household ->
-                household.getMembers().stream()
-                    .map(HouseholdMember::getUser)
-                    .filter(user1 -> !user1.getId().equals(user.getId()))
-                    .toList())
+        .map(household ->
+            household.getMembers().stream()
+                .map(HouseholdMember::getUser)
+                .filter(user1 -> !user1.getId().equals(user.getId()))
+                .toList())
         .orElseGet(List::of);
   }
 

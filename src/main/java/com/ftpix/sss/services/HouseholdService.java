@@ -117,10 +117,9 @@ public class HouseholdService {
       Household household = hs.get();
       var similarInvites =
           household.getMembers().stream()
-              .filter(
-                  householdMember ->
-                      householdMember.getUser().getId().equals(invitee.get().getId())
-                          && householdMember.getStatus() == HouseholdInviteStatus.pending)
+              .filter(householdMember ->
+                  householdMember.getUser().getId().equals(invitee.get().getId())
+                      && householdMember.getStatus() == HouseholdInviteStatus.pending)
               .count();
 
       if (similarInvites > 0) {
@@ -162,19 +161,16 @@ public class HouseholdService {
     //                    householdDao.getHouseholdMemberDao().delete(membership);
     currentHousehold
         .filter(hs -> isHouseholdAdmin(user, hs))
-        .ifPresent(
-            household -> {
-              if (household
-                  .getMembers()
-                  .removeIf(m -> m.getUser().getId().equals(memberId.getId()))) {
-                householdRepository.saveAndFlush(household);
-                householdSeparationService.separateEntriesOutsideHousehold();
-                sendMessageToOtherUsers(household, user);
-                // the removed member isn't in the household anymore but still shows its categories
-                AfterCommitMessages.sendToUsers(
-                    List.of(memberId.getId().toString()), new HouseholdWebsocketUpdate());
-              }
-            });
+        .ifPresent(household -> {
+          if (household.getMembers().removeIf(m -> m.getUser().getId().equals(memberId.getId()))) {
+            householdRepository.saveAndFlush(household);
+            householdSeparationService.separateEntriesOutsideHousehold();
+            sendMessageToOtherUsers(household, user);
+            // the removed member isn't in the household anymore but still shows its categories
+            AfterCommitMessages.sendToUsers(
+                List.of(memberId.getId().toString()), new HouseholdWebsocketUpdate());
+          }
+        });
     /*
                     .flatMap(hs -> hs.getMembers()
                             .stream()
@@ -193,12 +189,11 @@ public class HouseholdService {
     Optional<Household> currentHousehold = getCurrentHousehold(user);
     currentHousehold
         .filter(household -> isHouseholdAdmin(user, household))
-        .ifPresent(
-            household -> {
-              householdRepository.delete(household);
-              householdRepository.flush();
-              householdSeparationService.separateEntriesOutsideHousehold();
-            });
+        .ifPresent(household -> {
+          householdRepository.delete(household);
+          householdRepository.flush();
+          householdSeparationService.separateEntriesOutsideHousehold();
+        });
     currentHousehold.ifPresent(household -> sendMessageToOtherUsers(household, user));
   }
 
@@ -244,10 +239,9 @@ public class HouseholdService {
   @Transactional
   public Optional<Household> acceptInvitation(User invitee, Household household) {
     return getInvitations(invitee).stream()
-        .filter(
-            householdMember ->
-                householdMember.getUser().getId().equals(invitee.getId())
-                    && householdMember.getHousehold().getId().equals(household.getId()))
+        .filter(householdMember ->
+            householdMember.getUser().getId().equals(invitee.getId())
+                && householdMember.getHousehold().getId().equals(household.getId()))
         .findFirst()
         .flatMap(householdMember -> acceptInvitation(invitee, householdMember.getId()));
   }
@@ -307,11 +301,10 @@ public class HouseholdService {
       hs.get().getMembers().stream()
           .filter(member -> member.getUser().getId().equals(target.getId()))
           .findFirst()
-          .ifPresent(
-              member -> {
-                member.setAdmin(admin);
-                householdMemberRepository.save(member);
-              });
+          .ifPresent(member -> {
+            member.setAdmin(admin);
+            householdMemberRepository.save(member);
+          });
 
       sendMessageToOtherUsers(hs.get(), user);
     }
@@ -321,28 +314,24 @@ public class HouseholdService {
   public void setColor(User currentUser, HouseholdColor householdColor) {
     Optional<Household> currentHousehold = getCurrentHousehold(currentUser);
     currentHousehold
-        .flatMap(
-            household ->
-                household.getMembers().stream()
-                    .filter(
-                        householdMember ->
-                            householdMember.getUser().getId().equals(currentUser.getId()))
-                    .findFirst())
-        .ifPresent(
-            householdMember -> {
-              householdMember.setColor(householdColor);
-              householdMemberRepository.save(householdMember);
-            });
+        .flatMap(household ->
+            household.getMembers().stream()
+                .filter(householdMember ->
+                    householdMember.getUser().getId().equals(currentUser.getId()))
+                .findFirst())
+        .ifPresent(householdMember -> {
+          householdMember.setColor(householdColor);
+          householdMemberRepository.save(householdMember);
+        });
     currentHousehold.ifPresent(household -> sendMessageToOtherUsers(household, currentUser));
   }
 
   private List<User> getHouseholdOtherMembers(Optional<Household> hs, User user) {
-    return hs.map(
-            household ->
-                household.getMembers().stream()
-                    .map(HouseholdMember::getUser)
-                    .filter(user1 -> !user1.getId().equals(user.getId()))
-                    .toList())
+    return hs.map(household ->
+            household.getMembers().stream()
+                .map(HouseholdMember::getUser)
+                .filter(user1 -> !user1.getId().equals(user.getId()))
+                .toList())
         .orElseGet(List::of);
   }
 

@@ -65,15 +65,14 @@ public class WebSecurityConfig {
         .csrf(AbstractHttpConfigurer::disable)
         .cors(AbstractHttpConfigurer::disable)
         .securityContext(context -> context.requireExplicitSave(false))
-        .authorizeHttpRequests(
-            authz ->
-                authz
-                    .requestMatchers(request -> request.getMethod().equalsIgnoreCase("OPTIONS"))
-                    .permitAll()
-                    .requestMatchers("/API/**")
-                    .authenticated()
-                    .anyRequest()
-                    .permitAll())
+        .authorizeHttpRequests(authz ->
+            authz
+                .requestMatchers(request -> request.getMethod().equalsIgnoreCase("OPTIONS"))
+                .permitAll()
+                .requestMatchers("/API/**")
+                .authenticated()
+                .anyRequest()
+                .permitAll())
         .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
         .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 

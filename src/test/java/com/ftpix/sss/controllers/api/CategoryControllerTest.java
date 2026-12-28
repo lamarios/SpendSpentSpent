@@ -81,48 +81,44 @@ public class CategoryControllerTest extends TestContainerTest {
 
     user = userService.createUser(user);
     User finalUser = user;
-    transactionTemplate.executeWithoutResult(
-        status -> {
-          try {
+    transactionTemplate.executeWithoutResult(status -> {
+      try {
 
-            categoryService.create("apple", finalUser);
-            categoryService.create("books", finalUser);
-            categoryService.create("camera", finalUser);
+        categoryService.create("apple", finalUser);
+        categoryService.create("books", finalUser);
+        categoryService.create("camera", finalUser);
 
-            List<Category> all = categoryService.getAll(finalUser);
+        List<Category> all = categoryService.getAll(finalUser);
 
-            assertEquals(3, all.size());
+        assertEquals(3, all.size());
 
-            var apple =
-                all.stream().filter(c -> c.getIcon().equals("apple")).findFirst().orElseThrow();
-            var books =
-                all.stream().filter(c -> c.getIcon().equals("books")).findFirst().orElseThrow();
-            var camera =
-                all.stream().filter(c -> c.getIcon().equals("camera")).findFirst().orElseThrow();
+        var apple = all.stream().filter(c -> c.getIcon().equals("apple")).findFirst().orElseThrow();
+        var books = all.stream().filter(c -> c.getIcon().equals("books")).findFirst().orElseThrow();
+        var camera =
+            all.stream().filter(c -> c.getIcon().equals("camera")).findFirst().orElseThrow();
 
-            camera.setCategoryOrder(0);
-            books.setCategoryOrder(1);
-            apple.setCategoryOrder(2);
+        camera.setCategoryOrder(0);
+        books.setCategoryOrder(1);
+        apple.setCategoryOrder(2);
 
-            categoryService.updateMany(List.of(camera, books, apple), finalUser);
+        categoryService.updateMany(List.of(camera, books, apple), finalUser);
 
-          } catch (Exception e) {
-            throw new RuntimeException(e);
-          }
-        });
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    });
 
     // we do in a new transaction to make sure it's not using session cache or anything
-    transactionTemplate.executeWithoutResult(
-        status -> {
-          try {
-            var all = categoryService.getAll(finalUser);
+    transactionTemplate.executeWithoutResult(status -> {
+      try {
+        var all = categoryService.getAll(finalUser);
 
-            assertEquals("camera", all.get(0).getIcon());
-            assertEquals("books", all.get(1).getIcon());
-            assertEquals("apple", all.get(2).getIcon());
-          } catch (Exception e) {
-            throw new RuntimeException(e);
-          }
-        });
+        assertEquals("camera", all.get(0).getIcon());
+        assertEquals("books", all.get(1).getIcon());
+        assertEquals("apple", all.get(2).getIcon());
+      } catch (Exception e) {
+        throw new RuntimeException(e);
+      }
+    });
   }
 }
