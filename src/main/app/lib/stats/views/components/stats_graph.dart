@@ -2,7 +2,6 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_loading_indicator/loading_indicator.dart';
 import 'package:motor/motor.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/stats/state/stats_graph.dart';

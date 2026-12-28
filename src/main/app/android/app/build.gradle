@@ -1,6 +1,5 @@
 plugins {
     id "com.android.application"
-    id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
 }
 
@@ -66,10 +65,6 @@ android {
         targetCompatibility 21
     }
 
-    kotlinOptions {
-        jvmTarget = "21"
-    }
-
     lintOptions {
         checkReleaseBuilds false
     }
@@ -103,6 +98,12 @@ android {
         }
     }
     namespace 'com.spendspentspent.app'
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21
+    }
 }
 
 flutter {

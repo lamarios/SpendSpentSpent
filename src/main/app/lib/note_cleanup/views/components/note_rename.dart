@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
 import 'package:spend_spent_spent/utils/l10n.dart';
-import 'package:material_loading_indicator/loading_indicator.dart';
 import 'package:spend_spent_spent/note_cleanup/states/note_rename.dart';
 import 'package:spend_spent_spent/note_cleanup/views/components/note_rename_card.dart';
 import 'package:spend_spent_spent/utils/views/components/error_listener.dart';

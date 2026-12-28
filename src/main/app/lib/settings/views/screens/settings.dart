@@ -23,7 +23,6 @@ import 'package:spend_spent_spent/settings/views/components/edit_profile.dart';
 import 'package:spend_spent_spent/settings/views/components/manageUsers.dart';
 import 'package:spend_spent_spent/settings/views/components/notification_listener_setup.dart';
 import 'package:spend_spent_spent/utils/dialogs.dart';
-import 'package:material_loading_indicator/loading_indicator.dart';
 import 'package:spend_spent_spent/utils/views/components/masterDetail.dart';
 import 'package:spend_spent_spent/utils/l10n.dart';
 
