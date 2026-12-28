@@ -490,14 +490,14 @@ abstract class AppLocalizations {
   /// Snackbar after merging one group of notes into the note "to"
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} renamed to “{to}”'**
-  String noteCleanupRenamedTo(int count, String to);
+  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} updated to “{to}”'**
+  String noteCleanupUpdatedTo(int count, String to);
 
   /// Snackbar after merging several groups of notes
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} renamed in {groups, plural, =1{{groups} group} other{{groups} groups}}'**
-  String noteCleanupRenamedInGroups(int count, int groups);
+  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} updated in {groups, plural, =1{{groups} group} other{{groups} groups}}'**
+  String noteCleanupUpdatedInGroups(int count, int groups);
 
   /// No description provided for @noteCleanupKeptSeparateSnack.
   ///
@@ -520,7 +520,7 @@ abstract class AppLocalizations {
   /// No description provided for @noteCleanupDescription.
   ///
   /// In en, this message translates to:
-  /// **'These notes look like the same thing written differently. Pick the spelling to keep and we\'ll rename the rest. Only your own expenses are renamed.'**
+  /// **'These notes look like the same thing written differently. Pick the spelling to keep and we\'ll update the rest. Only your own expenses are changed.'**
   String get noteCleanupDescription;
 
   /// Filter chip showing every category
@@ -565,11 +565,11 @@ abstract class AppLocalizations {
   /// **'Merged into “{to}”'**
   String noteCleanupMergedInto(String to);
 
-  /// No description provided for @noteCleanupExpensesRenamed.
+  /// No description provided for @noteCleanupExpensesUpdated.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} renamed'**
-  String noteCleanupExpensesRenamed(int count);
+  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} updated'**
+  String noteCleanupExpensesUpdated(int count);
 
   /// notes is a comma separated list of the notes kept separate
   ///
@@ -595,11 +595,11 @@ abstract class AppLocalizations {
   /// **'Spellings found'**
   String get noteCleanupSpellingsFound;
 
-  /// No description provided for @noteCleanupTypeNewName.
+  /// No description provided for @noteCleanupTypeNewNote.
   ///
   /// In en, this message translates to:
-  /// **'Or type a new name'**
-  String get noteCleanupTypeNewName;
+  /// **'Or type a new note'**
+  String get noteCleanupTypeNewNote;
 
   /// No description provided for @noteCleanupNoTags.
   ///
@@ -607,29 +607,29 @@ abstract class AppLocalizations {
   /// **'Tags stay on each expense, don\'t add any here'**
   String get noteCleanupNoTags;
 
-  /// Tooltip of the button clearing the typed name
+  /// Tooltip of the button clearing the typed note
   ///
   /// In en, this message translates to:
   /// **'Clear'**
   String get noteCleanupClear;
 
-  /// No description provided for @noteCleanupNothingToRename.
+  /// No description provided for @noteCleanupNothingToChange.
   ///
   /// In en, this message translates to:
-  /// **'Nothing to rename. Tick at least one other spelling.'**
-  String get noteCleanupNothingToRename;
+  /// **'Nothing to change. Tick at least one other spelling.'**
+  String get noteCleanupNothingToChange;
 
-  /// No description provided for @noteCleanupRenamePreview.
+  /// No description provided for @noteCleanupUpdatePreview.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} will be renamed to “{target}”. Their #tags and currency conversions stay as they are.'**
-  String noteCleanupRenamePreview(int count, String target);
+  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} will be updated to “{target}”. Their #tags and currency conversions stay as they are.'**
+  String noteCleanupUpdatePreview(int count, String target);
 
-  /// No description provided for @noteCleanupRenamePreviewUnticked.
+  /// No description provided for @noteCleanupUpdatePreviewUnticked.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} will be renamed to “{target}”. Their #tags and currency conversions stay as they are. Unticked spellings are left out.'**
-  String noteCleanupRenamePreviewUnticked(int count, String target);
+  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} will be updated to “{target}”. Their #tags and currency conversions stay as they are. Unticked spellings are left out.'**
+  String noteCleanupUpdatePreviewUnticked(int count, String target);
 
   /// Button to mark a group of similar notes as different things
   ///
@@ -1788,6 +1788,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'n/a'**
   String get settingsNotAvailable;
+
+  /// No description provided for @settingsEditNoteEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit a note everywhere'**
+  String get settingsEditNoteEverywhere;
+
+  /// No description provided for @settingsEditNoteEverywhereDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Change a note on every expense using it'**
+  String get settingsEditNoteEverywhereDescription;
+
+  /// No description provided for @noteEditDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a note and edit it on every expense using it. Only your own expenses are changed.'**
+  String get noteEditDescription;
+
+  /// No description provided for @noteEditSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search your notes'**
+  String get noteEditSearchHint;
+
+  /// No description provided for @noteEditNoNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes yet'**
+  String get noteEditNoNotes;
+
+  /// No description provided for @noteEditNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No note matches “{query}”'**
+  String noteEditNoMatch(String query);
+
+  /// Snackbar after editing a note on every expense using it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} updated to “{to}”'**
+  String noteEditUpdatedTo(int count, String to);
+
+  /// No description provided for @noteEditNewNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New note'**
+  String get noteEditNewNote;
+
+  /// Label of the choice of categories where the note is edited
+  ///
+  /// In en, this message translates to:
+  /// **'Edit in'**
+  String get noteEditIn;
+
+  /// No description provided for @noteEditAllCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories · {count}'**
+  String noteEditAllCategories(int count);
+
+  /// No description provided for @noteEditOnlyCategoryTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this category'**
+  String get noteEditOnlyCategoryTooltip;
+
+  /// No description provided for @noteEditUsedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} expense uses} other{{count} expenses use}} “{note}”. Type a new note to edit them.'**
+  String noteEditUsedBy(int count, String note);
+
+  /// No description provided for @noteEditPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} expense} other{{count} expenses}} will change from “{from}” to “{to}”. Their #tags and currency conversions stay as they are.'**
+  String noteEditPreview(int count, String from, String to);
+
+  /// No description provided for @noteEditCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get noteEditCancel;
+
+  /// Button editing the note on the expenses
+  ///
+  /// In en, this message translates to:
+  /// **'Update {count, plural, =1{{count} expense} other{{count} expenses}}'**
+  String noteEditUpdate(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

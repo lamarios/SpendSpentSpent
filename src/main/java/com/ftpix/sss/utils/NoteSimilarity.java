@@ -163,14 +163,17 @@ public final class NoteSimilarity {
         .toList();
   }
 
+  /** The text lower case and without accents, to compare it loosely. */
+  public static String plain(String text) {
+    return MARKS
+        .matcher(Normalizer.normalize(text, Normalizer.Form.NFD))
+        .replaceAll("")
+        .toLowerCase(Locale.ROOT);
+  }
+
   /** The words of a body, lower case, without accents, punctuation or plural. */
   static List<String> words(String body) {
-    String plain =
-        MARKS
-            .matcher(Normalizer.normalize(body, Normalizer.Form.NFD))
-            .replaceAll("")
-            .toLowerCase(Locale.ROOT);
-    return Arrays.stream(NON_WORD.split(plain))
+    return Arrays.stream(NON_WORD.split(plain(body)))
         .filter(w -> !w.isEmpty())
         .map(NoteSimilarity::singular)
         .toList();

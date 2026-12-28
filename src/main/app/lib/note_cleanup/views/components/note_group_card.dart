@@ -26,7 +26,7 @@ class CategoryBadge extends StatelessWidget {
 }
 
 /// A group of similar notes to review. Collapsed it shows the spelling that will be kept; opened, the
-/// user picks the spellings to merge and the one to keep, or types a new name.
+/// user picks the spellings to merge and the one to keep, or types a new note.
 class NoteGroupCard extends StatefulWidget {
   final SimilarNoteGroup group;
   final Category? category;
@@ -79,7 +79,7 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
 
   bool get hasTag => custom.text.contains('#');
 
-  /// The spelling kept is always merged, unless a new name replaces it.
+  /// The spelling kept is always merged, unless a new note replaces it.
   bool isIncluded(NoteVariant v) => selected.contains(v.note) || (v.note == keep && !typed);
 
   int get renamedCount => variants.where((v) => isIncluded(v) && v.note != target).fold(0, (sum, v) => sum + v.count);
@@ -208,7 +208,7 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
             enabled: !widget.busy,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: context.l10n.noteCleanupTypeNewName,
+              labelText: context.l10n.noteCleanupTypeNewNote,
               hintText: keep,
               border: const OutlineInputBorder(),
               errorText: hasTag ? context.l10n.noteCleanupNoTags : null,
@@ -233,10 +233,10 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
                 Expanded(
                   child: Text(
                     renamedCount == 0
-                        ? context.l10n.noteCleanupNothingToRename
+                        ? context.l10n.noteCleanupNothingToChange
                         : unticked
-                        ? context.l10n.noteCleanupRenamePreviewUnticked(renamedCount, target)
-                        : context.l10n.noteCleanupRenamePreview(renamedCount, target),
+                        ? context.l10n.noteCleanupUpdatePreviewUnticked(renamedCount, target)
+                        : context.l10n.noteCleanupUpdatePreview(renamedCount, target),
                     style: textTheme.bodyMedium?.copyWith(color: colors.onPrimaryContainer),
                   ),
                 ),

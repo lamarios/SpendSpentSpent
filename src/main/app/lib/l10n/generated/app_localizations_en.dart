@@ -231,16 +231,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String noteCleanupRenamedTo(int count, String to) {
+  String noteCleanupUpdatedTo(int count, String to) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count expenses', one: '$count expense');
-    return '$_temp0 renamed to “$to”';
+    return '$_temp0 updated to “$to”';
   }
 
   @override
-  String noteCleanupRenamedInGroups(int count, int groups) {
+  String noteCleanupUpdatedInGroups(int count, int groups) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count expenses', one: '$count expense');
     String _temp1 = intl.Intl.pluralLogic(groups, locale: localeName, other: '$groups groups', one: '$groups group');
-    return '$_temp0 renamed in $_temp1';
+    return '$_temp0 updated in $_temp1';
   }
 
   @override
@@ -263,7 +263,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noteCleanupDescription =>
-      'These notes look like the same thing written differently. Pick the spelling to keep and we\'ll rename the rest. Only your own expenses are renamed.';
+      'These notes look like the same thing written differently. Pick the spelling to keep and we\'ll update the rest. Only your own expenses are changed.';
 
   @override
   String get noteCleanupFilterAll => 'All';
@@ -297,9 +297,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String noteCleanupExpensesRenamed(int count) {
+  String noteCleanupExpensesUpdated(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count expenses', one: '$count expense');
-    return '$_temp0 renamed';
+    return '$_temp0 updated';
   }
 
   @override
@@ -331,7 +331,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteCleanupSpellingsFound => 'Spellings found';
 
   @override
-  String get noteCleanupTypeNewName => 'Or type a new name';
+  String get noteCleanupTypeNewNote => 'Or type a new note';
 
   @override
   String get noteCleanupNoTags => 'Tags stay on each expense, don\'t add any here';
@@ -340,18 +340,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noteCleanupClear => 'Clear';
 
   @override
-  String get noteCleanupNothingToRename => 'Nothing to rename. Tick at least one other spelling.';
+  String get noteCleanupNothingToChange => 'Nothing to change. Tick at least one other spelling.';
 
   @override
-  String noteCleanupRenamePreview(int count, String target) {
+  String noteCleanupUpdatePreview(int count, String target) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count expenses', one: '$count expense');
-    return '$_temp0 will be renamed to “$target”. Their #tags and currency conversions stay as they are.';
+    return '$_temp0 will be updated to “$target”. Their #tags and currency conversions stay as they are.';
   }
 
   @override
-  String noteCleanupRenamePreviewUnticked(int count, String target) {
+  String noteCleanupUpdatePreviewUnticked(int count, String target) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count expenses', one: '$count expense');
-    return '$_temp0 will be renamed to “$target”. Their #tags and currency conversions stay as they are. Unticked spellings are left out.';
+    return '$_temp0 will be updated to “$target”. Their #tags and currency conversions stay as they are. Unticked spellings are left out.';
   }
 
   @override
@@ -1021,4 +1021,71 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsNotAvailable => 'n/a';
+
+  @override
+  String get settingsEditNoteEverywhere => 'Edit a note everywhere';
+
+  @override
+  String get settingsEditNoteEverywhereDescription => 'Change a note on every expense using it';
+
+  @override
+  String get noteEditDescription =>
+      'Find a note and edit it on every expense using it. Only your own expenses are changed.';
+
+  @override
+  String get noteEditSearchHint => 'Search your notes';
+
+  @override
+  String get noteEditNoNotes => 'No notes yet';
+
+  @override
+  String noteEditNoMatch(String query) {
+    return 'No note matches “$query”';
+  }
+
+  @override
+  String noteEditUpdatedTo(int count, String to) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count expenses', one: '$count expense');
+    return '$_temp0 updated to “$to”';
+  }
+
+  @override
+  String get noteEditNewNote => 'New note';
+
+  @override
+  String get noteEditIn => 'Edit in';
+
+  @override
+  String noteEditAllCategories(int count) {
+    return 'All categories · $count';
+  }
+
+  @override
+  String get noteEditOnlyCategoryTooltip => 'Only this category';
+
+  @override
+  String noteEditUsedBy(int count, String note) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses use',
+      one: '$count expense uses',
+    );
+    return '$_temp0 “$note”. Type a new note to edit them.';
+  }
+
+  @override
+  String noteEditPreview(int count, String from, String to) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count expenses', one: '$count expense');
+    return '$_temp0 will change from “$from” to “$to”. Their #tags and currency conversions stay as they are.';
+  }
+
+  @override
+  String get noteEditCancel => 'Cancel';
+
+  @override
+  String noteEditUpdate(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count expenses', one: '$count expense');
+    return 'Update $_temp0';
+  }
 }

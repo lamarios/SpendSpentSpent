@@ -46,6 +46,12 @@ public interface ExpenseRepository
       "from Expense e where e.user = :user and e.category = :category and e.note is not null and trim(e.note) <> ''")
   List<Expense> findOwnWithNote(@Param(USER_PARAM) User user, @Param("category") Category category);
 
+  /** The user's own expenses that have a note, in the categories of the household. */
+  @Query(
+      "from Expense e where e.user = :user and e.note is not null and trim(e.note) <> '' and e.category in "
+          + GET_HOUSEHOLD_CATEGORIES)
+  List<Expense> findAllOwnWithNote(@Param(USER_PARAM) User user);
+
   @Query("from Expense e where e.user = :user and e.id in :ids")
   List<Expense> findOwnByIds(@Param(USER_PARAM) User user, @Param("ids") List<Long> ids);
 

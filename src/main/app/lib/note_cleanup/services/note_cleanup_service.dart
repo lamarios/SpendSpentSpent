@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+import 'package:spend_spent_spent/note_cleanup/models/note_search_result.dart';
 import 'package:spend_spent_spent/note_cleanup/models/similar_note_group.dart';
 import 'package:spend_spent_spent/service.dart';
 
@@ -21,6 +22,30 @@ extension NoteCleanupService on Service {
       await formatUrl('$API_URL/Expense/notes/merge'),
       headers: await headers,
       body: jsonEncode({'categoryId': categoryId, 'from': from, 'to': to}),
+    );
+    processResponse(response);
+    return NoteMergeResult.fromJson(jsonDecode(response.body));
+  }
+
+  /// The notes of the user's expenses containing [query], ignoring case and accents.
+  Future<List<NoteSearchResult>> searchNotes(String query) async {
+    final response = await http.get(
+      await formatUrl('$API_URL/Expense/notes/search?query=${Uri.encodeQueryComponent(query)}'),
+      headers: await headers,
+    );
+    processResponse(response);
+
+    Iterable i = jsonDecode(response.body);
+    return i.map((e) => NoteSearchResult.fromJson(e)).toList();
+  }
+
+  /// Renames the expenses whose note is exactly [from] to [to], in one category or in all of them,
+  /// keeping their tags and currency conversions. Undo it with [undoMergeNotes].
+  Future<NoteMergeResult> renameNote({required String from, required String to, int? categoryId}) async {
+    final response = await http.post(
+      await formatUrl('$API_URL/Expense/notes/rename'),
+      headers: await headers,
+      body: jsonEncode({'from': from, 'to': to, 'categoryId': categoryId}),
     );
     processResponse(response);
     return NoteMergeResult.fromJson(jsonDecode(response.body));

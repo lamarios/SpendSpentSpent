@@ -17,8 +17,8 @@ class NoteCleanup extends StatelessWidget {
       return;
     }
     final text = switch (outcome) {
-      MergeOutcome(merged: [final m]) => context.l10n.noteCleanupRenamedTo(m.result.renamed, m.to),
-      MergeOutcome(:final merged, :final renamed) => context.l10n.noteCleanupRenamedInGroups(renamed, merged.length),
+      MergeOutcome(merged: [final m]) => context.l10n.noteCleanupUpdatedTo(m.result.renamed, m.to),
+      MergeOutcome(:final merged, :final renamed) => context.l10n.noteCleanupUpdatedInGroups(renamed, merged.length),
       DismissOutcome() => context.l10n.noteCleanupKeptSeparateSnack,
     };
     final messenger = ScaffoldMessenger.of(context);
@@ -161,7 +161,7 @@ class NoteCleanup extends StatelessWidget {
         key: ValueKey(entry.key),
         category: category,
         title: context.l10n.noteCleanupMergedInto(to),
-        subtitle: context.l10n.noteCleanupExpensesRenamed(result.renamed),
+        subtitle: context.l10n.noteCleanupExpensesUpdated(result.renamed),
         busy: busy,
         onUndo: () => _undoRow(context, cubit, entry),
       ),

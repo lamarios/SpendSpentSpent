@@ -12,6 +12,7 @@ import 'package:spend_spent_spent/api_keys/views/components/manage_keys.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/households/states/household_management.dart';
 import 'package:spend_spent_spent/note_cleanup/views/components/note_cleanup.dart';
+import 'package:spend_spent_spent/note_cleanup/views/components/note_rename.dart';
 import 'package:spend_spent_spent/settings/models/config.dart';
 import 'package:spend_spent_spent/settings/models/settings.dart';
 import 'package:spend_spent_spent/settings/models/user.dart';
@@ -120,6 +121,10 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
 
   void showNoteCleanup(BuildContext context) {
     masterDetailKey.currentState!.changeDetails(context, context.l10n.settingsCleanUpNotes, const NoteCleanup());
+  }
+
+  void showNoteRename(BuildContext context) {
+    masterDetailKey.currentState!.changeDetails(context, context.l10n.settingsEditNoteEverywhere, const NoteRename());
   }
 
   Future<void> refreshSettings() async {
@@ -232,6 +237,12 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
                                 leading: Icon(Icons.cleaning_services_outlined, size: iconSize),
                                 description: Text(context.l10n.settingsCleanUpNotesDescription),
                                 onPressed: showNoteCleanup,
+                              ),
+                              SettingsTile(
+                                title: Text(context.l10n.settingsEditNoteEverywhere),
+                                leading: Icon(Icons.edit_note, size: iconSize),
+                                description: Text(context.l10n.settingsEditNoteEverywhereDescription),
+                                onPressed: showNoteRename,
                               ),
                             ],
                           ),
