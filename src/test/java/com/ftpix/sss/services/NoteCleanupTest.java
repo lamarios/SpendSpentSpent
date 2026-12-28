@@ -181,4 +181,107 @@ public class NoteCleanupTest extends TestContainerTest {
         noteCleanupService.undoMerge(currentUser, List.of(new NoteChange(partners.getId(), "x"))));
     assertEquals("groceries", noteOf(partners));
   }
+
+  @Test
+  public void searchFindsNoteBodiesIgnoringCaseAndAccents() throws Exception {
+    long house = category("house").getId();
+    long cloth = category("cloth").getId();
+    expense("house", "Café #work");
+    expense("house", "Cafe\nUSD 4.50 -> MYR");
+    expense("cloth", "Café");
+    expense("house", "Iced cafe");
+    expense("house", "Iced cafe");
+    expense("house", "Rent");
+
+    List<NoteSearchResult> results = noteCleanupService.search(currentUser, "CAFE", 50);
+
+    assertEquals(
+        List.of(
+            // starting with the query comes first, then the most used
+            new NoteSearchResult(
+                "Café",
+                2,
+                List.of(
+                    new NoteSearchResult.CategoryUse(Math.min(house, cloth), 1),
+                    new NoteSearchResult.CategoryUse(Math.max(house, cloth), 1))),
+            new NoteSearchResult("Cafe", 1, List.of(new NoteSearchResult.CategoryUse(house, 1))),
+            new NoteSearchResult(
+                "Iced cafe", 2, List.of(new NoteSearchResult.CategoryUse(house, 2)))),
+        results);
+    assertEquals(4, noteCleanupService.search(currentUser, "", 50).size());
+    assertEquals(1, noteCleanupService.search(currentUser, "", 1).size());
+  }
+
+  @Test
+  public void renameAppliesToEveryMatchingExpenseKeepingTagsAndConversions() throws Exception {
+    Expense plain = expense("house", "Lunch");
+    Expense tagged = expense("house", "Lunch #work #team");
+    Expense converted = expense("house", "Lunch #work\nUSD 12.34 -> MYR");
+    Expense otherCategory = expense("cloth", "Lunch");
+    Expense otherCase = expense("house", "lunch");
+    Expense longer = expense("house", "Lunch with Bob");
+
+    NoteMergeResult result =
+        noteCleanupService.rename(currentUser, new NoteRenameRequest("Lunch", "Team lunch", null));
+
+    assertEquals(4, result.renamed());
+    assertEquals("Team lunch", noteOf(plain));
+    assertEquals("Team lunch #work #team", noteOf(tagged));
+    assertEquals("Team lunch #work\nUSD 12.34 -> MYR", noteOf(converted));
+    assertEquals("Team lunch", noteOf(otherCategory));
+    // only the exact note is renamed
+    assertEquals("lunch", noteOf(otherCase));
+    assertEquals("Lunch with Bob", noteOf(longer));
+
+    assertEquals(4, noteCleanupService.undoMerge(currentUser, result.changes()));
+    assertEquals("Lunch #work\nUSD 12.34 -> MYR", noteOf(converted));
+    assertEquals("Lunch", noteOf(otherCategory));
+
+    // in one category only
+    result =
+        noteCleanupService.rename(
+            currentUser, new NoteRenameRequest("Lunch", "Meal", category("cloth").getId()));
+    assertEquals(1, result.renamed());
+    assertEquals("Meal", noteOf(otherCategory));
+    assertEquals("Lunch", noteOf(plain));
+  }
+
+  @Test
+  public void renameOnlyTouchesTheUsersOwnExpenses() throws Exception {
+    User partner = new User();
+    partner.setEmail("partner" + System.nanoTime() + "@test.com");
+    partner.setFirstName("partner");
+    partner.setLastName("test");
+    partner = userRepository.save(partner);
+    Household household = householdService.createHousehold(currentUser);
+    householdService.inviteUser(currentUser, partner.getEmail());
+    householdService.acceptInvitation(partner, household);
+
+    Expense mine = expense("house", "Groceries");
+    Expense partners = expense(partner, "house", "Groceries");
+
+    assertEquals(1, noteCleanupService.search(currentUser, "groc", 50).getFirst().total());
+    NoteMergeResult result =
+        noteCleanupService.rename(currentUser, new NoteRenameRequest("Groceries", "Food", null));
+
+    assertEquals(1, result.renamed());
+    assertEquals("Food", noteOf(mine));
+    assertEquals("Groceries", noteOf(partners));
+  }
+
+  @Test
+  public void renameRejectsBadRequests() {
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> noteCleanupService.rename(currentUser, new NoteRenameRequest("a", " ", null)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> noteCleanupService.rename(currentUser, new NoteRenameRequest("a", "b #visa", null)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> noteCleanupService.rename(currentUser, new NoteRenameRequest("#visa", "b", null)));
+    assertThrows(
+        IllegalArgumentException.class,
+        () -> noteCleanupService.rename(currentUser, new NoteRenameRequest("a", "b", -1L)));
+  }
 }

@@ -118,8 +118,8 @@
       }
     }
   },
-  "noteCleanupRenamedTo": "{count, plural, =1{{count} expense} other{{count} expenses}} renamed to “{to}”",
-  "@noteCleanupRenamedTo": {
+  "noteCleanupUpdatedTo": "{count, plural, =1{{count} expense} other{{count} expenses}} updated to “{to}”",
+  "@noteCleanupUpdatedTo": {
     "description": "Snackbar after merging one group of notes into the note \"to\"",
     "placeholders": {
       "count": {
@@ -130,8 +130,8 @@
       }
     }
   },
-  "noteCleanupRenamedInGroups": "{count, plural, =1{{count} expense} other{{count} expenses}} renamed in {groups, plural, =1{{groups} group} other{{groups} groups}}",
-  "@noteCleanupRenamedInGroups": {
+  "noteCleanupUpdatedInGroups": "{count, plural, =1{{count} expense} other{{count} expenses}} updated in {groups, plural, =1{{groups} group} other{{groups} groups}}",
+  "@noteCleanupUpdatedInGroups": {
     "description": "Snackbar after merging several groups of notes",
     "placeholders": {
       "count": {
@@ -155,7 +155,7 @@
       }
     }
   },
-  "noteCleanupDescription": "These notes look like the same thing written differently. Pick the spelling to keep and we'll rename the rest. Only your own expenses are renamed.",
+  "noteCleanupDescription": "These notes look like the same thing written differently. Pick the spelling to keep and we'll update the rest. Only your own expenses are changed.",
   "noteCleanupFilterAll": "All",
   "@noteCleanupFilterAll": {
     "description": "Filter chip showing every category"
@@ -180,8 +180,8 @@
       }
     }
   },
-  "noteCleanupExpensesRenamed": "{count, plural, =1{{count} expense} other{{count} expenses}} renamed",
-  "@noteCleanupExpensesRenamed": {
+  "noteCleanupExpensesUpdated": "{count, plural, =1{{count} expense} other{{count} expenses}} updated",
+  "@noteCleanupExpensesUpdated": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -210,15 +210,15 @@
     }
   },
   "noteCleanupSpellingsFound": "Spellings found",
-  "noteCleanupTypeNewName": "Or type a new name",
+  "noteCleanupTypeNewNote": "Or type a new note",
   "noteCleanupNoTags": "Tags stay on each expense, don't add any here",
   "noteCleanupClear": "Clear",
   "@noteCleanupClear": {
-    "description": "Tooltip of the button clearing the typed name"
+    "description": "Tooltip of the button clearing the typed note"
   },
-  "noteCleanupNothingToRename": "Nothing to rename. Tick at least one other spelling.",
-  "noteCleanupRenamePreview": "{count, plural, =1{{count} expense} other{{count} expenses}} will be renamed to “{target}”. Their #tags and currency conversions stay as they are.",
-  "@noteCleanupRenamePreview": {
+  "noteCleanupNothingToChange": "Nothing to change. Tick at least one other spelling.",
+  "noteCleanupUpdatePreview": "{count, plural, =1{{count} expense} other{{count} expenses}} will be updated to “{target}”. Their #tags and currency conversions stay as they are.",
+  "@noteCleanupUpdatePreview": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -228,8 +228,8 @@
       }
     }
   },
-  "noteCleanupRenamePreviewUnticked": "{count, plural, =1{{count} expense} other{{count} expenses}} will be renamed to “{target}”. Their #tags and currency conversions stay as they are. Unticked spellings are left out.",
-  "@noteCleanupRenamePreviewUnticked": {
+  "noteCleanupUpdatePreviewUnticked": "{count, plural, =1{{count} expense} other{{count} expenses}} will be updated to “{target}”. Their #tags and currency conversions stay as they are. Unticked spellings are left out.",
+  "@noteCleanupUpdatePreviewUnticked": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -829,5 +829,79 @@
   "settingsNotAvailable": "n/a",
   "@settingsNotAvailable": {
     "description": "Shown when a version or build number is unknown"
+  },
+  "settingsEditNoteEverywhere": "Edit a note everywhere",
+  "settingsEditNoteEverywhereDescription": "Change a note on every expense using it",
+  "noteEditDescription": "Find a note and edit it on every expense using it. Only your own expenses are changed.",
+  "noteEditSearchHint": "Search your notes",
+  "noteEditNoNotes": "No notes yet",
+  "noteEditNoMatch": "No note matches “{query}”",
+  "@noteEditNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noteEditUpdatedTo": "{count, plural, =1{{count} expense} other{{count} expenses}} updated to “{to}”",
+  "@noteEditUpdatedTo": {
+    "description": "Snackbar after editing a note on every expense using it",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "noteEditNewNote": "New note",
+  "noteEditIn": "Edit in",
+  "@noteEditIn": {
+    "description": "Label of the choice of categories where the note is edited"
+  },
+  "noteEditAllCategories": "All categories · {count}",
+  "@noteEditAllCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noteEditOnlyCategoryTooltip": "Only this category",
+  "noteEditUsedBy": "{count, plural, =1{{count} expense uses} other{{count} expenses use}} “{note}”. Type a new note to edit them.",
+  "@noteEditUsedBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "noteEditPreview": "{count, plural, =1{{count} expense} other{{count} expenses}} will change from “{from}” to “{to}”. Their #tags and currency conversions stay as they are.",
+  "@noteEditPreview": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "noteEditCancel": "Cancel",
+  "noteEditUpdate": "Update {count, plural, =1{{count} expense} other{{count} expenses}}",
+  "@noteEditUpdate": {
+    "description": "Button editing the note on the expenses",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

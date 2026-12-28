@@ -181,6 +181,29 @@ public class ExpenseController {
     return noteCleanupService.merge(currentUser, request);
   }
 
+  @GetMapping("/notes/search")
+  @Operation(
+      description =
+          "The notes (without their tags or currency conversions) of the user's expenses containing the query, ignoring case and accents, with how many expenses use them in each category")
+  public List<NoteSearchResult> searchNotes(
+      @Parameter(description = "Text to look for, every note when empty")
+          @RequestParam(required = false, defaultValue = "")
+          String query,
+      @Parameter(description = "Most results to return") @RequestParam(defaultValue = "50")
+          int limit) {
+    final User currentUser = userService.getCurrentUser();
+    return noteCleanupService.search(currentUser, query, Math.min(limit, 200));
+  }
+
+  @PostMapping("/notes/rename")
+  @Operation(
+      description =
+          "Renames the user's expenses whose note (without its tags) is exactly from to to, in one category or all of them when categoryId is empty, keeping tags and currency conversions. Returns the previous notes to undo it with /notes/merge/undo.")
+  public NoteMergeResult renameNote(@RequestBody NoteRenameRequest request) throws Exception {
+    final User currentUser = userService.getCurrentUser();
+    return noteCleanupService.rename(currentUser, request);
+  }
+
   @PostMapping("/notes/merge/undo")
   @Operation(description = "Puts back the notes a merge changed, as the merge returned them")
   public int undoMergeNotes(@RequestBody List<NoteChange> changes) {

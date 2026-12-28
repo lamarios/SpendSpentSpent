@@ -11,8 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Helps users merge notes written differently that mean the same thing. Only the user's own
- * expenses are looked at and renamed, even on categories shared within a household.
+ * Helps users merge notes written differently that mean the same thing, or rename a note on every
+ * expense using it. Only the user's own expenses are looked at and renamed, even on categories
+ * shared within a household.
  */
 @Service
 public class NoteCleanupService {
@@ -101,13 +102,7 @@ public class NoteCleanupService {
     if (category == null) {
       throw new IllegalArgumentException("Unknown category");
     }
-    String to = NoteSimilarity.body(request.to());
-    if (to.isBlank()) {
-      throw new IllegalArgumentException("The new note can't be empty");
-    }
-    if (NoteSimilarity.TAG.matcher(request.to()).find()) {
-      throw new IllegalArgumentException("The new note can't contain tags");
-    }
+    String to = validTarget(request.to());
     if (request.from() == null || request.from().isEmpty()) {
       throw new IllegalArgumentException("No notes to merge");
     }
@@ -117,15 +112,105 @@ public class NoteCleanupService {
             .filter(Objects::nonNull)
             .map(NoteSimilarity::body)
             .collect(Collectors.toCollection(HashSet::new));
+    return rename(user, expenseRepository.findOwnWithNote(user, category), merged, to);
+  }
+
+  /**
+   * The note bodies of the user's own expenses containing the query, ignoring case and accents: the
+   * ones starting with it first, then the most used.
+   *
+   * @param query the text to look for, every note when blank
+   * @param limit the most results to return
+   */
+  @Transactional(readOnly = true)
+  public List<NoteSearchResult> search(User user, String query, int limit) {
+    String plainQuery = query == null ? "" : NoteSimilarity.plain(query.trim());
+    Map<String, Map<Long, Long>> uses =
+        expenseRepository.findOwnNotes(user).stream()
+            .map(n -> Map.entry(NoteSimilarity.body(n.note()), n.categoryId()))
+            .filter(n -> !n.getKey().isBlank())
+            .filter(n -> NoteSimilarity.plain(n.getKey()).contains(plainQuery))
+            .collect(
+                Collectors.groupingBy(
+                    Map.Entry::getKey,
+                    Collectors.groupingBy(Map.Entry::getValue, Collectors.counting())));
+
+    return uses.entrySet().stream()
+        .map(
+            note -> {
+              List<NoteSearchResult.CategoryUse> categories =
+                  note.getValue().entrySet().stream()
+                      .map(c -> new NoteSearchResult.CategoryUse(c.getKey(), c.getValue()))
+                      .sorted(
+                          Comparator.comparingLong(NoteSearchResult.CategoryUse::count)
+                              .reversed()
+                              .thenComparingLong(NoteSearchResult.CategoryUse::categoryId))
+                      .toList();
+              long total = categories.stream().mapToLong(NoteSearchResult.CategoryUse::count).sum();
+              return new NoteSearchResult(note.getKey(), total, categories);
+            })
+        .sorted(
+            Comparator.comparing((NoteSearchResult r) -> !startsWith(r.note(), plainQuery))
+                .thenComparing(Comparator.comparingLong(NoteSearchResult::total).reversed())
+                .thenComparing(NoteSearchResult::note))
+        .limit(Math.max(limit, 0))
+        .toList();
+  }
+
+  private static boolean startsWith(String note, String plainQuery) {
+    return NoteSimilarity.plain(note).startsWith(plainQuery);
+  }
+
+  /**
+   * Renames the user's own expenses whose note body is exactly from to the new name, in one
+   * category or in all of them, keeping their tags and currency conversions.
+   */
+  @Transactional
+  public NoteMergeResult rename(User user, NoteRenameRequest request) throws SQLException {
+    // the category might belong to a member leaving the household right now
+    householdLocks.shared();
+    String to = validTarget(request.to());
+    String from = NoteSimilarity.body(request.from());
+    if (from.isBlank()) {
+      throw new IllegalArgumentException("No note to rename");
+    }
+
+    List<Expense> expenses;
+    if (request.categoryId() == null) {
+      expenses = expenseRepository.findAllOwnWithNote(user);
+    } else {
+      Category category = categoryService.get(request.categoryId(), user);
+      if (category == null) {
+        throw new IllegalArgumentException("Unknown category");
+      }
+      expenses = expenseRepository.findOwnWithNote(user, category);
+    }
+    return rename(user, expenses, new HashSet<>(Set.of(from)), to);
+  }
+
+  /** The body of the new name of notes, refused when empty or with tags. */
+  private static String validTarget(String note) {
+    String to = NoteSimilarity.body(note);
+    if (to.isBlank()) {
+      throw new IllegalArgumentException("The new note can't be empty");
+    }
+    if (NoteSimilarity.TAG.matcher(note).find()) {
+      throw new IllegalArgumentException("The new note can't contain tags");
+    }
+    return to;
+  }
+
+  /** Renames the expenses whose note body is one of from to to, keeping their tags. */
+  private NoteMergeResult rename(User user, List<Expense> expenses, Set<String> from, String to) {
     // a note already reading the new name is left as it is, even if its spacing or the place of
     // its tags differs, so only the expenses the user was told about change
-    merged.remove(to);
+    from.remove(to);
 
     List<NoteChange> changes = new ArrayList<>();
     List<Expense> renamed = new ArrayList<>();
-    for (Expense expense : expenseRepository.findOwnWithNote(user, category)) {
+    for (Expense expense : expenses) {
       String note = expense.getNote();
-      if (!merged.contains(NoteSimilarity.body(note))) {
+      if (!from.contains(NoteSimilarity.body(note))) {
         continue;
       }
       changes.add(new NoteChange(expense.getId(), note));
