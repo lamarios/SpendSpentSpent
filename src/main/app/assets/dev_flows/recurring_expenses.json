@@ -1,0 +1,1033 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "recurring_expenses",
+      "name": "Add and remove a daily, weekly, monthly and yearly recurring expense",
+      "domain": "recurring",
+      "layer": "ui",
+      "mutates": true,
+      "steps": [
+        {
+          "id": "open_middle",
+          "name": "Go to the middle screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navMiddle"
+          }
+        },
+        {
+          "id": "open_recurring",
+          "name": "Show the recurring expenses",
+          "action": "ui.tap",
+          "params": {
+            "key": "homeRecurringTab"
+          }
+        },
+        {
+          "id": "list_shown",
+          "name": "The recurring expenses are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "breakdown_shown",
+          "name": "Scroll up to the cost breakdown",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "recurringPerYear",
+            "withinKey": "recurringExpenseList",
+            "direction": "up"
+          }
+        },
+        {
+          "id": "read_yearly",
+          "name": "Read the yearly recurring cost",
+          "action": "app.readAmount",
+          "params": {
+            "key": "recurringPerYear"
+          },
+          "extract": {
+            "yearly": "amount",
+            "initialYearly": "amount"
+          }
+        },
+        {
+          "id": "daily_open",
+          "name": "Open the add recurring expense dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "addRecurringExpenseButton"
+          }
+        },
+        {
+          "id": "daily_dialog",
+          "name": "The dialog is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringDialog"
+          }
+        },
+        {
+          "id": "daily_name",
+          "name": "Name it Fanny daily",
+          "action": "ui.enterText",
+          "params": {
+            "key": "recurringNameField",
+            "text": "Fanny daily"
+          }
+        },
+        {
+          "id": "daily_hide_keyboard",
+          "name": "Hide the keyboard",
+          "action": "ui.hideKeyboard"
+        },
+        {
+          "id": "daily_category",
+          "name": "Pick the first category",
+          "action": "ui.tap",
+          "params": {
+            "identifier": "recurringCategoryOption",
+            "index": 0,
+            "withinKey": "recurringDialog"
+          }
+        },
+        {
+          "id": "daily_to_schedule",
+          "name": "Go to the schedule step",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "daily_type",
+          "name": "Pick daily",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringType_0"
+          }
+        },
+        {
+          "id": "daily_to_amount",
+          "name": "Go to the amount step",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "daily_digit_0",
+          "name": "Type 1",
+          "action": "ui.tap",
+          "params": {
+            "text": "1",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "daily_digit_1",
+          "name": "Type 1",
+          "action": "ui.tap",
+          "params": {
+            "text": "1",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "daily_digit_2",
+          "name": "Type 1",
+          "action": "ui.tap",
+          "params": {
+            "text": "1",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "daily_amount_shown",
+          "name": "The amount reads 1.11",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "1.11",
+            "exactText": true,
+            "withinKey": "recurringDialog"
+          }
+        },
+        {
+          "id": "daily_add",
+          "name": "Add the recurring expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "daily_closed",
+          "name": "The dialog closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "recurringDialog"
+          }
+        },
+        {
+          "id": "daily_reloaded",
+          "name": "The list reloads with the cost breakdown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringPerYear"
+          }
+        },
+        {
+          "id": "daily_breakdown",
+          "name": "The breakdown includes 1.11 daily",
+          "action": "app.expectRecurringBreakdown",
+          "params": {
+            "baseYearly": "$vars.yearly",
+            "amount": 1.11,
+            "recurrence": "daily"
+          },
+          "extract": {
+            "yearly": "yearly"
+          }
+        },
+        {
+          "id": "daily_listed",
+          "name": "Fanny daily is in the list",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny daily",
+            "exactText": true,
+            "withinKey": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "weekly_open",
+          "name": "Open the add recurring expense dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "addRecurringExpenseButton"
+          }
+        },
+        {
+          "id": "weekly_dialog",
+          "name": "The dialog is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringDialog"
+          }
+        },
+        {
+          "id": "weekly_name",
+          "name": "Name it Fanny weekly",
+          "action": "ui.enterText",
+          "params": {
+            "key": "recurringNameField",
+            "text": "Fanny weekly"
+          }
+        },
+        {
+          "id": "weekly_hide_keyboard",
+          "name": "Hide the keyboard",
+          "action": "ui.hideKeyboard"
+        },
+        {
+          "id": "weekly_category",
+          "name": "Pick the first category",
+          "action": "ui.tap",
+          "params": {
+            "identifier": "recurringCategoryOption",
+            "index": 0,
+            "withinKey": "recurringDialog"
+          }
+        },
+        {
+          "id": "weekly_to_schedule",
+          "name": "Go to the schedule step",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "weekly_type",
+          "name": "Pick weekly",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringType_1"
+          }
+        },
+        {
+          "id": "weekly_param",
+          "name": "Pick Monday",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringParam_2"
+          }
+        },
+        {
+          "id": "weekly_to_amount",
+          "name": "Go to the amount step",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "weekly_digit_0",
+          "name": "Type 2",
+          "action": "ui.tap",
+          "params": {
+            "text": "2",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "weekly_digit_1",
+          "name": "Type 2",
+          "action": "ui.tap",
+          "params": {
+            "text": "2",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "weekly_digit_2",
+          "name": "Type 2",
+          "action": "ui.tap",
+          "params": {
+            "text": "2",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "weekly_amount_shown",
+          "name": "The amount reads 2.22",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "2.22",
+            "exactText": true,
+            "withinKey": "recurringDialog"
+          }
+        },
+        {
+          "id": "weekly_add",
+          "name": "Add the recurring expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "weekly_closed",
+          "name": "The dialog closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "recurringDialog"
+          }
+        },
+        {
+          "id": "weekly_reloaded",
+          "name": "The list reloads with the cost breakdown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringPerYear"
+          }
+        },
+        {
+          "id": "weekly_breakdown",
+          "name": "The breakdown includes 2.22 weekly",
+          "action": "app.expectRecurringBreakdown",
+          "params": {
+            "baseYearly": "$vars.yearly",
+            "amount": 2.22,
+            "recurrence": "weekly"
+          },
+          "extract": {
+            "yearly": "yearly"
+          }
+        },
+        {
+          "id": "weekly_listed",
+          "name": "Fanny weekly is in the list",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny weekly",
+            "exactText": true,
+            "withinKey": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "monthly_open",
+          "name": "Open the add recurring expense dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "addRecurringExpenseButton"
+          }
+        },
+        {
+          "id": "monthly_dialog",
+          "name": "The dialog is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringDialog"
+          }
+        },
+        {
+          "id": "monthly_name",
+          "name": "Name it Fanny monthly",
+          "action": "ui.enterText",
+          "params": {
+            "key": "recurringNameField",
+            "text": "Fanny monthly"
+          }
+        },
+        {
+          "id": "monthly_hide_keyboard",
+          "name": "Hide the keyboard",
+          "action": "ui.hideKeyboard"
+        },
+        {
+          "id": "monthly_category",
+          "name": "Pick the first category",
+          "action": "ui.tap",
+          "params": {
+            "identifier": "recurringCategoryOption",
+            "index": 0,
+            "withinKey": "recurringDialog"
+          }
+        },
+        {
+          "id": "monthly_to_schedule",
+          "name": "Go to the schedule step",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "monthly_type",
+          "name": "Pick monthly",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringType_2"
+          }
+        },
+        {
+          "id": "monthly_param",
+          "name": "Pick the 15th",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringParam_15"
+          }
+        },
+        {
+          "id": "monthly_to_amount",
+          "name": "Go to the amount step",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "monthly_digit_0",
+          "name": "Type 3",
+          "action": "ui.tap",
+          "params": {
+            "text": "3",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "monthly_digit_1",
+          "name": "Type 3",
+          "action": "ui.tap",
+          "params": {
+            "text": "3",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "monthly_digit_2",
+          "name": "Type 3",
+          "action": "ui.tap",
+          "params": {
+            "text": "3",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "monthly_digit_3",
+          "name": "Type 3",
+          "action": "ui.tap",
+          "params": {
+            "text": "3",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "monthly_amount_shown",
+          "name": "The amount reads 33.33",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "33.33",
+            "exactText": true,
+            "withinKey": "recurringDialog"
+          }
+        },
+        {
+          "id": "monthly_add",
+          "name": "Add the recurring expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "monthly_closed",
+          "name": "The dialog closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "recurringDialog"
+          }
+        },
+        {
+          "id": "monthly_reloaded",
+          "name": "The list reloads with the cost breakdown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringPerYear"
+          }
+        },
+        {
+          "id": "monthly_breakdown",
+          "name": "The breakdown includes 33.33 monthly",
+          "action": "app.expectRecurringBreakdown",
+          "params": {
+            "baseYearly": "$vars.yearly",
+            "amount": 33.33,
+            "recurrence": "monthly"
+          },
+          "extract": {
+            "yearly": "yearly"
+          }
+        },
+        {
+          "id": "monthly_listed",
+          "name": "Fanny monthly is in the list",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny monthly",
+            "exactText": true,
+            "withinKey": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "yearly_open",
+          "name": "Open the add recurring expense dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "addRecurringExpenseButton"
+          }
+        },
+        {
+          "id": "yearly_dialog",
+          "name": "The dialog is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringDialog"
+          }
+        },
+        {
+          "id": "yearly_name",
+          "name": "Name it Fanny yearly",
+          "action": "ui.enterText",
+          "params": {
+            "key": "recurringNameField",
+            "text": "Fanny yearly"
+          }
+        },
+        {
+          "id": "yearly_hide_keyboard",
+          "name": "Hide the keyboard",
+          "action": "ui.hideKeyboard"
+        },
+        {
+          "id": "yearly_category",
+          "name": "Pick the first category",
+          "action": "ui.tap",
+          "params": {
+            "identifier": "recurringCategoryOption",
+            "index": 0,
+            "withinKey": "recurringDialog"
+          }
+        },
+        {
+          "id": "yearly_to_schedule",
+          "name": "Go to the schedule step",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "yearly_type",
+          "name": "Pick yearly",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringType_3"
+          }
+        },
+        {
+          "id": "yearly_param",
+          "name": "Pick June",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringParam_5"
+          }
+        },
+        {
+          "id": "yearly_to_amount",
+          "name": "Go to the amount step",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "yearly_digit_0",
+          "name": "Type 4",
+          "action": "ui.tap",
+          "params": {
+            "text": "4",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "yearly_digit_1",
+          "name": "Type 4",
+          "action": "ui.tap",
+          "params": {
+            "text": "4",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "yearly_digit_2",
+          "name": "Type 4",
+          "action": "ui.tap",
+          "params": {
+            "text": "4",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "yearly_digit_3",
+          "name": "Type 4",
+          "action": "ui.tap",
+          "params": {
+            "text": "4",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "yearly_digit_4",
+          "name": "Type 4",
+          "action": "ui.tap",
+          "params": {
+            "text": "4",
+            "exactText": true,
+            "withinKey": "recurringKeypad"
+          }
+        },
+        {
+          "id": "yearly_amount_shown",
+          "name": "The amount reads 444.44",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "444.44",
+            "exactText": true,
+            "withinKey": "recurringDialog"
+          }
+        },
+        {
+          "id": "yearly_add",
+          "name": "Add the recurring expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringNextButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "yearly_closed",
+          "name": "The dialog closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "recurringDialog"
+          }
+        },
+        {
+          "id": "yearly_reloaded",
+          "name": "The list reloads with the cost breakdown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringPerYear"
+          }
+        },
+        {
+          "id": "yearly_breakdown",
+          "name": "The breakdown includes 444.44 yearly",
+          "action": "app.expectRecurringBreakdown",
+          "params": {
+            "baseYearly": "$vars.yearly",
+            "amount": 444.44,
+            "recurrence": "yearly"
+          },
+          "extract": {
+            "yearly": "yearly"
+          }
+        },
+        {
+          "id": "yearly_listed",
+          "name": "Fanny yearly is in the list",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny yearly",
+            "exactText": true,
+            "withinKey": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "delete_daily_find",
+          "name": "Find Fanny daily",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny daily",
+            "exactText": true,
+            "withinKey": "recurringExpenseList",
+            "direction": "up"
+          }
+        },
+        {
+          "id": "delete_daily_open",
+          "name": "Open Fanny daily",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny daily",
+            "exactText": true,
+            "withinKey": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "delete_daily_view",
+          "name": "The recurring expense is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringExpenseView"
+          }
+        },
+        {
+          "id": "delete_daily_delete",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringDeleteButton"
+          }
+        },
+        {
+          "id": "delete_daily_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringDeleteConfirm"
+          }
+        },
+        {
+          "id": "delete_daily_closed",
+          "name": "The recurring expense closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "recurringExpenseView"
+          }
+        },
+        {
+          "id": "delete_daily_reloaded",
+          "name": "The list reloads with the cost breakdown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringPerYear"
+          }
+        },
+        {
+          "id": "delete_daily_breakdown",
+          "name": "The breakdown no longer includes 1.11 daily",
+          "action": "app.expectRecurringBreakdown",
+          "params": {
+            "baseYearly": "$vars.yearly",
+            "amount": -1.11,
+            "recurrence": "daily"
+          },
+          "extract": {
+            "yearly": "yearly"
+          }
+        },
+        {
+          "id": "delete_weekly_find",
+          "name": "Find Fanny weekly",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny weekly",
+            "exactText": true,
+            "withinKey": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "delete_weekly_open",
+          "name": "Open Fanny weekly",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny weekly",
+            "exactText": true,
+            "withinKey": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "delete_weekly_view",
+          "name": "The recurring expense is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringExpenseView"
+          }
+        },
+        {
+          "id": "delete_weekly_delete",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringDeleteButton"
+          }
+        },
+        {
+          "id": "delete_weekly_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringDeleteConfirm"
+          }
+        },
+        {
+          "id": "delete_weekly_closed",
+          "name": "The recurring expense closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "recurringExpenseView"
+          }
+        },
+        {
+          "id": "delete_weekly_reloaded",
+          "name": "The list reloads with the cost breakdown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringPerYear"
+          }
+        },
+        {
+          "id": "delete_weekly_breakdown",
+          "name": "The breakdown no longer includes 2.22 weekly",
+          "action": "app.expectRecurringBreakdown",
+          "params": {
+            "baseYearly": "$vars.yearly",
+            "amount": -2.22,
+            "recurrence": "weekly"
+          },
+          "extract": {
+            "yearly": "yearly"
+          }
+        },
+        {
+          "id": "delete_monthly_find",
+          "name": "Find Fanny monthly",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny monthly",
+            "exactText": true,
+            "withinKey": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "delete_monthly_open",
+          "name": "Open Fanny monthly",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny monthly",
+            "exactText": true,
+            "withinKey": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "delete_monthly_view",
+          "name": "The recurring expense is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringExpenseView"
+          }
+        },
+        {
+          "id": "delete_monthly_delete",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringDeleteButton"
+          }
+        },
+        {
+          "id": "delete_monthly_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringDeleteConfirm"
+          }
+        },
+        {
+          "id": "delete_monthly_closed",
+          "name": "The recurring expense closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "recurringExpenseView"
+          }
+        },
+        {
+          "id": "delete_monthly_reloaded",
+          "name": "The list reloads with the cost breakdown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringPerYear"
+          }
+        },
+        {
+          "id": "delete_monthly_breakdown",
+          "name": "The breakdown no longer includes 33.33 monthly",
+          "action": "app.expectRecurringBreakdown",
+          "params": {
+            "baseYearly": "$vars.yearly",
+            "amount": -33.33,
+            "recurrence": "monthly"
+          },
+          "extract": {
+            "yearly": "yearly"
+          }
+        },
+        {
+          "id": "delete_yearly_find",
+          "name": "Find Fanny yearly",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny yearly",
+            "exactText": true,
+            "withinKey": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "delete_yearly_open",
+          "name": "Open Fanny yearly",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny yearly",
+            "exactText": true,
+            "withinKey": "recurringExpenseList"
+          }
+        },
+        {
+          "id": "delete_yearly_view",
+          "name": "The recurring expense is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringExpenseView"
+          }
+        },
+        {
+          "id": "delete_yearly_delete",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringDeleteButton"
+          }
+        },
+        {
+          "id": "delete_yearly_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "recurringDeleteConfirm"
+          }
+        },
+        {
+          "id": "delete_yearly_closed",
+          "name": "The recurring expense closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "recurringExpenseView"
+          }
+        },
+        {
+          "id": "delete_yearly_reloaded",
+          "name": "The list reloads with the cost breakdown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "recurringPerYear"
+          }
+        },
+        {
+          "id": "delete_yearly_breakdown",
+          "name": "The breakdown no longer includes 444.44 yearly",
+          "action": "app.expectRecurringBreakdown",
+          "params": {
+            "baseYearly": "$vars.yearly",
+            "amount": -444.44,
+            "recurrence": "yearly"
+          },
+          "extract": {
+            "yearly": "yearly"
+          }
+        },
+        {
+          "id": "back_to_start",
+          "name": "The yearly cost is back to where it started",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "recurringPerYear",
+            "base": "$vars.initialYearly",
+            "plus": 0
+          }
+        }
+      ]
+    }
+  ]
+}

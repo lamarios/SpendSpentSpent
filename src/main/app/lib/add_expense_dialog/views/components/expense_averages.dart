@@ -77,11 +77,19 @@ class RecurringExpenseAverages extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: _InfoTile(label: context.l10n.addExpensePerDay, amount: daily),
+                      child: _InfoTile(
+                        label: context.l10n.addExpensePerDay,
+                        amount: daily,
+                        amountKey: 'recurringPerDay',
+                      ),
                     ),
                     Gap(16),
                     Expanded(
-                      child: _InfoTile(label: context.l10n.addExpensePerMonth, amount: monthly),
+                      child: _InfoTile(
+                        label: context.l10n.addExpensePerMonth,
+                        amount: monthly,
+                        amountKey: 'recurringPerMonth',
+                      ),
                     ),
                   ],
                 ),
@@ -93,11 +101,19 @@ class RecurringExpenseAverages extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: _InfoTile(label: context.l10n.addExpensePerWeek, amount: weekly),
+                      child: _InfoTile(
+                        label: context.l10n.addExpensePerWeek,
+                        amount: weekly,
+                        amountKey: 'recurringPerWeek',
+                      ),
                     ),
                     Gap(16),
                     Expanded(
-                      child: _InfoTile(label: context.l10n.addExpensePerYear, amount: yearly),
+                      child: _InfoTile(
+                        label: context.l10n.addExpensePerYear,
+                        amount: yearly,
+                        amountKey: 'recurringPerYear',
+                      ),
                     ),
                   ],
                 ),
@@ -114,7 +130,10 @@ class _InfoTile extends StatelessWidget {
   final String label;
   final double amount;
 
-  const _InfoTile({required this.label, required this.amount});
+  /// Key of the amount, for the automated UI flows.
+  final String amountKey;
+
+  const _InfoTile({required this.label, required this.amount, required this.amountKey});
 
   @override
   Widget build(BuildContext context) {
@@ -133,7 +152,7 @@ class _InfoTile extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: StylizedAmount(amount: amount, size: 32),
+            child: StylizedAmount(key: ValueKey(amountKey), amount: amount, size: 32),
           ),
         ],
       ),

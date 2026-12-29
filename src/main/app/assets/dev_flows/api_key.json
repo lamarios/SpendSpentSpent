@@ -1,0 +1,334 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "api_key",
+      "name": "Add an API key, use it, check its last use, delete it",
+      "domain": "settings",
+      "layer": "ui",
+      "mutates": true,
+      "steps": [
+        {
+          "id": "open_settings",
+          "name": "Open the settings",
+          "action": "ui.tap",
+          "params": {
+            "key": "settingsButton"
+          }
+        },
+        {
+          "id": "settings_in_place",
+          "name": "The settings page is in place",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "settingsApiKeys"
+          }
+        },
+        {
+          "id": "find_api_keys",
+          "name": "Find the API keys",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "settingsApiKeys"
+          }
+        },
+        {
+          "id": "open_api_keys",
+          "name": "Open the API keys",
+          "action": "ui.tap",
+          "params": {
+            "key": "settingsApiKeys"
+          }
+        },
+        {
+          "id": "api_keys_shown",
+          "name": "The API keys are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "apiKeyAddFab"
+          }
+        },
+        {
+          "id": "open_add",
+          "name": "Tap +",
+          "action": "ui.tap",
+          "params": {
+            "key": "apiKeyAddFab"
+          }
+        },
+        {
+          "id": "add_shown",
+          "name": "The new key sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "apiKeyNameField"
+          }
+        },
+        {
+          "id": "type_name",
+          "name": "Name the key \"Fanny $timestamp\"",
+          "action": "ui.enterText",
+          "params": {
+            "key": "apiKeyNameField",
+            "text": "Fanny $timestamp"
+          }
+        },
+        {
+          "id": "hide_keyboard",
+          "name": "Hide the keyboard",
+          "action": "ui.hideKeyboard"
+        },
+        {
+          "id": "add",
+          "name": "Add the key",
+          "action": "ui.tap",
+          "params": {
+            "key": "apiKeyAddButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "created_shown",
+          "name": "The new key is shown once",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "apiKeyCreatedValue"
+          }
+        },
+        {
+          "id": "read_key",
+          "name": "Read the new key",
+          "action": "app.readFieldText",
+          "params": {
+            "key": "apiKeyCreatedValue"
+          },
+          "extract": {
+            "apiKey": "text"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "close_created",
+          "name": "Close the new key dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "okCancelDialogOk"
+          }
+        },
+        {
+          "id": "created_closed",
+          "name": "The dialog closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "apiKeyCreatedValue"
+          }
+        },
+        {
+          "id": "find_new_key",
+          "name": "The new key is in the list",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "apiKeyLastUsed_Fanny $timestamp",
+            "withinKey": "apiKeyList"
+          }
+        },
+        {
+          "id": "never_used",
+          "name": "The new key was never used",
+          "action": "ui.readText",
+          "params": {
+            "key": "apiKeyLastUsed_Fanny $timestamp"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "equals": "Last used: Never"
+            }
+          ]
+        },
+        {
+          "id": "call_api",
+          "name": "Call the API with the key",
+          "action": "app.callApi",
+          "params": {
+            "apiKey": "$vars.apiKey"
+          },
+          "expect": [
+            {
+              "path": "statusCode",
+              "equals": 200
+            }
+          ]
+        },
+        {
+          "id": "leave_api_keys",
+          "name": "Go back to the settings (a phone shows it as a page over the settings, a tablet next to them)",
+          "action": "ui.back",
+          "when": {
+            "notVisible": {
+              "key": "masterDetailPane"
+            }
+          }
+        },
+        {
+          "id": "leave_api_keys_gone",
+          "name": "The page has closed (a phone only: a tablet shows it next to the settings)",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "apiKeyList"
+          },
+          "when": {
+            "notVisible": {
+              "key": "masterDetailPane"
+            }
+          }
+        },
+        {
+          "id": "settings_shown",
+          "name": "The settings are shown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "settingsApiKeys"
+          }
+        },
+        {
+          "id": "reopen_api_keys",
+          "name": "Open the API keys again",
+          "action": "ui.tap",
+          "params": {
+            "key": "settingsApiKeys"
+          }
+        },
+        {
+          "id": "api_keys_reloaded",
+          "name": "The API keys are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "apiKeyList"
+          }
+        },
+        {
+          "id": "find_key_again",
+          "name": "The key is in the list",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "apiKeyLastUsed_Fanny $timestamp"
+          }
+        },
+        {
+          "id": "last_used_updated",
+          "name": "The key now has a last used date",
+          "action": "ui.readText",
+          "params": {
+            "key": "apiKeyLastUsed_Fanny $timestamp"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "notEquals": "Last used: Never"
+            },
+            {
+              "path": "text",
+              "matches": "^Last used: .+\\d"
+            }
+          ]
+        },
+        {
+          "id": "delete",
+          "name": "Tap delete on the key",
+          "action": "ui.tap",
+          "params": {
+            "key": "apiKeyDelete_Fanny $timestamp"
+          }
+        },
+        {
+          "id": "confirm_delete",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "okCancelDialogOk"
+          }
+        },
+        {
+          "id": "deleted",
+          "name": "The key is gone from the list",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "apiKeyDelete_Fanny $timestamp"
+          }
+        },
+        {
+          "id": "key_refused",
+          "name": "The API refuses the deleted key",
+          "action": "app.callApi",
+          "params": {
+            "apiKey": "$vars.apiKey"
+          },
+          "expect": [
+            {
+              "path": "statusCode",
+              "notEquals": 200
+            }
+          ]
+        },
+        {
+          "id": "leave_api_keys_again",
+          "name": "Leave the API keys (a phone shows it as a page over the settings, a tablet next to them)",
+          "action": "ui.back",
+          "when": {
+            "notVisible": {
+              "key": "masterDetailPane"
+            }
+          }
+        },
+        {
+          "id": "leave_api_keys_again_gone",
+          "name": "The page has closed (a phone only: a tablet shows it next to the settings)",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "apiKeyList"
+          },
+          "when": {
+            "notVisible": {
+              "key": "masterDetailPane"
+            }
+          }
+        },
+        {
+          "id": "leave_api_keys_again_settings_shown",
+          "name": "The settings list is shown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "settingsApiKeys"
+          }
+        },
+        {
+          "id": "leave_settings",
+          "name": "Leave the settings",
+          "action": "ui.back"
+        },
+        {
+          "id": "leave_settings_gone",
+          "name": "The page has closed",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "settingsApiKeys"
+          }
+        },
+        {
+          "id": "back_home",
+          "name": "The app is back",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "settingsButton"
+          }
+        }
+      ]
+    }
+  ]
+}

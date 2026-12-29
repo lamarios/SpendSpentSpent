@@ -135,7 +135,12 @@ class SingleStats extends StatelessWidget {
                         Transform.scale(
                           scale: lerpDouble(1, 1.4, value),
                           alignment: Alignment.centerRight,
-                          child: Text(formatCurrency(stats.amount)),
+                          child: Text(
+                            key: ValueKey(
+                              'stat_${monthly ? 'monthly' : 'yearly'}_${stats.category.id == -1 ? 'total' : stats.category.icon}',
+                            ),
+                            formatCurrency(stats.amount),
+                          ),
                         ),
                       ],
                     ),

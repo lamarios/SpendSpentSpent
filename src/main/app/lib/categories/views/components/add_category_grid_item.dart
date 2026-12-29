@@ -24,6 +24,7 @@ class AddCategoryGridItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return GestureDetector(
+      key: const ValueKey('addCategoryGridItem'),
       onTap: () => showAddCategory(context),
       child: Container(
         alignment: Alignment.center,

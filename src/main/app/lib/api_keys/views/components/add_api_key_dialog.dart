@@ -42,7 +42,7 @@ class AddApiKeyDialog extends StatelessWidget {
               children: [
                 Text(context.l10n.apiKeysKeyName),
                 Gap(4),
-                TextFormField(controller: cubit.controller),
+                TextFormField(key: const ValueKey('apiKeyNameField'), controller: cubit.controller),
                 Gap(16),
                 Text(context.l10n.apiKeysExpiry),
                 Gap(4),
@@ -65,6 +65,7 @@ class AddApiKeyDialog extends StatelessWidget {
                 ),
                 Gap(16),
                 FilledButton.tonalIcon(
+                  key: const ValueKey('apiKeyAddButton'),
                   onPressed: state.name.isEmpty
                       ? null
                       : () {

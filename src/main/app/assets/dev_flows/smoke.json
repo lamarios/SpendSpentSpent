@@ -1,0 +1,17 @@
+{
+  "flows": [
+    {
+      "id": "smoke_home",
+      "name": "Smoke: home screen is up",
+      "layer": "ui",
+      "steps": [
+        {
+          "id": "settings_visible",
+          "name": "Settings button is visible",
+          "action": "ui.waitFor",
+          "params": { "key": "settingsButton", "visible": true }
+        }
+      ]
+    }
+  ]
+}

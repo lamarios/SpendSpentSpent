@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:spend_spent_spent/note_cleanup/states/note_cleanup.dart';
 import 'package:spend_spent_spent/note_cleanup/views/components/note_group_card.dart';
 import 'package:spend_spent_spent/utils/views/components/error_listener.dart';
+import 'package:spend_spent_spent/utils/views/components/hide_snack_bar_on_exit.dart';
 import 'package:spend_spent_spent/utils/l10n.dart';
 
 /// Lists the notes written differently that likely mean the same thing, to merge them.
@@ -32,106 +33,113 @@ class NoteCleanup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => NoteCleanupCubit(const NoteCleanupState()),
-      child: BlocBuilder<NoteCleanupCubit, NoteCleanupState>(
-        builder: (context, state) {
-          final cubit = context.read<NoteCleanupCubit>();
-          final colors = Theme.of(context).colorScheme;
-          final textTheme = Theme.of(context).textTheme;
+    return HideSnackBarOnExit(
+      child: BlocProvider(
+        create: (context) => NoteCleanupCubit(const NoteCleanupState()),
+        child: BlocBuilder<NoteCleanupCubit, NoteCleanupState>(
+          builder: (context, state) {
+            final cubit = context.read<NoteCleanupCubit>();
+            final colors = Theme.of(context).colorScheme;
+            final textTheme = Theme.of(context).textTheme;
 
-          if (state.loading) {
-            return Center(child: LoadingIndicator());
-          }
+            if (state.loading) {
+              return Center(child: LoadingIndicator());
+            }
 
-          final visible = state.visible;
-          final pendingVisible = visible.whereType<PendingGroup>().length;
-          final filters = state.filterCategories;
+            final visible = state.visible;
+            final pendingVisible = visible.whereType<PendingGroup>().length;
+            final filters = state.filterCategories;
 
-          return ErrorHandler<NoteCleanupCubit, NoteCleanupState>(
-            child: RefreshIndicator(
-              onRefresh: cubit.load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-                children: [
-                  if (state.pendingCount > 0)
-                    Text(
-                      context.l10n.noteCleanupSummary(state.pendingCount, state.spellingCount),
-                      style: textTheme.titleSmall,
-                    ),
-                  const Gap(4),
-                  Text(
-                    context.l10n.noteCleanupDescription,
-                    style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-                  ),
-                  const Gap(12),
-                  if (filters.length > 1) ...[
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        spacing: 8,
-                        children: [
-                          FilterChip(
-                            label: Text(context.l10n.noteCleanupFilterAll),
-                            selected: state.categoryFilter == null,
-                            showCheckmark: false,
-                            onSelected: (_) => cubit.filter(null),
-                          ),
-                          for (final id in filters)
-                            FilterChip(
-                              tooltip: context.l10n.noteCleanupFilterCategoryTooltip,
-                              avatar: CategoryBadge(category: state.categories[id], radius: 10),
-                              label: Text(
-                                '${state.entries.where((e) => e is PendingGroup && e.group.categoryId == id).length}',
-                              ),
-                              selected: state.categoryFilter == id,
-                              showCheckmark: false,
-                              onSelected: (_) => cubit.filter(state.categoryFilter == id ? null : id),
-                            ),
-                        ],
+            return ErrorHandler<NoteCleanupCubit, NoteCleanupState>(
+              child: RefreshIndicator(
+                onRefresh: cubit.load,
+                child: ListView(
+                  key: const ValueKey('noteCleanupList'),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
+                  children: [
+                    if (state.pendingCount > 0)
+                      Text(
+                        context.l10n.noteCleanupSummary(state.pendingCount, state.spellingCount),
+                        style: textTheme.titleSmall,
                       ),
-                    ),
-                    const Gap(12),
-                  ],
-                  if (pendingVisible > 0) ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            context.l10n.noteCleanupSuggestionCount(pendingVisible),
-                            style: textTheme.titleSmall?.copyWith(color: colors.onSurfaceVariant),
-                          ),
-                        ),
-                        FilledButton.tonalIcon(
-                          onPressed: state.busy.isNotEmpty
-                              ? null
-                              : () async => _confirm(context, cubit, await cubit.mergeAllSuggestions()),
-                          icon: const Icon(Icons.done_all, size: 18),
-                          label: Text(context.l10n.noteCleanupAcceptAll),
-                        ),
-                      ],
-                    ),
-                    const Gap(12),
-                  ],
-                  for (final entry in visible) ...[_entry(context, cubit, state, entry), const Gap(12)],
-                  if (pendingVisible == 0) ...[
-                    const Gap(32),
-                    Icon(Icons.check_circle_outline, size: 48, color: colors.primary),
-                    const Gap(16),
-                    Text(context.l10n.noteCleanupTidyTitle, textAlign: TextAlign.center, style: textTheme.titleMedium),
                     const Gap(4),
                     Text(
-                      context.l10n.noteCleanupTidyDescription,
-                      textAlign: TextAlign.center,
+                      context.l10n.noteCleanupDescription,
                       style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
                     ),
+                    const Gap(12),
+                    if (filters.length > 1) ...[
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          spacing: 8,
+                          children: [
+                            FilterChip(
+                              label: Text(context.l10n.noteCleanupFilterAll),
+                              selected: state.categoryFilter == null,
+                              showCheckmark: false,
+                              onSelected: (_) => cubit.filter(null),
+                            ),
+                            for (final id in filters)
+                              FilterChip(
+                                tooltip: context.l10n.noteCleanupFilterCategoryTooltip,
+                                avatar: CategoryBadge(category: state.categories[id], radius: 10),
+                                label: Text(
+                                  '${state.entries.where((e) => e is PendingGroup && e.group.categoryId == id).length}',
+                                ),
+                                selected: state.categoryFilter == id,
+                                showCheckmark: false,
+                                onSelected: (_) => cubit.filter(state.categoryFilter == id ? null : id),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const Gap(12),
+                    ],
+                    if (pendingVisible > 0) ...[
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              context.l10n.noteCleanupSuggestionCount(pendingVisible),
+                              style: textTheme.titleSmall?.copyWith(color: colors.onSurfaceVariant),
+                            ),
+                          ),
+                          FilledButton.tonalIcon(
+                            onPressed: state.busy.isNotEmpty
+                                ? null
+                                : () async => _confirm(context, cubit, await cubit.mergeAllSuggestions()),
+                            icon: const Icon(Icons.done_all, size: 18),
+                            label: Text(context.l10n.noteCleanupAcceptAll),
+                          ),
+                        ],
+                      ),
+                      const Gap(12),
+                    ],
+                    for (final entry in visible) ...[_entry(context, cubit, state, entry), const Gap(12)],
+                    if (pendingVisible == 0) ...[
+                      const Gap(32),
+                      Icon(Icons.check_circle_outline, size: 48, color: colors.primary),
+                      const Gap(16),
+                      Text(
+                        context.l10n.noteCleanupTidyTitle,
+                        textAlign: TextAlign.center,
+                        style: textTheme.titleMedium,
+                      ),
+                      const Gap(4),
+                      Text(
+                        context.l10n.noteCleanupTidyDescription,
+                        textAlign: TextAlign.center,
+                        style: textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }

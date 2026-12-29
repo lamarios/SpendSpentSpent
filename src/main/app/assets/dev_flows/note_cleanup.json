@@ -1,0 +1,594 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "note_cleanup",
+      "name": "Merge two similar notes in the note cleanup",
+      "domain": "expenses",
+      "layer": "ui",
+      "mutates": true,
+      "steps": [
+        {
+          "id": "open_middle",
+          "name": "Go to the middle screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navMiddle"
+          }
+        },
+        {
+          "id": "read_first_category",
+          "name": "Read the first category's icon",
+          "action": "ui.readText",
+          "params": {
+            "key": "categoryGrid"
+          },
+          "extract": {
+            "glyph": "text"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "add1_open",
+          "name": "Tap the category for expense 1",
+          "action": "ui.tap",
+          "params": {
+            "text": "$vars.glyph",
+            "exactText": true,
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "add1_sheet",
+          "name": "The add expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add1_type_0_1",
+          "name": "Type 1",
+          "action": "ui.tap",
+          "params": {
+            "text": "1",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add1_type_1_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add1_type_2_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add1_amount",
+          "name": "The amount reads 1.00",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "1.00",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add1_open_note",
+          "name": "Open the note dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteButton"
+          }
+        },
+        {
+          "id": "add1_type_note",
+          "name": "Type the note \"Fanny cleanup $timestamp\"",
+          "action": "ui.enterText",
+          "params": {
+            "key": "expenseNoteField",
+            "text": "Fanny cleanup $timestamp"
+          }
+        },
+        {
+          "id": "add1_confirm_note",
+          "name": "Confirm the note",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteOk"
+          }
+        },
+        {
+          "id": "add1_note_shown",
+          "name": "The note shows on the sheet",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny cleanup $timestamp",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add1_save",
+          "name": "Save the expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseSaveButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "add1_closed",
+          "name": "The add expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_open",
+          "name": "Tap the category for expense 2",
+          "action": "ui.tap",
+          "params": {
+            "text": "$vars.glyph",
+            "exactText": true,
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "add2_sheet",
+          "name": "The add expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_type_0_2",
+          "name": "Type 2",
+          "action": "ui.tap",
+          "params": {
+            "text": "2",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_type_1_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_type_2_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_amount",
+          "name": "The amount reads 2.00",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "2.00",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_open_note",
+          "name": "Open the note dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteButton"
+          }
+        },
+        {
+          "id": "add2_type_note",
+          "name": "Type the note \"fanny cleanups $timestamp\"",
+          "action": "ui.enterText",
+          "params": {
+            "key": "expenseNoteField",
+            "text": "fanny cleanups $timestamp"
+          }
+        },
+        {
+          "id": "add2_confirm_note",
+          "name": "Confirm the note",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteOk"
+          }
+        },
+        {
+          "id": "add2_note_shown",
+          "name": "The note shows on the sheet",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "fanny cleanups $timestamp",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_save",
+          "name": "Save the expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseSaveButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "add2_closed",
+          "name": "The add expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "open_right",
+          "name": "Go to the expense list",
+          "action": "ui.tap",
+          "params": {
+            "key": "navRight"
+          }
+        },
+        {
+          "id": "keep_listed",
+          "name": "The first expense is listed with its note",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny cleanup $timestamp",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "other_listed",
+          "name": "The second expense is listed with the other spelling",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "fanny cleanups $timestamp",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "open_settings",
+          "name": "Open the settings",
+          "action": "ui.tap",
+          "params": {
+            "key": "settingsButton"
+          }
+        },
+        {
+          "id": "settings_shown",
+          "name": "The settings page is in place",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "settingsApiKeys"
+          }
+        },
+        {
+          "id": "find_cleanup",
+          "name": "Find the note cleanup",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "settingsCleanUpNotes"
+          }
+        },
+        {
+          "id": "open_cleanup",
+          "name": "Open the note cleanup",
+          "action": "ui.tap",
+          "params": {
+            "key": "settingsCleanUpNotes"
+          }
+        },
+        {
+          "id": "cleanup_loaded",
+          "name": "The similar notes are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "noteCleanupList"
+          }
+        },
+        {
+          "id": "find_group",
+          "name": "Find the group with the two spellings",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "fanny cleanups $timestamp",
+            "exactText": true,
+            "withinKey": "noteCleanupList"
+          }
+        },
+        {
+          "id": "open_group",
+          "name": "Open the group (the screen opens the first group itself: tapping an open one would untick that spelling)",
+          "action": "ui.tap",
+          "params": {
+            "text": "fanny cleanups $timestamp",
+            "exactText": true,
+            "withinKey": "noteCleanupList"
+          },
+          "when": {
+            "notVisible": {
+              "textRegex": "will be updated to “Fanny cleanup $timestamp”",
+              "withinKey": "noteCleanupList"
+            }
+          }
+        },
+        {
+          "id": "group_open",
+          "name": "The group shows the merge button",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "noteCleanupMerge"
+          }
+        },
+        {
+          "id": "preview",
+          "name": "Both spellings will become \"Fanny cleanup\"",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "1 expense will be updated to “Fanny cleanup $timestamp”",
+            "withinKey": "noteCleanupList"
+          }
+        },
+        {
+          "id": "merge",
+          "name": "Merge the notes",
+          "action": "ui.tap",
+          "params": {
+            "key": "noteCleanupMerge",
+            "enabled": true
+          }
+        },
+        {
+          "id": "merged",
+          "name": "The group is merged into \"Fanny cleanup $timestamp\"",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Merged into “Fanny cleanup $timestamp”",
+            "exactText": true,
+            "withinKey": "noteCleanupList"
+          }
+        },
+        {
+          "id": "leave_cleanup",
+          "name": "Leave the note cleanup (a phone shows it as a page over the settings, a tablet next to them)",
+          "action": "ui.back",
+          "when": {
+            "notVisible": {
+              "key": "masterDetailPane"
+            }
+          }
+        },
+        {
+          "id": "leave_cleanup_gone",
+          "name": "The page has closed (a phone only: a tablet shows it next to the settings)",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "noteCleanupList"
+          },
+          "when": {
+            "notVisible": {
+              "key": "masterDetailPane"
+            }
+          }
+        },
+        {
+          "id": "leave_cleanup_settings_shown",
+          "name": "The settings list is shown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "settingsApiKeys"
+          }
+        },
+        {
+          "id": "leave_settings",
+          "name": "Leave the settings",
+          "action": "ui.back"
+        },
+        {
+          "id": "leave_settings_gone",
+          "name": "The page has closed",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "settingsCleanUpNotes"
+          }
+        },
+        {
+          "id": "back_home",
+          "name": "The app is back",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseList"
+          }
+        },
+        {
+          "id": "snackbar_hidden",
+          "name": "The merge snackbar is gone once out of the note cleanup",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "updated to “Fanny cleanup $timestamp”",
+            "timeoutSeconds": 3
+          }
+        },
+        {
+          "id": "other_gone",
+          "name": "The other spelling is gone from the list",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "fanny cleanups $timestamp",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "both_merged",
+          "name": "Both expenses now have the same note",
+          "action": "app.expectTextCount",
+          "params": {
+            "text": "Fanny cleanup $timestamp",
+            "withinKey": "expenseList",
+            "count": 2
+          }
+        },
+        {
+          "id": "delete1_open",
+          "name": "Open an expense noted \"Fanny cleanup $timestamp\"",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny cleanup $timestamp",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "delete1_sheet",
+          "name": "The expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete1_note",
+          "name": "The expense has the merged note",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny cleanup $timestamp",
+            "exactText": true,
+            "withinKey": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete1_delete",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteButton"
+          }
+        },
+        {
+          "id": "delete1_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteConfirm"
+          }
+        },
+        {
+          "id": "delete1_closed",
+          "name": "The expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete1_one_left",
+          "name": "One expense with the note is left",
+          "action": "app.expectTextCount",
+          "params": {
+            "text": "Fanny cleanup $timestamp",
+            "withinKey": "expenseList",
+            "count": 1
+          }
+        },
+        {
+          "id": "delete2_open",
+          "name": "Open an expense noted \"Fanny cleanup $timestamp\"",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny cleanup $timestamp",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "delete2_sheet",
+          "name": "The expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete2_note",
+          "name": "The expense has the merged note",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny cleanup $timestamp",
+            "exactText": true,
+            "withinKey": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete2_delete",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteButton"
+          }
+        },
+        {
+          "id": "delete2_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteConfirm"
+          }
+        },
+        {
+          "id": "delete2_closed",
+          "name": "The expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "all_deleted",
+          "name": "Both expenses are gone",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Fanny cleanup $timestamp",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -95,6 +95,7 @@ class AddExpense extends StatelessWidget {
           return SssFileListener(
             onFile: (file) => cubit.updateFile(file),
             child: Container(
+              key: const ValueKey('addExpenseSheet'),
               alignment: Alignment.center,
               color: colors.surface.withValues(alpha: 0),
               padding: const EdgeInsets.all(0),
@@ -267,7 +268,11 @@ class AddExpense extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                      KeyPad(addNumber: cubit.addNumber, removeNumber: cubit.removeNumber),
+                                      KeyPad(
+                                        key: const ValueKey('keypad'),
+                                        addNumber: cubit.addNumber,
+                                        removeNumber: cubit.removeNumber,
+                                      ),
                                       const ExpenseActions(),
                                       Padding(
                                         padding: const EdgeInsets.all(8.0),
@@ -276,6 +281,7 @@ class AddExpense extends StatelessWidget {
                                           children: [
                                             Expanded(
                                               child: FilledButton.tonal(
+                                                key: const ValueKey('expenseSaveButton'),
                                                 onPressed: state.value.isNotEmpty
                                                     ? () async {
                                                         double iconHeight = getIconHeight(context) * 0.66;

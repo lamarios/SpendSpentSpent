@@ -36,6 +36,7 @@ class AddCategory extends StatelessWidget {
         builder: (context, state) {
           final cubit = context.read<AddCategoryCubit>();
           return Stack(
+            key: const ValueKey('addCategoryDialog'),
             children: [
               Container(
                 color: colors.surfaceContainer,
@@ -142,6 +143,7 @@ class AddCategory extends StatelessWidget {
                         children: [
                           Expanded(
                             child: FilledButton.tonal(
+                              key: const ValueKey('addCategoryConfirmButton'),
                               onPressed: state.selected != '' ? () => addCategory(context) : null,
                               child: Text(buttonLabel ?? context.l10n.categoriesAddCategoryButton),
                             ),

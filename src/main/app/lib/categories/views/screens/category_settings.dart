@@ -64,6 +64,7 @@ class CategorySettingsScreen extends StatelessWidget {
                       if (state.categories.isNotEmpty)
                         Expanded(
                           child: ReorderableListView.builder(
+                            key: const ValueKey('categorySettingsList'),
                             buildDefaultDragHandles: false,
                             onReorder: cubit.onItemReorder,
                             itemCount: state.categories.length,
@@ -86,6 +87,7 @@ class CategorySettingsScreen extends StatelessWidget {
                             child: Padding(
                               padding: const EdgeInsets.all(8.0),
                               child: FilledButton.tonal(
+                                key: const ValueKey('categorySettingsSave'),
                                 onPressed: () async {
                                   final messenger = ScaffoldMessenger.of(context);
                                   final l10n = context.l10n;

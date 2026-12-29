@@ -33,6 +33,7 @@ class Step1 extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: TextField(
+                  key: const ValueKey('recurringNameField'),
                   controller: cubit.nameController,
                   keyboardType: TextInputType.text,
                   autocorrect: false,
@@ -49,20 +50,30 @@ class Step1 extends StatelessWidget {
                     runSpacing: 4,
                     children: categories
                         .map(
-                          (e) => GestureDetector(
-                            onTap: () => onSelect(e),
-                            child: AnimatedContainer(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: (selected?.icon ?? '') != e.icon ? Colors.transparent : colors.primaryContainer,
-                              ),
-                              duration: panelTransition,
-                              child: Padding(
-                                padding: const EdgeInsets.all(12.0),
-                                child: getIcon(
-                                  e.icon!,
-                                  size: 24,
-                                  color: (selected?.icon ?? '') == e.icon ? colors.onPrimaryContainer : colors.primary,
+                          (e) => Semantics(
+                            identifier: 'recurringCategoryOption',
+                            label: e.icon,
+                            button: true,
+                            selected: (selected?.icon ?? '') == e.icon,
+                            child: GestureDetector(
+                              onTap: () => onSelect(e),
+                              child: AnimatedContainer(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: (selected?.icon ?? '') != e.icon
+                                      ? Colors.transparent
+                                      : colors.primaryContainer,
+                                ),
+                                duration: panelTransition,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(12.0),
+                                  child: getIcon(
+                                    e.icon!,
+                                    size: 24,
+                                    color: (selected?.icon ?? '') == e.icon
+                                        ? colors.onPrimaryContainer
+                                        : colors.primary,
+                                  ),
                                 ),
                               ),
                             ),

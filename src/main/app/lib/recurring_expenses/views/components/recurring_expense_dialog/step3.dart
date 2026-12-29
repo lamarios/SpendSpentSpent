@@ -52,7 +52,7 @@ class Step3 extends StatelessWidget {
             ),
           ],
         ),
-        KeyPad(addNumber: addNumber, removeNumber: removeNumber),
+        KeyPad(key: const ValueKey('recurringKeypad'), addNumber: addNumber, removeNumber: removeNumber),
       ],
     );
   }

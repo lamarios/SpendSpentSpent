@@ -21,6 +21,7 @@ class ApiKeyView extends StatelessWidget {
     return ListTile(
       title: Text(apiKey.keyName),
       trailing: IconButton(
+        key: ValueKey('apiKeyDelete_${apiKey.keyName}'),
         onPressed: () {
           okCancelDialog(
             context,
@@ -51,6 +52,7 @@ class ApiKeyView extends StatelessWidget {
             ],
           ),
           Text(
+            key: ValueKey('apiKeyLastUsed_${apiKey.keyName}'),
             apiKey.lastUsed != null
                 ? context.l10n.apiKeysLastUsed(_df.format(DateTime.fromMillisecondsSinceEpoch(apiKey.lastUsed!)))
                 : context.l10n.apiKeysLastUsedNever,

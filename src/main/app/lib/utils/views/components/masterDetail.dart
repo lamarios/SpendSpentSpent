@@ -27,7 +27,9 @@ class MasterDetailState extends State<MasterDetail> {
       );
     } else {
       setState(() {
-        this.detail = detail;
+        // a new key for each change, so tapping the same entry again starts the detail afresh (and reloads it) as a
+        // phone does when it pushes a new page, instead of reusing the state of the one shown
+        this.detail = KeyedSubtree(key: UniqueKey(), child: detail);
       });
     }
   }
@@ -39,7 +41,9 @@ class MasterDetailState extends State<MasterDetail> {
       return Row(
         children: [
           SizedBox(width: 300, child: widget.master),
-          Expanded(child: detail ?? Container()),
+          Expanded(
+            child: KeyedSubtree(key: const ValueKey('masterDetailPane'), child: detail ?? Container()),
+          ),
         ],
       );
     } else {

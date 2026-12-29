@@ -97,6 +97,7 @@ class MainMenu extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         InkWell(
+                          key: const ValueKey('navLeft'),
                           onTap: () => tabsRouter.setActiveIndex(0),
                           child: Transform.translate(
                             offset: Offset(lerpDouble(110, 0, value / 100)!, 0),
@@ -108,6 +109,7 @@ class MainMenu extends StatelessWidget {
                         ),
                         Gap(24),
                         InkWell(
+                          key: const ValueKey('navMiddle'),
                           onTap: () => tabsRouter.setActiveIndex(1),
                           child: Transform.scale(
                             scale: value / 100,
@@ -116,6 +118,7 @@ class MainMenu extends StatelessWidget {
                         ),
                         Gap(24),
                         InkWell(
+                          key: const ValueKey('navRight'),
                           onTap: () => tabsRouter.setActiveIndex(2),
                           child: Transform.translate(
                             offset: Offset(lerpDouble(-110, 0, value / 100)!, 0),

@@ -136,6 +136,7 @@ class _NoteRenameCardState extends State<NoteRenameCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextField(
+            key: const ValueKey('noteRenameNewNoteField'),
             controller: name,
             autofocus: true,
             enabled: !widget.busy,
@@ -200,6 +201,7 @@ class _NoteRenameCardState extends State<NoteRenameCard> {
               TextButton(onPressed: widget.busy ? null : widget.onToggle, child: Text(context.l10n.noteEditCancel)),
               const Gap(8),
               FilledButton(
+                key: const ValueKey('noteRenameUpdateButton'),
                 onPressed: widget.busy || !canRename ? null : () => widget.onRename(target, categoryId),
                 child: widget.busy
                     ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))

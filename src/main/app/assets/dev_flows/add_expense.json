@@ -1,0 +1,950 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "add_expense",
+      "name": "Add, edit, check and delete an expense",
+      "domain": "expenses",
+      "layer": "ui",
+      "mutates": true,
+      "steps": [
+        {
+          "id": "open_middle",
+          "name": "Go to the middle screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navMiddle"
+          }
+        },
+        {
+          "id": "read_first_category",
+          "name": "Read the first category's icon",
+          "action": "ui.readText",
+          "params": {
+            "key": "categoryGrid"
+          },
+          "extract": {
+            "glyph": "text"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "icon_name",
+          "name": "Name the category icon",
+          "action": "app.iconName",
+          "params": {
+            "glyph": "$vars.glyph"
+          },
+          "extract": {
+            "icon": "icon"
+          }
+        },
+        {
+          "id": "before_open_left",
+          "name": "Go to the left screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navLeft"
+          }
+        },
+        {
+          "id": "before_monthly_tab",
+          "name": "Show the monthly stats",
+          "action": "ui.tap",
+          "params": {
+            "key": "statsMonthlyTab"
+          }
+        },
+        {
+          "id": "before_monthly_loaded",
+          "name": "The monthly stats are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "stats_monthly_list"
+          }
+        },
+        {
+          "id": "before_monthly_scroll",
+          "name": "Scroll to the category's monthly stats",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "stat_monthly_$vars.icon",
+            "withinKey": "stats_monthly_list"
+          }
+        },
+        {
+          "id": "before_monthly_total",
+          "name": "Read the monthly total",
+          "action": "app.readAmount",
+          "params": {
+            "key": "stat_monthly_total"
+          },
+          "extract": {
+            "monthlyTotal": "amount"
+          }
+        },
+        {
+          "id": "before_monthly_category",
+          "name": "Read the category's monthly amount",
+          "action": "app.readAmount",
+          "params": {
+            "key": "stat_monthly_$vars.icon"
+          },
+          "extract": {
+            "monthlyCategory": "amount"
+          }
+        },
+        {
+          "id": "before_yearly_tab",
+          "name": "Show the yearly stats",
+          "action": "ui.tap",
+          "params": {
+            "key": "statsYearlyTab"
+          }
+        },
+        {
+          "id": "before_yearly_loaded",
+          "name": "The yearly stats are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "stats_yearly_list"
+          }
+        },
+        {
+          "id": "before_yearly_scroll",
+          "name": "Scroll to the category's yearly stats",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "stat_yearly_$vars.icon",
+            "withinKey": "stats_yearly_list"
+          }
+        },
+        {
+          "id": "before_yearly_total",
+          "name": "Read the yearly total",
+          "action": "app.readAmount",
+          "params": {
+            "key": "stat_yearly_total"
+          },
+          "extract": {
+            "yearlyTotal": "amount"
+          }
+        },
+        {
+          "id": "before_yearly_category",
+          "name": "Read the category's yearly amount",
+          "action": "app.readAmount",
+          "params": {
+            "key": "stat_yearly_$vars.icon"
+          },
+          "extract": {
+            "yearlyCategory": "amount"
+          }
+        },
+        {
+          "id": "before_open_right",
+          "name": "Go to the right screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navRight"
+          }
+        },
+        {
+          "id": "before_month_total",
+          "name": "Read this month's total",
+          "action": "app.readAmount",
+          "params": {
+            "key": "expensesMonthTotal"
+          },
+          "extract": {
+            "monthExpenses": "amount"
+          }
+        },
+        {
+          "id": "back_to_middle",
+          "name": "Go back to the middle screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navMiddle"
+          }
+        },
+        {
+          "id": "open_add_expense",
+          "name": "Tap the category",
+          "action": "ui.tap",
+          "params": {
+            "text": "$vars.glyph",
+            "exactText": true,
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "add_sheet_open",
+          "name": "The add expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "type_1",
+          "name": "Type 1",
+          "action": "ui.tap",
+          "params": {
+            "text": "1",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "type_2",
+          "name": "Type 2",
+          "action": "ui.tap",
+          "params": {
+            "text": "2",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "type_3",
+          "name": "Type 3",
+          "action": "ui.tap",
+          "params": {
+            "text": "3",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "type_4",
+          "name": "Type 4",
+          "action": "ui.tap",
+          "params": {
+            "text": "4",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "amount_shown",
+          "name": "The amount reads 12.34",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "12.34",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "open_note",
+          "name": "Open the note dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteButton"
+          }
+        },
+        {
+          "id": "type_note",
+          "name": "Type the note",
+          "action": "ui.enterText",
+          "params": {
+            "key": "expenseNoteField",
+            "text": "Fanny test $timestamp"
+          }
+        },
+        {
+          "id": "confirm_note",
+          "name": "Confirm the note",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteOk"
+          }
+        },
+        {
+          "id": "note_shown",
+          "name": "The note shows on the sheet",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny test $timestamp",
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "save_expense",
+          "name": "Save the expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseSaveButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "add_sheet_closed",
+          "name": "The sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "added_open_left",
+          "name": "Go to the left screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navLeft"
+          }
+        },
+        {
+          "id": "added_monthly_tab",
+          "name": "Show the monthly stats",
+          "action": "ui.tap",
+          "params": {
+            "key": "statsMonthlyTab"
+          }
+        },
+        {
+          "id": "added_monthly_loaded",
+          "name": "The monthly stats are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "stats_monthly_list"
+          }
+        },
+        {
+          "id": "added_monthly_scroll",
+          "name": "Scroll to the category's monthly stats",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "stat_monthly_$vars.icon",
+            "withinKey": "stats_monthly_list"
+          }
+        },
+        {
+          "id": "added_monthly_total",
+          "name": "The monthly total went up",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_monthly_total",
+            "base": "$vars.monthlyTotal",
+            "plus": 12.34
+          }
+        },
+        {
+          "id": "added_monthly_category",
+          "name": "The category's monthly amount went up",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_monthly_$vars.icon",
+            "base": "$vars.monthlyCategory",
+            "plus": 12.34
+          }
+        },
+        {
+          "id": "added_yearly_tab",
+          "name": "Show the yearly stats",
+          "action": "ui.tap",
+          "params": {
+            "key": "statsYearlyTab"
+          }
+        },
+        {
+          "id": "added_yearly_loaded",
+          "name": "The yearly stats are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "stats_yearly_list"
+          }
+        },
+        {
+          "id": "added_yearly_scroll",
+          "name": "Scroll to the category's yearly stats",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "stat_yearly_$vars.icon",
+            "withinKey": "stats_yearly_list"
+          }
+        },
+        {
+          "id": "added_yearly_total",
+          "name": "The yearly total went up",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_yearly_total",
+            "base": "$vars.yearlyTotal",
+            "plus": 12.34
+          }
+        },
+        {
+          "id": "added_yearly_category",
+          "name": "The category's yearly amount went up",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_yearly_$vars.icon",
+            "base": "$vars.yearlyCategory",
+            "plus": 12.34
+          }
+        },
+        {
+          "id": "added_open_right",
+          "name": "Go to the right screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navRight"
+          }
+        },
+        {
+          "id": "added_month_total",
+          "name": "This month's total went up",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "expensesMonthTotal",
+            "base": "$vars.monthExpenses",
+            "plus": 12.34
+          }
+        },
+        {
+          "id": "added_in_list",
+          "name": "The expense is in the list with its note",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny test $timestamp",
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "open_expense",
+          "name": "Tap the expense",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny test $timestamp",
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "expense_sheet_open",
+          "name": "The expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "expense_amount",
+          "name": "The expense amount is 12.34",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "expenseMenuAmount",
+            "plus": 12.34
+          }
+        },
+        {
+          "id": "expense_note",
+          "name": "The expense note is shown",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny test $timestamp",
+            "withinKey": "expenseMenu"
+          }
+        },
+        {
+          "id": "edit_open",
+          "name": "Tap edit",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseEditButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "edit_sheet_open",
+          "name": "The edit sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "edit_amount_prefilled",
+          "name": "The amount reads 12.34",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "12.34",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "edit_backspace_0",
+          "name": "Erase a digit",
+          "action": "ui.tap",
+          "params": {
+            "key": "keypadBackspace"
+          }
+        },
+        {
+          "id": "edit_backspace_1",
+          "name": "Erase a digit",
+          "action": "ui.tap",
+          "params": {
+            "key": "keypadBackspace"
+          }
+        },
+        {
+          "id": "edit_backspace_2",
+          "name": "Erase a digit",
+          "action": "ui.tap",
+          "params": {
+            "key": "keypadBackspace"
+          }
+        },
+        {
+          "id": "edit_backspace_3",
+          "name": "Erase a digit",
+          "action": "ui.tap",
+          "params": {
+            "key": "keypadBackspace"
+          }
+        },
+        {
+          "id": "edit_type_5",
+          "name": "Type 5",
+          "action": "ui.tap",
+          "params": {
+            "text": "5",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "edit_type_6",
+          "name": "Type 6",
+          "action": "ui.tap",
+          "params": {
+            "text": "6",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "edit_type_7",
+          "name": "Type 7",
+          "action": "ui.tap",
+          "params": {
+            "text": "7",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "edit_type_8",
+          "name": "Type 8",
+          "action": "ui.tap",
+          "params": {
+            "text": "8",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "edit_amount_shown",
+          "name": "The amount reads 56.78",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "56.78",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "edit_open_note",
+          "name": "Open the note dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteButton"
+          }
+        },
+        {
+          "id": "edit_type_note",
+          "name": "Change the note",
+          "action": "ui.enterText",
+          "params": {
+            "key": "expenseNoteField",
+            "text": "Fanny edited $timestamp"
+          }
+        },
+        {
+          "id": "edit_confirm_note",
+          "name": "Confirm the note",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteOk"
+          }
+        },
+        {
+          "id": "edit_note_shown",
+          "name": "The new note shows on the sheet",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny edited $timestamp",
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "edit_save",
+          "name": "Save the changes",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseSaveButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "edit_sheet_closed",
+          "name": "The edit sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "edited_amount",
+          "name": "The expense amount is now 56.78",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "expenseMenuAmount",
+            "plus": 56.78
+          }
+        },
+        {
+          "id": "edited_note",
+          "name": "The expense shows the new note",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny edited $timestamp",
+            "withinKey": "expenseMenu"
+          }
+        },
+        {
+          "id": "close_expense",
+          "name": "Close the expense",
+          "action": "ui.back"
+        },
+        {
+          "id": "expense_closed",
+          "name": "The expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "edited_month_total",
+          "name": "This month's total counts 56.78 instead of 12.34",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "expensesMonthTotal",
+            "base": "$vars.monthExpenses",
+            "plus": 56.78
+          }
+        },
+        {
+          "id": "old_note_gone",
+          "name": "The old note is gone from the list",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Fanny test $timestamp",
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "edited_in_list",
+          "name": "The new note is in the list",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny edited $timestamp",
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "edited_open_left",
+          "name": "Go to the left screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navLeft"
+          }
+        },
+        {
+          "id": "edited_monthly_tab",
+          "name": "Show the monthly stats",
+          "action": "ui.tap",
+          "params": {
+            "key": "statsMonthlyTab"
+          }
+        },
+        {
+          "id": "edited_monthly_loaded",
+          "name": "The monthly stats are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "stats_monthly_list"
+          }
+        },
+        {
+          "id": "edited_monthly_scroll",
+          "name": "Scroll to the category's monthly stats",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "stat_monthly_$vars.icon",
+            "withinKey": "stats_monthly_list"
+          }
+        },
+        {
+          "id": "edited_monthly_total",
+          "name": "The monthly total counts 56.78 instead of 12.34",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_monthly_total",
+            "base": "$vars.monthlyTotal",
+            "plus": 56.78
+          }
+        },
+        {
+          "id": "edited_monthly_category",
+          "name": "The category's monthly amount counts 56.78 instead of 12.34",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_monthly_$vars.icon",
+            "base": "$vars.monthlyCategory",
+            "plus": 56.78
+          }
+        },
+        {
+          "id": "edited_yearly_tab",
+          "name": "Show the yearly stats",
+          "action": "ui.tap",
+          "params": {
+            "key": "statsYearlyTab"
+          }
+        },
+        {
+          "id": "edited_yearly_loaded",
+          "name": "The yearly stats are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "stats_yearly_list"
+          }
+        },
+        {
+          "id": "edited_yearly_scroll",
+          "name": "Scroll to the category's yearly stats",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "stat_yearly_$vars.icon",
+            "withinKey": "stats_yearly_list"
+          }
+        },
+        {
+          "id": "edited_yearly_total",
+          "name": "The yearly total counts 56.78 instead of 12.34",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_yearly_total",
+            "base": "$vars.yearlyTotal",
+            "plus": 56.78
+          }
+        },
+        {
+          "id": "edited_yearly_category",
+          "name": "The category's yearly amount counts 56.78 instead of 12.34",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_yearly_$vars.icon",
+            "base": "$vars.yearlyCategory",
+            "plus": 56.78
+          }
+        },
+        {
+          "id": "reopen_right",
+          "name": "Go back to the right screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navRight"
+          }
+        },
+        {
+          "id": "reopen_find",
+          "name": "Find the edited expense",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny edited $timestamp",
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "reopen_expense",
+          "name": "Tap the edited expense",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny edited $timestamp",
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "reopen_sheet",
+          "name": "The expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete_expense",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteButton"
+          }
+        },
+        {
+          "id": "confirm_delete",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteConfirm"
+          }
+        },
+        {
+          "id": "expense_sheet_closed",
+          "name": "The expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "removed_from_list",
+          "name": "The expense is gone from the list",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Fanny edited $timestamp",
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "deleted_month_total",
+          "name": "This month's total is back",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "expensesMonthTotal",
+            "base": "$vars.monthExpenses",
+            "plus": 0
+          }
+        },
+        {
+          "id": "deleted_open_left",
+          "name": "Go to the left screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navLeft"
+          }
+        },
+        {
+          "id": "deleted_monthly_tab",
+          "name": "Show the monthly stats",
+          "action": "ui.tap",
+          "params": {
+            "key": "statsMonthlyTab"
+          }
+        },
+        {
+          "id": "deleted_monthly_loaded",
+          "name": "The monthly stats are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "stats_monthly_list"
+          }
+        },
+        {
+          "id": "deleted_monthly_scroll",
+          "name": "Scroll to the category's monthly stats",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "stat_monthly_$vars.icon",
+            "withinKey": "stats_monthly_list"
+          }
+        },
+        {
+          "id": "deleted_monthly_total",
+          "name": "The monthly total is back",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_monthly_total",
+            "base": "$vars.monthlyTotal",
+            "plus": 0
+          }
+        },
+        {
+          "id": "deleted_monthly_category",
+          "name": "The category's monthly amount is back",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_monthly_$vars.icon",
+            "base": "$vars.monthlyCategory",
+            "plus": 0
+          }
+        },
+        {
+          "id": "deleted_yearly_tab",
+          "name": "Show the yearly stats",
+          "action": "ui.tap",
+          "params": {
+            "key": "statsYearlyTab"
+          }
+        },
+        {
+          "id": "deleted_yearly_loaded",
+          "name": "The yearly stats are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "stats_yearly_list"
+          }
+        },
+        {
+          "id": "deleted_yearly_scroll",
+          "name": "Scroll to the category's yearly stats",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "stat_yearly_$vars.icon",
+            "withinKey": "stats_yearly_list"
+          }
+        },
+        {
+          "id": "deleted_yearly_total",
+          "name": "The yearly total is back",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_yearly_total",
+            "base": "$vars.yearlyTotal",
+            "plus": 0
+          }
+        },
+        {
+          "id": "deleted_yearly_category",
+          "name": "The category's yearly amount is back",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "stat_yearly_$vars.icon",
+            "base": "$vars.yearlyCategory",
+            "plus": 0
+          }
+        }
+      ]
+    }
+  ]
+}

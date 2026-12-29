@@ -19,6 +19,7 @@ import 'package:spend_spent_spent/notification_listener/notification_event_liste
 import 'package:spend_spent_spent/notification_listener/states/notification_tapped.dart';
 import 'package:spend_spent_spent/recurring_expenses/state/recurring_expenses.dart';
 import 'package:spend_spent_spent/router.dart';
+import 'package:spend_spent_spent/utils/fanny.dart';
 import 'package:spend_spent_spent/utils/models/socket_message.dart';
 import 'package:spend_spent_spent/utils/views/components/sss_socket_listener.dart';
 
@@ -185,6 +186,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             await refreshHouseholdData();
                           },
                           icon: const Icon(Icons.settings),
+                          key: const ValueKey('settingsButton'),
                         ),
                         if (state.invitations.isNotEmpty)
                           Positioned(
@@ -221,6 +223,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               child: Container(color: Colors.transparent),
                             ),
                           ),
+                          if (kDebugMode)
+                            Positioned(
+                              left: 16,
+                              bottom: 16 + safeAreaPadding,
+                              child: IconButton(
+                                key: const ValueKey('fannyButton'),
+                                tooltip: 'Automated flows',
+                                onPressed: () => openFanny(context),
+                                icon: const Icon(Icons.bug_report),
+                              ),
+                            ),
                           Positioned(
                             left: menuMargin,
                             right: menuMargin,

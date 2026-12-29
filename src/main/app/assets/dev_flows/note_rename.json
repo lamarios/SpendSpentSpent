@@ -1,0 +1,615 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "note_rename",
+      "name": "Edit a note on every expense using it",
+      "domain": "expenses",
+      "layer": "ui",
+      "mutates": true,
+      "steps": [
+        {
+          "id": "open_middle",
+          "name": "Go to the middle screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navMiddle"
+          }
+        },
+        {
+          "id": "read_first_category",
+          "name": "Read the first category's icon",
+          "action": "ui.readText",
+          "params": {
+            "key": "categoryGrid"
+          },
+          "extract": {
+            "glyph": "text"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "add1_open",
+          "name": "Tap the category for expense 1",
+          "action": "ui.tap",
+          "params": {
+            "text": "$vars.glyph",
+            "exactText": true,
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "add1_sheet",
+          "name": "The add expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add1_type_0_1",
+          "name": "Type 1",
+          "action": "ui.tap",
+          "params": {
+            "text": "1",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add1_type_1_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add1_type_2_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add1_amount",
+          "name": "The amount reads 1.00",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "1.00",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add1_open_note",
+          "name": "Open the note dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteButton"
+          }
+        },
+        {
+          "id": "add1_type_note",
+          "name": "Type the note \"Fanny rename $timestamp\"",
+          "action": "ui.enterText",
+          "params": {
+            "key": "expenseNoteField",
+            "text": "Fanny rename $timestamp"
+          }
+        },
+        {
+          "id": "add1_confirm_note",
+          "name": "Confirm the note",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteOk"
+          }
+        },
+        {
+          "id": "add1_note_shown",
+          "name": "The note shows on the sheet",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny rename $timestamp",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add1_save",
+          "name": "Save the expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseSaveButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "add1_closed",
+          "name": "The add expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_open",
+          "name": "Tap the category for expense 2",
+          "action": "ui.tap",
+          "params": {
+            "text": "$vars.glyph",
+            "exactText": true,
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "add2_sheet",
+          "name": "The add expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_type_0_2",
+          "name": "Type 2",
+          "action": "ui.tap",
+          "params": {
+            "text": "2",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_type_1_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_type_2_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_amount",
+          "name": "The amount reads 2.00",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "2.00",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_open_note",
+          "name": "Open the note dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteButton"
+          }
+        },
+        {
+          "id": "add2_type_note",
+          "name": "Type the note \"Fanny rename $timestamp\"",
+          "action": "ui.enterText",
+          "params": {
+            "key": "expenseNoteField",
+            "text": "Fanny rename $timestamp"
+          }
+        },
+        {
+          "id": "add2_confirm_note",
+          "name": "Confirm the note",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteOk"
+          }
+        },
+        {
+          "id": "add2_note_shown",
+          "name": "The note shows on the sheet",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny rename $timestamp",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_save",
+          "name": "Save the expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseSaveButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "add2_closed",
+          "name": "The add expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "open_right",
+          "name": "Go to the expense list",
+          "action": "ui.tap",
+          "params": {
+            "key": "navRight"
+          }
+        },
+        {
+          "id": "both_listed",
+          "name": "Both expenses are listed with the same note",
+          "action": "app.expectTextCount",
+          "params": {
+            "text": "Fanny rename $timestamp",
+            "withinKey": "expenseList",
+            "count": 2
+          }
+        },
+        {
+          "id": "open_settings",
+          "name": "Open the settings",
+          "action": "ui.tap",
+          "params": {
+            "key": "settingsButton"
+          }
+        },
+        {
+          "id": "settings_shown",
+          "name": "The settings page is in place",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "settingsApiKeys"
+          }
+        },
+        {
+          "id": "find_edit_note",
+          "name": "Find \"Edit a note everywhere\"",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "settingsEditNoteEverywhere"
+          }
+        },
+        {
+          "id": "open_edit_note",
+          "name": "Open \"Edit a note everywhere\"",
+          "action": "ui.tap",
+          "params": {
+            "key": "settingsEditNoteEverywhere"
+          }
+        },
+        {
+          "id": "search_shown",
+          "name": "The note search is shown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "noteRenameSearchField"
+          }
+        },
+        {
+          "id": "search",
+          "name": "Search for the note",
+          "action": "ui.enterText",
+          "params": {
+            "key": "noteRenameSearchField",
+            "text": "Fanny rename $timestamp"
+          }
+        },
+        {
+          "id": "search_hide_keyboard",
+          "name": "Hide the keyboard",
+          "action": "ui.hideKeyboard"
+        },
+        {
+          "id": "found",
+          "name": "The note is found",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny rename $timestamp",
+            "exactText": true,
+            "withinKey": "noteRenameList"
+          }
+        },
+        {
+          "id": "found_count",
+          "name": "It is used by the two expenses",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "2 expenses",
+            "exactText": true,
+            "withinKey": "noteRenameList"
+          }
+        },
+        {
+          "id": "open_note",
+          "name": "Open the note",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny rename $timestamp",
+            "exactText": true,
+            "withinKey": "noteRenameList"
+          }
+        },
+        {
+          "id": "note_open",
+          "name": "The new note field is shown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "noteRenameNewNoteField"
+          }
+        },
+        {
+          "id": "type_new_note",
+          "name": "Type the new note \"Fanny renamed $timestamp\"",
+          "action": "ui.enterText",
+          "params": {
+            "key": "noteRenameNewNoteField",
+            "text": "Fanny renamed $timestamp"
+          }
+        },
+        {
+          "id": "new_note_hide_keyboard",
+          "name": "Hide the keyboard",
+          "action": "ui.hideKeyboard"
+        },
+        {
+          "id": "preview",
+          "name": "The preview says both expenses will change",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "2 expenses will change from “Fanny rename $timestamp” to “Fanny renamed $timestamp”",
+            "withinKey": "noteRenameList"
+          }
+        },
+        {
+          "id": "update",
+          "name": "Update the expenses",
+          "action": "ui.tap",
+          "params": {
+            "key": "noteRenameUpdateButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "updated",
+          "name": "The two expenses are updated",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "2 expenses updated to “Fanny renamed $timestamp”",
+            "exactText": true
+          }
+        },
+        {
+          "id": "leave_edit_note",
+          "name": "Leave \"Edit a note everywhere\" (a phone shows it as a page over the settings, a tablet next to them)",
+          "action": "ui.back",
+          "when": {
+            "notVisible": {
+              "key": "masterDetailPane"
+            }
+          }
+        },
+        {
+          "id": "leave_edit_note_gone",
+          "name": "The page has closed (a phone only: a tablet shows it next to the settings)",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "noteRenameList"
+          },
+          "when": {
+            "notVisible": {
+              "key": "masterDetailPane"
+            }
+          }
+        },
+        {
+          "id": "leave_edit_note_settings_shown",
+          "name": "The settings list is shown",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "settingsApiKeys"
+          }
+        },
+        {
+          "id": "leave_settings",
+          "name": "Leave the settings",
+          "action": "ui.back"
+        },
+        {
+          "id": "leave_settings_gone",
+          "name": "The page has closed",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "settingsEditNoteEverywhere"
+          }
+        },
+        {
+          "id": "back_home",
+          "name": "The app is back",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseList"
+          }
+        },
+        {
+          "id": "snackbar_hidden",
+          "name": "The update snackbar is gone",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "updated to “Fanny renamed $timestamp”",
+            "timeoutSeconds": 3
+          }
+        },
+        {
+          "id": "both_renamed",
+          "name": "Both expenses have the new note",
+          "action": "app.expectTextCount",
+          "params": {
+            "text": "Fanny renamed $timestamp",
+            "withinKey": "expenseList",
+            "count": 2
+          }
+        },
+        {
+          "id": "old_gone",
+          "name": "No expense has the old note",
+          "action": "app.expectTextCount",
+          "params": {
+            "text": "Fanny rename $timestamp",
+            "withinKey": "expenseList",
+            "count": 0
+          }
+        },
+        {
+          "id": "delete1_open",
+          "name": "Open an expense noted \"Fanny renamed $timestamp\"",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny renamed $timestamp",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "delete1_sheet",
+          "name": "The expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete1_note",
+          "name": "The expense has the new note",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny renamed $timestamp",
+            "exactText": true,
+            "withinKey": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete1_delete",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteButton"
+          }
+        },
+        {
+          "id": "delete1_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteConfirm"
+          }
+        },
+        {
+          "id": "delete1_closed",
+          "name": "The expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete1_left",
+          "name": "1 expense(s) with the note left",
+          "action": "app.expectTextCount",
+          "params": {
+            "text": "Fanny renamed $timestamp",
+            "withinKey": "expenseList",
+            "count": 1
+          }
+        },
+        {
+          "id": "delete2_open",
+          "name": "Open an expense noted \"Fanny renamed $timestamp\"",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny renamed $timestamp",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "delete2_sheet",
+          "name": "The expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete2_note",
+          "name": "The expense has the new note",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny renamed $timestamp",
+            "exactText": true,
+            "withinKey": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete2_delete",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteButton"
+          }
+        },
+        {
+          "id": "delete2_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteConfirm"
+          }
+        },
+        {
+          "id": "delete2_closed",
+          "name": "The expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete2_left",
+          "name": "0 expense(s) with the note left",
+          "action": "app.expectTextCount",
+          "params": {
+            "text": "Fanny renamed $timestamp",
+            "withinKey": "expenseList",
+            "count": 0
+          }
+        }
+      ]
+    }
+  ]
+}
