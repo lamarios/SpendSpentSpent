@@ -27,6 +27,8 @@ import 'package:spend_spent_spent/utils/views/components/data_change_monitor.dar
 import 'package:spend_spent_spent/utils/views/components/error_listener.dart';
 import 'package:spend_spent_spent/utils/views/components/month_picker.dart';
 
+const double _searchPanelHeight = 250;
+
 @RoutePage()
 class RightColumnTab extends StatelessWidget {
   const RightColumnTab({super.key});
@@ -37,19 +39,24 @@ class RightColumnTab extends StatelessWidget {
 
   Widget getExpensesWidget(BuildContext context, Map<String, DayExpense> expenses) {
     List<String> expensesKeys = expenses.keys.toList();
-    return ListView.builder(
-      itemCount: expenses.length,
-      itemBuilder: (context, index) {
-        return Padding(
-          padding: EdgeInsets.only(bottom: index == expenses.length - 1 ? bottomPadding : 0),
-          child: OneDay(
-            showExpense: (expense) async {
-              await ExpenseMenu.showSheet(context, expense);
-            },
-            expense: expenses[expensesKeys[index]]!,
-          ),
-        );
-      },
+    // the key goes on the list inside, not on what the AnimatedSwitcher swaps: a reload that ends before the old
+    // list has faded out (list → loader → list) would put two 'expenseList' keys side by side in the switcher
+    return KeyedSubtree(
+      child: ListView.builder(
+        key: const ValueKey('expenseList'),
+        itemCount: expenses.length,
+        itemBuilder: (context, index) {
+          return Padding(
+            padding: EdgeInsets.only(bottom: index == expenses.length - 1 ? bottomPadding : 0),
+            child: OneDay(
+              showExpense: (expense) async {
+                await ExpenseMenu.showSheet(context, expense);
+              },
+              expense: expenses[expensesKeys[index]]!,
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -172,7 +179,7 @@ class RightColumnTab extends StatelessWidget {
 
                                       child: SizedBox(
                                         width: lerpDouble(200, TABLET, value),
-                                        height: lerpDouble(40, 250, value),
+                                        height: lerpDouble(40, _searchPanelHeight, value),
                                         child: child,
                                       ),
                                     ),
@@ -182,7 +189,15 @@ class RightColumnTab extends StatelessWidget {
                                   child: AnimatedSwitcher(
                                     duration: animationDuration,
                                     child: state.searchMode
-                                        ? Center(child: Search(search: cubit.search))
+                                        // the panel grows to fit the filters: lay them out at their full height
+                                        // from the start, clipped while it grows, so they never overflow
+                                        ? ClipRect(
+                                            child: OverflowBox(
+                                              minHeight: 0,
+                                              maxHeight: _searchPanelHeight,
+                                              child: Search(search: cubit.search),
+                                            ),
+                                          )
                                         : AnimatedSwitcher(
                                             duration: animationDuration,
                                             child: state.loading
@@ -215,6 +230,7 @@ class RightColumnTab extends StatelessWidget {
                               width: 50,
                               child: Center(
                                 child: IconButton.filledTonal(
+                                  key: const ValueKey('expenseSearchToggle'),
                                   onPressed: cubit.switchSearch,
                                   icon: Icon(state.searchMode ? Icons.clear : Icons.search),
                                 ),
@@ -254,7 +270,12 @@ class RightColumnTab extends StatelessWidget {
                                                   child: Column(
                                                     mainAxisAlignment: MainAxisAlignment.center,
                                                     children: [
-                                                      if (!state.loading) StylizedAmount(amount: state.total, size: 50),
+                                                      if (!state.loading)
+                                                        StylizedAmount(
+                                                          key: const ValueKey('expensesMonthTotal'),
+                                                          amount: state.total,
+                                                          size: 50,
+                                                        ),
                                                       if (!state.searchMode && !state.loading) ...[
                                                         Gap(4),
                                                         DiffWithPreviousPeriod(

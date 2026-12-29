@@ -31,6 +31,7 @@ Future<void> okCancelDialog(
       actions: <Widget>[
         if (showCancel) TextButton(onPressed: () => Navigator.pop(context, null), child: Text(context.l10n.cancel)),
         TextButton(
+          key: const ValueKey('okCancelDialogOk'),
           onPressed: () {
             Navigator.pop(context, 'OK');
             onOk();

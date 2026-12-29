@@ -84,6 +84,7 @@ class Search extends StatelessWidget {
                         secondChild: SizedBox(
                           height: 50,
                           child: ListView(
+                            key: const ValueKey('searchCategories'),
                             scrollDirection: Axis.horizontal,
                             children: state.searchParametersBounds.categories.map((c) {
                               var isSelected =
@@ -133,6 +134,7 @@ class Search extends StatelessWidget {
                     ),
                     Expanded(
                       child: RangeSlider(
+                        key: const ValueKey('searchAmountSlider'),
                         activeColor: colors.primaryContainer,
                         values: RangeValues(
                           state.searchParameters.minAmount.toDouble(),
@@ -161,6 +163,7 @@ class Search extends StatelessWidget {
                     ),
                     Expanded(
                       child: TextField(
+                        key: const ValueKey('searchNoteField'),
                         controller: cubit.noteController,
                         autocorrect: false,
                         decoration: InputDecoration(hintText: context.l10n.expensesSearch),
@@ -174,6 +177,7 @@ class Search extends StatelessWidget {
                   children: [
                     Expanded(
                       child: FilledButton.tonalIcon(
+                        key: const ValueKey('searchDatesButton'),
                         onPressed: () => _setDates(context),
                         label: Text('${_searchFormat.format(from)} - ${_searchFormat.format(to)}'),
                         icon: Icon(Icons.calendar_month),

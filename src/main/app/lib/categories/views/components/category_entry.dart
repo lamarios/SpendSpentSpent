@@ -49,6 +49,7 @@ class CategoryEntry extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(),
           ),
           TextButton(
+            key: const ValueKey('categoryDeleteConfirm'),
             child: Text(context.l10n.delete, style: const TextStyle(color: Colors.red)),
             onPressed: () {
               delete(category);
@@ -73,7 +74,11 @@ class CategoryEntry extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           child: Row(
             children: [
-              ReorderableDragStartListener(index: index, child: const Icon(Icons.drag_handle)),
+              ReorderableDragStartListener(
+                key: ValueKey('categoryDrag_${category.icon}'),
+                index: index,
+                child: const Icon(Icons.drag_handle),
+              ),
               const Gap(20),
               getIcon(category.icon!, color: colors.primary, size: 20),
               const Gap(20),
@@ -91,6 +96,7 @@ class CategoryEntry extends StatelessWidget {
                 ),
               ),
               GestureDetector(
+                key: ValueKey('categoryDelete_${category.icon}'),
                 behavior: HitTestBehavior.translucent,
                 onTap: () => deleteIcon(context),
                 child: const Padding(

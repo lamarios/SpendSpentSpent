@@ -64,6 +64,7 @@ class KeyPad extends StatelessWidget {
         Row(
           children: [
             KeyPadButton(
+              key: const ValueKey('keypadBackspace'),
               onPress: () => removeNumber(),
               child: Container(
                 alignment: Alignment.center,

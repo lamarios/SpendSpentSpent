@@ -1,0 +1,201 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "add_category",
+      "name": "Add the first available category, then delete it",
+      "domain": "categories",
+      "layer": "ui",
+      "mutates": true,
+      "steps": [
+        {
+          "id": "open_middle",
+          "name": "Go to the middle screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navMiddle"
+          }
+        },
+        {
+          "id": "scroll_to_add",
+          "name": "Scroll the grid to the + tile",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "addCategoryGridItem"
+          }
+        },
+        {
+          "id": "open_dialog",
+          "name": "Tap the + tile",
+          "action": "ui.tap",
+          "params": {
+            "key": "addCategoryGridItem"
+          }
+        },
+        {
+          "id": "read_first_option",
+          "name": "Read the first available category icon",
+          "action": "ui.readText",
+          "params": {
+            "identifier": "addCategoryOption",
+            "index": 0,
+            "withinKey": "addCategoryDialog"
+          },
+          "extract": {
+            "icon": "text"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "select_first_option",
+          "name": "Select the first available category",
+          "action": "ui.tap",
+          "params": {
+            "identifier": "addCategoryOption",
+            "index": 0,
+            "withinKey": "addCategoryDialog"
+          }
+        },
+        {
+          "id": "confirm_add",
+          "name": "Tap Add category",
+          "action": "ui.tap",
+          "params": {
+            "key": "addCategoryConfirmButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "dialog_closed",
+          "name": "The dialog closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addCategoryDialog"
+          }
+        },
+        {
+          "id": "category_in_grid",
+          "name": "The new category is in the grid",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "$vars.icon",
+            "exactText": true,
+            "withinKey": "categoryGrid",
+            "unique": true
+          }
+        },
+        {
+          "id": "icon_name",
+          "name": "Name the new category's icon",
+          "action": "app.iconName",
+          "params": {
+            "glyph": "$vars.icon"
+          },
+          "extract": {
+            "iconName": "icon"
+          }
+        },
+        {
+          "id": "scroll_to_settings",
+          "name": "Scroll the grid to the settings tile",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "categorySettingsGridItem",
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "open_settings",
+          "name": "Open the category settings",
+          "action": "ui.tap",
+          "params": {
+            "key": "categorySettingsGridItem"
+          }
+        },
+        {
+          "id": "settings_shown",
+          "name": "The categories are listed",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "categorySettingsList"
+          }
+        },
+        {
+          "id": "find_category",
+          "name": "Find the new category",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "categoryDelete_$vars.iconName",
+            "withinKey": "categorySettingsList"
+          }
+        },
+        {
+          "id": "delete_category",
+          "name": "Tap delete on the new category",
+          "action": "ui.tap",
+          "params": {
+            "key": "categoryDelete_$vars.iconName"
+          }
+        },
+        {
+          "id": "confirm_delete",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "categoryDeleteConfirm"
+          }
+        },
+        {
+          "id": "one_to_delete",
+          "name": "One category will be deleted",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "1 category to delete.",
+            "exactText": true
+          }
+        },
+        {
+          "id": "no_expense_to_delete",
+          "name": "No expense will be deleted with it",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "0 expense to delete.",
+            "exactText": true
+          }
+        },
+        {
+          "id": "save",
+          "name": "Save",
+          "action": "ui.tap",
+          "params": {
+            "key": "categorySettingsSave",
+            "enabled": true
+          }
+        },
+        {
+          "id": "settings_closed",
+          "name": "The category settings close",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "categorySettingsList"
+          }
+        },
+        {
+          "id": "category_gone",
+          "name": "The category is gone from the grid",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "$vars.icon",
+            "exactText": true,
+            "withinKey": "categoryGrid"
+          }
+        }
+      ]
+    }
+  ]
+}

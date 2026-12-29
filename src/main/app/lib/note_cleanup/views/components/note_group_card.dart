@@ -253,6 +253,7 @@ class _NoteGroupCardState extends State<NoteGroupCard> {
               ),
               const Gap(8),
               FilledButton(
+                key: const ValueKey('noteCleanupMerge'),
                 onPressed: widget.busy || !canMerge
                     ? null
                     : () => widget.onMerge(variants.where(isIncluded).map((v) => v.note).toList(), target),

@@ -19,6 +19,7 @@ class MiddleColumnTab extends StatelessWidget {
               padding: const EdgeInsets.only(top: 16.0),
               child: Switcher(
                 labels: [context.l10n.homeTabNormal, context.l10n.homeTabRecurring],
+                keys: const ['homeNormalTab', 'homeRecurringTab'],
                 onSelect: (index) => controller.animateTo(index),
                 selected: controller.index,
               ),

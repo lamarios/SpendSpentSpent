@@ -133,6 +133,7 @@ class Step2 extends StatelessWidget {
                     (index, e) => MapEntry(
                       index,
                       GestureDetector(
+                        key: ValueKey('recurringType_$index'),
                         onTap: () => setType(index),
                         child: AnimatedContainer(
                           decoration: BoxDecoration(
@@ -170,6 +171,7 @@ class Step2 extends StatelessWidget {
                       (index, e) => MapEntry(
                         index,
                         GestureDetector(
+                          key: ValueKey('recurringParam_$index'),
                           onTap: () => setTypeParam(index),
                           child: AnimatedContainer(
                             decoration: BoxDecoration(

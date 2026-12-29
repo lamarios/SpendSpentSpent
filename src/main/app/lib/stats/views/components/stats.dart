@@ -50,19 +50,23 @@ class StatsView extends StatelessWidget {
                             ),
                           ],
                         )
-                      : ListView.builder(
-                          scrollDirection: Axis.vertical,
-                          itemCount: state.stats.length,
-                          itemBuilder: (context, index) {
-                            return Padding(
-                              padding: EdgeInsets.only(bottom: index == state.stats.length - 1 ? bottomPadding : 0),
-                              child: SingleStats(
-                                key: Key(state.stats[index].category.id.toString()),
-                                stats: state.stats[index],
-                                monthly: monthly,
-                              ),
-                            );
-                          },
+                      // keyed inside, not as the switcher's child: a quick reload would put two of the same key side by side
+                      : KeyedSubtree(
+                          child: ListView.builder(
+                            key: ValueKey('stats_${monthly ? 'monthly' : 'yearly'}_list'),
+                            scrollDirection: Axis.vertical,
+                            itemCount: state.stats.length,
+                            itemBuilder: (context, index) {
+                              return Padding(
+                                padding: EdgeInsets.only(bottom: index == state.stats.length - 1 ? bottomPadding : 0),
+                                child: SingleStats(
+                                  key: Key(state.stats[index].category.id.toString()),
+                                  stats: state.stats[index],
+                                  monthly: monthly,
+                                ),
+                              );
+                            },
+                          ),
                         ),
                 ),
               );

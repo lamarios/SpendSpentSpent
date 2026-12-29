@@ -1,0 +1,969 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "search",
+      "name": "Search expenses by category, amount, note and dates",
+      "domain": "expenses",
+      "layer": "ui",
+      "mutates": true,
+      "steps": [
+        {
+          "id": "open_middle",
+          "name": "Go to the middle screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navMiddle"
+          }
+        },
+        {
+          "id": "category_a",
+          "name": "Read the first category",
+          "action": "app.gridCategory",
+          "params": {
+            "index": 0
+          },
+          "extract": {
+            "glyphA": "glyph",
+            "iconA": "icon"
+          }
+        },
+        {
+          "id": "category_b",
+          "name": "Read the second category",
+          "action": "app.gridCategory",
+          "params": {
+            "index": 1
+          },
+          "extract": {
+            "glyphB": "glyph",
+            "iconB": "icon"
+          }
+        },
+        {
+          "id": "add1_open",
+          "name": "Tap the category for the 10 expense",
+          "action": "ui.tap",
+          "params": {
+            "text": "$vars.glyphA",
+            "exactText": true,
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "add1_sheet",
+          "name": "The add expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add1_type_0_1",
+          "name": "Type 1",
+          "action": "ui.tap",
+          "params": {
+            "text": "1",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add1_type_1_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add1_type_2_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add1_type_3_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add1_amount",
+          "name": "The amount reads 10.00",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "10.00",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add1_open_note",
+          "name": "Open the note dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteButton"
+          }
+        },
+        {
+          "id": "add1_type_note",
+          "name": "Type the note \"Fanny search $timestamp small\"",
+          "action": "ui.enterText",
+          "params": {
+            "key": "expenseNoteField",
+            "text": "Fanny search $timestamp small"
+          }
+        },
+        {
+          "id": "add1_confirm_note",
+          "name": "Confirm the note",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteOk"
+          }
+        },
+        {
+          "id": "add1_note_shown",
+          "name": "The note shows on the sheet",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add1_save",
+          "name": "Save the expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseSaveButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "add1_closed",
+          "name": "The add expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_open",
+          "name": "Tap the category for the 10000 expense",
+          "action": "ui.tap",
+          "params": {
+            "text": "$vars.glyphB",
+            "exactText": true,
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "add2_sheet",
+          "name": "The add expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_type_0_1",
+          "name": "Type 1",
+          "action": "ui.tap",
+          "params": {
+            "text": "1",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_type_1_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_type_2_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_type_3_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_type_4_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_type_5_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_type_6_0",
+          "name": "Type 0",
+          "action": "ui.tap",
+          "params": {
+            "text": "0",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "add2_amount",
+          "name": "The amount reads 10000.00",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "10000.00",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_open_note",
+          "name": "Open the note dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteButton"
+          }
+        },
+        {
+          "id": "add2_type_note",
+          "name": "Type the note \"Fanny search $timestamp big\"",
+          "action": "ui.enterText",
+          "params": {
+            "key": "expenseNoteField",
+            "text": "Fanny search $timestamp big"
+          }
+        },
+        {
+          "id": "add2_confirm_note",
+          "name": "Confirm the note",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteOk"
+          }
+        },
+        {
+          "id": "add2_note_shown",
+          "name": "The note shows on the sheet",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "add2_save",
+          "name": "Save the expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseSaveButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "add2_closed",
+          "name": "The add expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "open_right",
+          "name": "Go to the right screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navRight"
+          }
+        },
+        {
+          "id": "search_open",
+          "name": "Open the search",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseSearchToggle"
+          }
+        },
+        {
+          "id": "search_loaded",
+          "name": "The search categories are loaded",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "searchCategories"
+          }
+        },
+        {
+          "id": "unfiltered_small",
+          "name": "The 10 expense shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "unfiltered_big",
+          "name": "The 10000 expense shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "category_filter_find",
+          "name": "the first category is in the search categories",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "$vars.glyphA",
+            "exactText": true,
+            "withinKey": "searchCategories"
+          }
+        },
+        {
+          "id": "category_filter_tap",
+          "name": "Tap the first category",
+          "action": "ui.tap",
+          "params": {
+            "text": "$vars.glyphA",
+            "exactText": true,
+            "withinKey": "searchCategories"
+          }
+        },
+        {
+          "id": "category_filter_small",
+          "name": "The 10 expense, in the first category, shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "category_filter_big",
+          "name": "The 10000 expense, in the second category, is filtered out",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "category_clear_find",
+          "name": "the first category again to clear it is in the search categories",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "$vars.glyphA",
+            "exactText": true,
+            "withinKey": "searchCategories"
+          }
+        },
+        {
+          "id": "category_clear_tap",
+          "name": "Tap the first category again to clear it",
+          "action": "ui.tap",
+          "params": {
+            "text": "$vars.glyphA",
+            "exactText": true,
+            "withinKey": "searchCategories"
+          }
+        },
+        {
+          "id": "category_cleared_small",
+          "name": "The 10 expense shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "category_cleared_big",
+          "name": "The 10000 expense shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "amount_filter",
+          "name": "Drag the minimum amount to 100",
+          "action": "app.dragRangeSlider",
+          "params": {
+            "key": "searchAmountSlider",
+            "thumb": "start",
+            "value": 100
+          },
+          "expect": [
+            {
+              "path": "start",
+              "min": 100
+            },
+            {
+              "path": "start",
+              "max": 10000
+            }
+          ]
+        },
+        {
+          "id": "amount_filter_small",
+          "name": "The 10 expense, under the minimum, is filtered out",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "amount_filter_big",
+          "name": "The 10000 expense shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "amount_reset",
+          "name": "Drag the minimum amount back to the start",
+          "action": "app.dragRangeSlider",
+          "params": {
+            "key": "searchAmountSlider",
+            "thumb": "start",
+            "value": 0
+          },
+          "expect": [
+            {
+              "path": "start",
+              "max": 10
+            }
+          ]
+        },
+        {
+          "id": "amount_cleared_small",
+          "name": "The 10 expense shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "amount_cleared_big",
+          "name": "The 10000 expense shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "note_filter",
+          "name": "Search the note of the 10000 expense",
+          "action": "ui.enterText",
+          "params": {
+            "key": "searchNoteField",
+            "text": "Fanny search $timestamp big"
+          }
+        },
+        {
+          "id": "note_filter_small",
+          "name": "The 10 expense, with another note, is filtered out",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "note_filter_big",
+          "name": "The 10000 expense shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "note_clear",
+          "name": "Clear the note search",
+          "action": "ui.enterText",
+          "params": {
+            "key": "searchNoteField",
+            "text": ""
+          }
+        },
+        {
+          "id": "note_keyboard",
+          "name": "Hide the keyboard",
+          "action": "ui.hideKeyboard"
+        },
+        {
+          "id": "note_cleared_small",
+          "name": "The 10 expense shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "note_cleared_big",
+          "name": "The 10000 expense shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "dates",
+          "name": "Read the dates to type",
+          "action": "app.searchDates",
+          "extract": {
+            "today": "today",
+            "yesterday": "yesterday",
+            "weekBeforeYesterday": "weekBeforeYesterday"
+          }
+        },
+        {
+          "id": "date_filter_open",
+          "name": "Open the date picker",
+          "action": "ui.tap",
+          "params": {
+            "key": "searchDatesButton"
+          }
+        },
+        {
+          "id": "date_filter_input",
+          "name": "Switch the picker to typing the dates",
+          "action": "ui.tap",
+          "params": {
+            "label": "Switch to input"
+          }
+        },
+        {
+          "id": "date_filter_start",
+          "name": "Type the start date",
+          "action": "ui.enterText",
+          "params": {
+            "type": "TextField",
+            "textRegex": "^Start Date$",
+            "text": "$vars.weekBeforeYesterday"
+          }
+        },
+        {
+          "id": "date_filter_end",
+          "name": "Type the end date",
+          "action": "ui.enterText",
+          "params": {
+            "type": "TextField",
+            "textRegex": "^End Date$",
+            "text": "$vars.yesterday"
+          }
+        },
+        {
+          "id": "date_filter_save",
+          "name": "Search until yesterday",
+          "action": "ui.tap",
+          "params": {
+            "text": "OK",
+            "exactText": true,
+            "type": "TextButton"
+          }
+        },
+        {
+          "id": "date_filter_closed",
+          "name": "The date picker closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "label": "Switch to calendar"
+          }
+        },
+        {
+          "id": "date_filter_small",
+          "name": "The 10 expense, from today, is filtered out",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "date_filter_big",
+          "name": "The 10000 expense, from today, is filtered out",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "all_category_find",
+          "name": "the second category is in the search categories",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "$vars.glyphB",
+            "exactText": true,
+            "withinKey": "searchCategories"
+          }
+        },
+        {
+          "id": "all_category_tap",
+          "name": "Tap the second category",
+          "action": "ui.tap",
+          "params": {
+            "text": "$vars.glyphB",
+            "exactText": true,
+            "withinKey": "searchCategories"
+          }
+        },
+        {
+          "id": "all_amount",
+          "name": "Drag the minimum amount to 100",
+          "action": "app.dragRangeSlider",
+          "params": {
+            "key": "searchAmountSlider",
+            "thumb": "start",
+            "value": 100
+          },
+          "expect": [
+            {
+              "path": "start",
+              "min": 100
+            },
+            {
+              "path": "start",
+              "max": 10000
+            }
+          ]
+        },
+        {
+          "id": "all_note",
+          "name": "Search the notes both expenses share",
+          "action": "ui.enterText",
+          "params": {
+            "key": "searchNoteField",
+            "text": "Fanny search $timestamp"
+          }
+        },
+        {
+          "id": "all_keyboard",
+          "name": "Hide the keyboard",
+          "action": "ui.hideKeyboard"
+        },
+        {
+          "id": "all_dates_open",
+          "name": "Open the date picker",
+          "action": "ui.tap",
+          "params": {
+            "key": "searchDatesButton"
+          }
+        },
+        {
+          "id": "all_dates_input",
+          "name": "Switch the picker to typing the dates",
+          "action": "ui.tap",
+          "params": {
+            "label": "Switch to input"
+          }
+        },
+        {
+          "id": "all_dates_start",
+          "name": "Type the start date",
+          "action": "ui.enterText",
+          "params": {
+            "type": "TextField",
+            "textRegex": "^Start Date$",
+            "text": "$vars.today"
+          }
+        },
+        {
+          "id": "all_dates_end",
+          "name": "Type the end date",
+          "action": "ui.enterText",
+          "params": {
+            "type": "TextField",
+            "textRegex": "^End Date$",
+            "text": "$vars.today"
+          }
+        },
+        {
+          "id": "all_dates_save",
+          "name": "Search today",
+          "action": "ui.tap",
+          "params": {
+            "text": "OK",
+            "exactText": true,
+            "type": "TextButton"
+          }
+        },
+        {
+          "id": "all_dates_closed",
+          "name": "The date picker closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "label": "Switch to calendar"
+          }
+        },
+        {
+          "id": "all_big",
+          "name": "The 10000 expense shows",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "all_small",
+          "name": "The 10 expense is filtered out",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "all_one",
+          "name": "Only one expense matches",
+          "action": "app.expectTextCount",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "withinKey": "expenseList",
+            "count": 1
+          }
+        },
+        {
+          "id": "search_close",
+          "name": "Close the search",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseSearchToggle"
+          }
+        },
+        {
+          "id": "search_closed",
+          "name": "The search is closed",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "searchCategories"
+          }
+        },
+        {
+          "id": "delete1_find",
+          "name": "the 10 expense is in the list",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "delete1_open",
+          "name": "Open the 10 expense",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "delete1_sheet",
+          "name": "The expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete1_note",
+          "name": "It is the right expense",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete1_delete",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteButton"
+          }
+        },
+        {
+          "id": "delete1_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteConfirm"
+          }
+        },
+        {
+          "id": "delete1_closed",
+          "name": "The expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete1_gone",
+          "name": "the 10 expense is gone from the list",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Fanny search $timestamp small",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "delete2_find",
+          "name": "the 10000 expense is in the list",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "delete2_open",
+          "name": "Open the 10000 expense",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "delete2_sheet",
+          "name": "The expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete2_note",
+          "name": "It is the right expense",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete2_delete",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteButton"
+          }
+        },
+        {
+          "id": "delete2_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteConfirm"
+          }
+        },
+        {
+          "id": "delete2_closed",
+          "name": "The expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "delete2_gone",
+          "name": "the 10000 expense is gone from the list",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "Fanny search $timestamp big",
+            "exactText": true,
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "back_home",
+          "name": "Go back to the middle screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navMiddle"
+          }
+        }
+      ]
+    }
+  ]
+}

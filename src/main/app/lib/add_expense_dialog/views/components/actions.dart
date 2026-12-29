@@ -84,6 +84,7 @@ class ExpenseActions extends StatelessWidget {
                     ),
                     duration: Duration(milliseconds: panelTransition.inMilliseconds ~/ 2),
                     child: IconButton(
+                      key: const ValueKey('expenseNoteButton'),
                       onPressed: () => showNoteDialog(context),
                       icon: Icon(
                         Icons.comment_rounded,

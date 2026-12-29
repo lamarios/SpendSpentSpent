@@ -103,7 +103,7 @@ class ExpenseList extends StatelessWidget {
 
     return Stack(
       children: [
-        ListView(children: children),
+        ListView(key: const ValueKey('recurringExpenseList'), children: children),
         Positioned(
           right: 20,
           bottom: 120,
@@ -113,6 +113,7 @@ class ExpenseList extends StatelessWidget {
             value: 100,
             builder: (context, value, child) => Transform.scale(scale: value / 100, child: child),
             child: IconButton(
+              key: const ValueKey('addRecurringExpenseButton'),
               iconSize: 36,
               style: ButtonStyle(backgroundColor: WidgetStatePropertyAll(colors.primaryContainer)),
               onPressed: () => showAddRecurringExpenseDialog(context),

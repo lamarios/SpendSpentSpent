@@ -104,6 +104,7 @@ class AddRecurringExpenseDialog extends StatelessWidget {
       child: BlocBuilder<AddRecurringExpenseCubit, AddRecurringExpenseState>(
         builder: (context, state) {
           return Padding(
+            key: const ValueKey('recurringDialog'),
             padding: const EdgeInsets.all(8.0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -136,6 +137,7 @@ class AddRecurringExpenseDialog extends StatelessWidget {
                       ),
                     ),
                     TextButton(
+                      key: const ValueKey('recurringNextButton'),
                       onPressed: state.stepValid && !state.saving ? () => forward(context) : null,
                       child: Text(
                         state.step < 2

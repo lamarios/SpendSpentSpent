@@ -38,6 +38,7 @@ class ManageApiKeys extends StatelessWidget {
                       ),
                       Expanded(
                         child: ListView.separated(
+                          key: const ValueKey('apiKeyList'),
                           itemCount: state.keys.length,
                           itemBuilder: (context, index) =>
                               ApiKeyView(key: ValueKey(state.keys[index].id), apiKey: state.keys[index]),
@@ -51,6 +52,7 @@ class ManageApiKeys extends StatelessWidget {
                   bottom: 32,
                   right: 32,
                   child: FloatingActionButton(
+                    key: const ValueKey('apiKeyAddFab'),
                     onPressed: () async {
                       final newKey = await AddApiKeyDialog.show(context);
                       if (newKey != null) {
@@ -68,7 +70,13 @@ class ManageApiKeys extends StatelessWidget {
                                 Text(context.l10n.apiKeysCreatedWarning),
                                 Row(
                                   children: [
-                                    Expanded(child: TextFormField(readOnly: true, initialValue: createdKey.apiKey)),
+                                    Expanded(
+                                      child: TextFormField(
+                                        key: const ValueKey('apiKeyCreatedValue'),
+                                        readOnly: true,
+                                        initialValue: createdKey.apiKey,
+                                      ),
+                                    ),
                                     IconButton(
                                       onPressed: () async {
                                         await Clipboard.setData(ClipboardData(text: createdKey.apiKey ?? ''));

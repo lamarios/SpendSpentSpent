@@ -216,6 +216,7 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
                                 ),
                               ],
                               SettingsTile(
+                                key: const ValueKey('settingsApiKeys'),
                                 title: Text(context.l10n.settingsApiKeys),
                                 description: Text(context.l10n.settingsApiKeysDescription),
                                 leading: Icon(Icons.api, size: iconSize),
@@ -232,12 +233,14 @@ class SettingsScreenState extends State<SettingsScreen> with AfterLayoutMixin {
                             title: Text(context.l10n.settingsExpensesSection),
                             tiles: [
                               SettingsTile(
+                                key: const ValueKey('settingsCleanUpNotes'),
                                 title: Text(context.l10n.settingsCleanUpNotes),
                                 leading: Icon(Icons.cleaning_services_outlined, size: iconSize),
                                 description: Text(context.l10n.settingsCleanUpNotesDescription),
                                 onPressed: showNoteCleanup,
                               ),
                               SettingsTile(
+                                key: const ValueKey('settingsEditNoteEverywhere'),
                                 title: Text(context.l10n.settingsEditNoteEverywhere),
                                 leading: Icon(Icons.edit_note, size: iconSize),
                                 description: Text(context.l10n.settingsEditNoteEverywhereDescription),

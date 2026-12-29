@@ -40,6 +40,7 @@ class CategoryGrid extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(bottom: bottomPadding),
               child: GridView.builder(
+                key: const ValueKey('categoryGrid'),
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: columns,
                   mainAxisSpacing: 15,

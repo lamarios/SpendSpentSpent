@@ -54,6 +54,7 @@ class RecurringExpenseViewState extends State<RecurringExpenseView> {
             child: Text(context.l10n.cancel, style: TextStyle(color: colors.secondary)),
           ),
           TextButton(
+            key: const ValueKey('recurringDeleteConfirm'),
             onPressed: () async {
               await service.deleteRecurringExpense(widget.expense.id!);
               widget.refreshExpenses();
@@ -71,6 +72,7 @@ class RecurringExpenseViewState extends State<RecurringExpenseView> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Stack(
+      key: const ValueKey('recurringExpenseView'),
       children: [
         RepeatedIconsBackground(
           icon: widget.expense.category.icon!,
@@ -93,6 +95,7 @@ class RecurringExpenseViewState extends State<RecurringExpenseView> {
                 ),
               ),
               GestureDetector(
+                key: const ValueKey('recurringDeleteButton'),
                 behavior: HitTestBehavior.translucent,
                 onTap: () => deleteExpense(context),
                 child: const Padding(

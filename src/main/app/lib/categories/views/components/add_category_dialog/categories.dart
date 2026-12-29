@@ -26,20 +26,26 @@ class Categories extends StatelessWidget {
               children:
                   categories
                       ?.map(
-                        (e) => GestureDetector(
-                          onTap: () => onSelect(e),
-                          child: AnimatedContainer(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: selected == e ? colors.primaryContainer : Colors.transparent,
-                            ),
-                            duration: panelTransition,
-                            child: Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: getIcon(
-                                e,
-                                size: 30,
-                                color: selected == e ? colors.onPrimaryContainer : colors.primary,
+                        (e) => Semantics(
+                          identifier: 'addCategoryOption',
+                          label: e,
+                          button: true,
+                          selected: selected == e,
+                          child: GestureDetector(
+                            onTap: () => onSelect(e),
+                            child: AnimatedContainer(
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: selected == e ? colors.primaryContainer : Colors.transparent,
+                              ),
+                              duration: panelTransition,
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: getIcon(
+                                  e,
+                                  size: 30,
+                                  color: selected == e ? colors.onPrimaryContainer : colors.primary,
+                                ),
                               ),
                             ),
                           ),

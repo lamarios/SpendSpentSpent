@@ -4,6 +4,9 @@ import 'package:spend_spent_spent/globals.dart';
 
 class Switcher extends StatelessWidget {
   final List<String> labels;
+
+  /// Optional keys for each label's tap target, in the same order as [labels].
+  final List<String>? keys;
   final double backgroundPadding;
 
   final int selected;
@@ -13,6 +16,7 @@ class Switcher extends StatelessWidget {
     super.key,
     this.backgroundPadding = 0,
     required this.labels,
+    this.keys,
     required this.selected,
     required this.onSelect,
   });
@@ -70,6 +74,7 @@ class Switcher extends StatelessWidget {
                       (i, e) => MapEntry(
                         i,
                         GestureDetector(
+                          key: keys != null ? ValueKey(keys![i]) : null,
                           behavior: HitTestBehavior.translucent,
                           onTap: () => onSelect(i),
                           child: Container(

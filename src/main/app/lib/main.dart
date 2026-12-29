@@ -15,6 +15,7 @@ import 'package:spend_spent_spent/notification_listener/states/notification_tapp
 import 'package:spend_spent_spent/router.dart';
 import 'package:spend_spent_spent/settings/state/app_settings.dart';
 import 'package:spend_spent_spent/settings/views/screens/settings.dart';
+import 'package:spend_spent_spent/utils/fanny.dart';
 import 'package:spend_spent_spent/utils/l10n.dart';
 import 'package:spend_spent_spent/utils/preferences.dart';
 
@@ -31,6 +32,10 @@ Future<void> main() async {
   });
 
   WidgetsFlutterBinding.ensureInitialized();
+
+  if (kDebugMode) {
+    setupFanny();
+  }
 
   // set up standard user creds
   var existingToken = await Preferences.get(Preferences.TOKEN);

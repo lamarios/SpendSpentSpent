@@ -1,0 +1,445 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "reorder_categories",
+      "name": "Add two categories, swap them, check the grid, delete them",
+      "domain": "categories",
+      "layer": "ui",
+      "mutates": true,
+      "steps": [
+        {
+          "id": "open_middle",
+          "name": "Go to the middle screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navMiddle"
+          }
+        },
+        {
+          "id": "addA_scroll",
+          "name": "Scroll the grid to the + tile",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "addCategoryGridItem"
+          }
+        },
+        {
+          "id": "addA_open",
+          "name": "Tap the + tile",
+          "action": "ui.tap",
+          "params": {
+            "key": "addCategoryGridItem"
+          }
+        },
+        {
+          "id": "addA_read",
+          "name": "Read the first available category icon for the first new category",
+          "action": "ui.readText",
+          "params": {
+            "identifier": "addCategoryOption",
+            "index": 0,
+            "withinKey": "addCategoryDialog"
+          },
+          "extract": {
+            "glyphA": "text"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "addA_select",
+          "name": "Select it",
+          "action": "ui.tap",
+          "params": {
+            "identifier": "addCategoryOption",
+            "index": 0,
+            "withinKey": "addCategoryDialog"
+          }
+        },
+        {
+          "id": "addA_confirm",
+          "name": "Tap Add category",
+          "action": "ui.tap",
+          "params": {
+            "key": "addCategoryConfirmButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "addA_closed",
+          "name": "The dialog closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addCategoryDialog"
+          }
+        },
+        {
+          "id": "addA_in_grid",
+          "name": "The first new category is in the grid",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "$vars.glyphA",
+            "exactText": true,
+            "withinKey": "categoryGrid",
+            "unique": true
+          }
+        },
+        {
+          "id": "addA_name",
+          "name": "Name the first new category's icon",
+          "action": "app.iconName",
+          "params": {
+            "glyph": "$vars.glyphA"
+          },
+          "extract": {
+            "iconA": "icon"
+          }
+        },
+        {
+          "id": "addB_scroll",
+          "name": "Scroll the grid to the + tile",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "addCategoryGridItem"
+          }
+        },
+        {
+          "id": "addB_open",
+          "name": "Tap the + tile",
+          "action": "ui.tap",
+          "params": {
+            "key": "addCategoryGridItem"
+          }
+        },
+        {
+          "id": "addB_read",
+          "name": "Read the first available category icon for the second new category",
+          "action": "ui.readText",
+          "params": {
+            "identifier": "addCategoryOption",
+            "index": 0,
+            "withinKey": "addCategoryDialog"
+          },
+          "extract": {
+            "glyphB": "text"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "addB_select",
+          "name": "Select it",
+          "action": "ui.tap",
+          "params": {
+            "identifier": "addCategoryOption",
+            "index": 0,
+            "withinKey": "addCategoryDialog"
+          }
+        },
+        {
+          "id": "addB_confirm",
+          "name": "Tap Add category",
+          "action": "ui.tap",
+          "params": {
+            "key": "addCategoryConfirmButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "addB_closed",
+          "name": "The dialog closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addCategoryDialog"
+          }
+        },
+        {
+          "id": "addB_in_grid",
+          "name": "The second new category is in the grid",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "$vars.glyphB",
+            "exactText": true,
+            "withinKey": "categoryGrid",
+            "unique": true
+          }
+        },
+        {
+          "id": "addB_name",
+          "name": "Name the second new category's icon",
+          "action": "app.iconName",
+          "params": {
+            "glyph": "$vars.glyphB"
+          },
+          "extract": {
+            "iconB": "icon"
+          }
+        },
+        {
+          "id": "grid_before",
+          "name": "In the grid, the first new category comes before the second",
+          "action": "app.expectCategoryOrder",
+          "params": {
+            "first": "$vars.iconA",
+            "second": "$vars.iconB",
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "settings_scroll",
+          "name": "Scroll the grid to the settings tile",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "categorySettingsGridItem",
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "settings_open",
+          "name": "Open the category settings",
+          "action": "ui.tap",
+          "params": {
+            "key": "categorySettingsGridItem"
+          }
+        },
+        {
+          "id": "settings_shown",
+          "name": "The categories are listed",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "categorySettingsList"
+          }
+        },
+        {
+          "id": "find_second",
+          "name": "Find the second new category",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "categoryDrag_$vars.iconB",
+            "withinKey": "categorySettingsList"
+          }
+        },
+        {
+          "id": "find_first",
+          "name": "The first new category is shown too",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "categoryDrag_$vars.iconA",
+            "withinKey": "categorySettingsList"
+          }
+        },
+        {
+          "id": "list_before",
+          "name": "In the settings, the first new category comes before the second",
+          "action": "app.expectCategoryOrder",
+          "params": {
+            "first": "$vars.iconA",
+            "second": "$vars.iconB",
+            "withinKey": "categorySettingsList"
+          }
+        },
+        {
+          "id": "swap",
+          "name": "Drag the first new category below the second",
+          "action": "ui.drag",
+          "params": {
+            "fromKey": "categoryDrag_$vars.iconA",
+            "toKey": "categoryDrag_$vars.iconB"
+          }
+        },
+        {
+          "id": "list_swapped",
+          "name": "In the settings, the second new category now comes first",
+          "action": "app.expectCategoryOrder",
+          "params": {
+            "first": "$vars.iconB",
+            "second": "$vars.iconA",
+            "withinKey": "categorySettingsList"
+          }
+        },
+        {
+          "id": "save",
+          "name": "Save",
+          "action": "ui.tap",
+          "params": {
+            "key": "categorySettingsSave",
+            "enabled": true
+          }
+        },
+        {
+          "id": "settings_closed",
+          "name": "The category settings close",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "categorySettingsList"
+          }
+        },
+        {
+          "id": "grid_swapped",
+          "name": "In the grid, the second new category now comes first",
+          "action": "app.expectCategoryOrder",
+          "params": {
+            "first": "$vars.iconB",
+            "second": "$vars.iconA",
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "cleanup_scroll",
+          "name": "Scroll the grid to the settings tile",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "categorySettingsGridItem",
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "cleanup_open",
+          "name": "Open the category settings",
+          "action": "ui.tap",
+          "params": {
+            "key": "categorySettingsGridItem"
+          }
+        },
+        {
+          "id": "cleanup_shown",
+          "name": "The categories are listed",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "categorySettingsList"
+          }
+        },
+        {
+          "id": "deleteA_find",
+          "name": "Find the first new category",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "categoryDelete_$vars.iconA",
+            "withinKey": "categorySettingsList"
+          }
+        },
+        {
+          "id": "deleteA",
+          "name": "Tap delete on the first new category",
+          "action": "ui.tap",
+          "params": {
+            "key": "categoryDelete_$vars.iconA"
+          }
+        },
+        {
+          "id": "deleteA_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "categoryDeleteConfirm"
+          }
+        },
+        {
+          "id": "deleteA_dialog_closed",
+          "name": "The confirmation closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "categoryDeleteConfirm"
+          }
+        },
+        {
+          "id": "deleteB_find",
+          "name": "Find the second new category",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "key": "categoryDelete_$vars.iconB",
+            "withinKey": "categorySettingsList"
+          }
+        },
+        {
+          "id": "deleteB",
+          "name": "Tap delete on the second new category",
+          "action": "ui.tap",
+          "params": {
+            "key": "categoryDelete_$vars.iconB"
+          }
+        },
+        {
+          "id": "deleteB_confirm",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "categoryDeleteConfirm"
+          }
+        },
+        {
+          "id": "deleteB_dialog_closed",
+          "name": "The confirmation closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "categoryDeleteConfirm"
+          }
+        },
+        {
+          "id": "two_to_delete",
+          "name": "Two categories will be deleted",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "2 categories to delete.",
+            "exactText": true
+          }
+        },
+        {
+          "id": "no_expense_to_delete",
+          "name": "No expense will be deleted with them",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "0 expense to delete.",
+            "exactText": true
+          }
+        },
+        {
+          "id": "cleanup_save",
+          "name": "Save",
+          "action": "ui.tap",
+          "params": {
+            "key": "categorySettingsSave",
+            "enabled": true
+          }
+        },
+        {
+          "id": "cleanup_closed",
+          "name": "The category settings close",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "categorySettingsList"
+          }
+        },
+        {
+          "id": "goneA",
+          "name": "The first new category is gone from the grid",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "$vars.glyphA",
+            "exactText": true,
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "goneB",
+          "name": "The second new category is gone from the grid",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "text": "$vars.glyphB",
+            "exactText": true,
+            "withinKey": "categoryGrid"
+          }
+        }
+      ]
+    }
+  ]
+}

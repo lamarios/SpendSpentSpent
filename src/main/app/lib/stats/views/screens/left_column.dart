@@ -19,6 +19,7 @@ class LeftColumnTab extends StatelessWidget {
               padding: const EdgeInsets.only(top: 16),
               child: Switcher(
                 labels: [context.l10n.statsTabMonthly, context.l10n.statsTabYearly],
+                keys: const ['statsMonthlyTab', 'statsYearlyTab'],
                 onSelect: (index) => tabController.animateTo(index),
                 selected: tabController.index,
               ),

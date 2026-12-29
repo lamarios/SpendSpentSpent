@@ -26,7 +26,11 @@ class ExpenseNoteDialog extends StatelessWidget {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.l10n.cancel)),
-            TextButton(onPressed: () => Navigator.of(context).pop(note), child: Text(context.l10n.addExpenseNoteOk)),
+            TextButton(
+              key: const ValueKey('expenseNoteOk'),
+              onPressed: () => Navigator.of(context).pop(note),
+              child: Text(context.l10n.addExpenseNoteOk),
+            ),
           ],
         ),
       ),
@@ -47,7 +51,9 @@ class ExpenseNoteDialog extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(child: TextField(controller: cubit.controller)),
+                  Expanded(
+                    child: TextField(key: const ValueKey('expenseNoteField'), controller: cubit.controller),
+                  ),
                   IconButton(
                     onPressed: () => cubit.controller.clear(),
                     icon: Icon(Icons.clear, size: 20),

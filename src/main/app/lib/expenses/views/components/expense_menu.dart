@@ -68,6 +68,7 @@ class ExpenseMenu extends StatelessWidget {
             },
           ),
           TextButton(
+            key: const ValueKey('expenseDeleteConfirm'),
             child: Text(context.l10n.delete, style: const TextStyle(color: Colors.red)),
             onPressed: () {
               deleteExpense(context);
@@ -103,6 +104,7 @@ class ExpenseMenu extends StatelessWidget {
           final screenSize = MediaQuery.sizeOf(context);
 
           return Padding(
+            key: const ValueKey('expenseMenu'),
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -114,7 +116,7 @@ class ExpenseMenu extends StatelessWidget {
                   spacing: 12,
                   children: [
                     getIcon(expense.category.icon!, size: 32, color: colors.onSurface),
-                    StylizedAmount(amount: expense.amount, size: 40),
+                    StylizedAmount(key: const ValueKey('expenseMenuAmount'), amount: expense.amount, size: 40),
                   ],
                 ),
                 if (expense.note != null && expense.note!.trim().isNotEmpty)
@@ -185,12 +187,14 @@ class ExpenseMenu extends StatelessWidget {
                     children: [
                       Expanded(
                         child: FilledButton.tonalIcon(
+                          key: const ValueKey('expenseEditButton'),
                           icon: Icon(Icons.edit),
                           onPressed: state.loading ? null : () => editExpense(context, expense),
                           label: Text(context.l10n.expensesEditExpense),
                         ),
                       ),
                       IconButton.filledTonal(
+                        key: const ValueKey('expenseDeleteButton'),
                         icon: Icon(Icons.delete),
                         style: ButtonStyle(
                           backgroundColor: WidgetStatePropertyAll(colors.errorContainer),
