@@ -4,6 +4,7 @@ import com.ftpix.sss.models.*;
 import com.ftpix.sss.persistence.FilesRepository;
 import java.io.*;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.security.SecureRandom;
 import java.security.spec.KeySpec;
@@ -131,8 +132,36 @@ public class FileService {
 
   @Transactional
   public void deleteFile(SSSFile file) {
-    deletePhysicalFile(new File(filePath + "/" + file.getFileName()));
+    resolveInFilesFolder(file.getFileName())
+        .ifPresentOrElse(
+            this::deletePhysicalFile,
+            () -> log.warn("Not deleting file {}, invalid file name", file.getId()));
     filesRepository.delete(file);
+  }
+
+  /**
+   * Resolves a file name inside the files folder.
+   *
+   * @return the file, or empty if the name is blank or doesn't point to something inside the files
+   *     folder
+   */
+  Optional<File> resolveInFilesFolder(String fileName) {
+    if (fileName == null || fileName.isBlank()) {
+      return Optional.empty();
+    }
+
+    try {
+      Path base = Path.of(filePath).toRealPath();
+      Path resolved = base.resolve(fileName).normalize();
+      if (!resolved.startsWith(base)
+          || resolved.equals(base)
+          || (Files.exists(resolved) && !resolved.toRealPath().startsWith(base))) {
+        return Optional.empty();
+      }
+      return Optional.of(resolved.toFile());
+    } catch (IOException | InvalidPathException e) {
+      return Optional.empty();
+    }
   }
 
   @Transactional
@@ -235,7 +264,10 @@ public class FileService {
         return consumer.apply(temp);
       } else {
         // legacy non encrypted files
-        f = new File(filePath + "/" + sssFile.getFileName());
+        f =
+            resolveInFilesFolder(sssFile.getFileName())
+                .orElseThrow(
+                    () -> new SecurityException("Invalid file name for file " + sssFile.getId()));
         return consumer.apply(f);
       }
     } finally {

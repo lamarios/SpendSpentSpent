@@ -1,6 +1,7 @@
 package com.ftpix.sss.models;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.ftpix.sss.persistence.listeners.FileListener;
 import com.ftpix.sss.persistence.utils.CsvToListConverter;
 import com.ftpix.sss.persistence.utils.FileAmountsConverter;
@@ -29,6 +30,8 @@ public class SSSFile {
   @Convert(converter = FileAmountsConverter.class)
   private List<Double> amounts;
 
+  // server managed, a client supplied value could point outside of the files folder
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   private String fileName;
 
   @Column(name = "time_created")
@@ -39,6 +42,7 @@ public class SSSFile {
 
   @ManyToOne
   @JoinColumn(name = "user_id")
+  @JsonProperty(access = JsonProperty.Access.READ_ONLY)
   private User user;
 
   @JsonIgnore
