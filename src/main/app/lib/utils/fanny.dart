@@ -1,11 +1,20 @@
+import 'dart:ui' as ui;
+
 import 'package:fanny/fanny.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RenderImage;
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:spend_spent_spent/add_expense_dialog/state/expense_file_management.dart';
 import 'package:spend_spent_spent/categories/models/category.dart';
 import 'package:spend_spent_spent/categories/views/components/category_entry.dart';
 import 'package:spend_spent_spent/categories/views/components/category_grid_item.dart';
+import 'package:spend_spent_spent/expenses/models/sss_file.dart';
+import 'package:spend_spent_spent/expenses/views/components/expense.dart';
+import 'package:spend_spent_spent/utils/views/components/expense_image.dart';
 import 'package:spend_spent_spent/globals.dart';
 import 'package:spend_spent_spent/icons.dart';
 import 'package:spend_spent_spent/service.dart';
@@ -16,6 +25,12 @@ const fannyRouteName = 'fanny';
 
 const _amountTimeout = Duration(seconds: 10);
 const _pollInterval = Duration(milliseconds: 200);
+// pictures are downloaded and decoded, give them more time than an amount
+const _imageTimeout = Duration(seconds: 20);
+
+/// Size of the picture app.attachTestPicture uploads, to tell it apart from any other picture once displayed.
+const _testPictureWidth = 64;
+const _testPictureHeight = 48;
 
 /// Same format as formatCurrency, used to parse the amounts back.
 final _amountFormat = NumberFormat.currency(decimalDigits: 2, symbol: '');
@@ -305,6 +320,30 @@ void setupFanny() {
   );
 
   registry.register(
+    'app.attachTestPicture',
+    _attachTestPicture,
+    spec: const FannyActionSpec(
+      description:
+          'Uploads a $_testPictureWidth×$_testPictureHeight picture from the open picture sheet, as if picked from '
+          'the gallery',
+      returns: {'status', 'fileId', 'count', 'width', 'height'},
+    ),
+  );
+
+  registry.register(
+    'app.expectExpenseImage',
+    _expectExpenseImage,
+    spec: const FannyActionSpec(
+      description:
+          'Waits until the first expense picture under a key, or in the row of the expense with a note, is downloaded '
+          'and decoded',
+      requiredParams: {'withinKey'},
+      optionalParams: {'note', 'fileId', 'width', 'height'},
+      returns: {'status', 'fileId', 'width', 'height'},
+    ),
+  );
+
+  registry.register(
     'app.expectRecurringBreakdown',
     _expectRecurringBreakdown,
     spec: const FannyActionSpec(
@@ -485,6 +524,147 @@ Future<Map<String, dynamic>> _expectRecurringBreakdown(Map<String, dynamic> para
     }
     await Future.delayed(_pollInterval);
   }
+}
+
+/// Stands in for the gallery picker, which Fanny can't drive: draws a picture and uploads it with the open picture
+/// sheet's own upload, so it ends up in the sheet like a picked picture.
+Future<Map<String, dynamic>> _attachTestPicture(Map<String, dynamic> params) async {
+  final sheet = UiDriver.firstMatch({'key': 'expenseFilesSheet'});
+  if (sheet == null || !sheet.mounted) {
+    throw StateError('The picture sheet is not open');
+  }
+  final cubit = BlocProvider.of<ExpenseFileManagementCubit>(sheet);
+  final before = cubit.state.files.map((f) => f.id).toSet();
+
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder);
+  canvas.drawRect(
+    Rect.fromLTWH(0, 0, _testPictureWidth.toDouble(), _testPictureHeight.toDouble()),
+    Paint()..color = Colors.deepPurple,
+  );
+  canvas.drawCircle(
+    Offset(_testPictureWidth / 2, _testPictureHeight / 2),
+    _testPictureHeight / 3,
+    Paint()..color = Colors.amber,
+  );
+  final image = await recorder.endRecording().toImage(_testPictureWidth, _testPictureHeight);
+  final png = await image.toByteData(format: ui.ImageByteFormat.png);
+  image.dispose();
+
+  await cubit.uploadImage(
+    // the server names the file after the upload's extension and can't serve a file without one. On Android and iOS
+    // XFile takes its name from path and ignores name, which only the web reads
+    XFile.fromData(png!.buffer.asUint8List(), path: 'fanny.png', name: 'fanny.png', mimeType: 'image/png'),
+  );
+
+  final added = cubit.state.files.where((f) => !before.contains(f.id)).firstOrNull;
+  if (added == null) {
+    throw StateError('The picture was uploaded but did not show up in the picture sheet');
+  }
+  return {
+    'status': 'ok',
+    'fileId': added.id,
+    'count': cubit.state.files.length,
+    'width': _testPictureWidth,
+    'height': _testPictureHeight,
+  };
+}
+
+/// Waits until a picture is displayed: downloaded and decoded, not the error icon or a spinner. It looks at the first
+/// ExpenseImage under withinKey, or with note, in the row of the expense with that note. fileId, width and height,
+/// when given, must match the picture shown.
+Future<Map<String, dynamic>> _expectExpenseImage(Map<String, dynamic> params) async {
+  final withinKey = params['withinKey'] as String;
+  final note = params['note'] as String?;
+  final fileId = params['fileId'] as String?;
+  final width = params['width'] == null ? null : _toDouble(params['width']).toInt();
+  final height = params['height'] == null ? null : _toDouble(params['height']).toInt();
+  final where = note == null ? 'under $withinKey' : 'in the row of "$note" under $withinKey';
+
+  final deadline = DateTime.now().add(_imageTimeout);
+  var problem = 'no picture $where';
+  while (true) {
+    final picture = _pictureAt(withinKey, note);
+    if (picture != null) {
+      final (:file, :decoded, :failed) = picture;
+      if (failed) {
+        // the error widget won't recover by itself
+        throw StateError('The picture $where failed to load (file ${file.id})');
+      } else if (fileId != null && file.id != fileId) {
+        problem = 'the picture $where is file ${file.id}, expected $fileId';
+      } else if (decoded == null) {
+        problem = 'the picture $where (file ${file.id}) is still loading';
+      } else if ((width != null && decoded.width != width) || (height != null && decoded.height != height)) {
+        problem = 'the picture $where is ${decoded.width}×${decoded.height}, expected ${width ?? '?'}×${height ?? '?'}';
+      } else {
+        return {'status': 'ok', 'fileId': file.id, 'width': decoded.width, 'height': decoded.height};
+      }
+    }
+    if (DateTime.now().isAfter(deadline)) {
+      throw StateError(problem);
+    }
+    await Future.delayed(_pollInterval);
+  }
+}
+
+/// The first ExpenseImage under the widget with [key], or in the row of the expense with [note], with the decoded
+/// image it paints, if any, and whether it shows its error widget.
+({SssFile file, ui.Image? decoded, bool failed})? _pictureAt(String key, String? note) {
+  final element = UiDriver.firstMatch({'key': key});
+  if (element == null || !element.mounted) {
+    return null;
+  }
+
+  Element? scope = element;
+  if (note != null) {
+    scope = null;
+    void findRow(Element e) {
+      if (scope != null) return;
+      final widget = e.widget;
+      if (widget is OneExpense && widget.expense.note == note) {
+        scope = e;
+      } else {
+        e.visitChildren(findRow);
+      }
+    }
+
+    findRow(element);
+  }
+  if (scope == null) {
+    return null;
+  }
+
+  Element? imageElement;
+  void findImage(Element e) {
+    if (imageElement != null) return;
+    if (e.widget is ExpenseImage) {
+      imageElement = e;
+    } else {
+      e.visitChildren(findImage);
+    }
+  }
+
+  findImage(scope!);
+  if (imageElement == null) {
+    return null;
+  }
+
+  ui.Image? decoded;
+  var failed = false;
+  void inspect(Element e) {
+    final renderObject = e is RenderObjectElement ? e.renderObject : null;
+    if (renderObject is RenderImage && renderObject.image != null) {
+      decoded ??= renderObject.image;
+    }
+    final widget = e.widget;
+    if (widget is Icon && widget.icon == Icons.error_outline) {
+      failed = true;
+    }
+    e.visitChildren(inspect);
+  }
+
+  inspect(imageElement!);
+  return (file: (imageElement!.widget as ExpenseImage).file, decoded: decoded, failed: failed);
 }
 
 /// The amount shown by the widget with [key], joining its texts (StylizedAmount splits the decimals off).

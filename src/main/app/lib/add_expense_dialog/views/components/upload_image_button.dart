@@ -29,8 +29,13 @@ class UploadImageButton extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return files.isEmpty
-        ? IconButton(onPressed: () => showFileManagement(context), icon: Icon(Icons.image_rounded))
+        ? IconButton(
+            key: const ValueKey('expenseImageButton'),
+            onPressed: () => showFileManagement(context),
+            icon: Icon(Icons.image_rounded),
+          )
         : GestureDetector(
+            key: const ValueKey('expenseImageButton'),
             onTap: () => showFileManagement(context),
             child: Stack(
               clipBehavior: Clip.none,
