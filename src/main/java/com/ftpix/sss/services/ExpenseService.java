@@ -11,7 +11,6 @@ import com.ftpix.sss.persistence.utils.Specifications;
 import com.ftpix.sss.utils.CategoryPredictor;
 import com.ftpix.sss.utils.DateUtils;
 import com.ftpix.sss.websockets.AfterCommitMessages;
-import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.time.*;
@@ -58,8 +57,8 @@ public class ExpenseService {
   private final ExpenseRepository expenseRepository;
   private final UserRepository userRepository;
   private final CategoryRepository categoryRepository;
-  private final EntityManager entityManager;
   private final HouseholdLocks householdLocks;
+  private final FileService fileService;
 
   @Autowired
   public ExpenseService(
@@ -70,8 +69,8 @@ public class ExpenseService {
       ExpenseRepository expenseRepository,
       UserRepository userRepository,
       CategoryRepository categoryRepository,
-      EntityManager entityManager,
-      HouseholdLocks householdLocks)
+      HouseholdLocks householdLocks,
+      FileService fileService)
       throws SQLException {
     this.categoryService = categoryService;
     this.settingsService = settingsService;
@@ -80,8 +79,8 @@ public class ExpenseService {
     this.expenseRepository = expenseRepository;
     this.userRepository = userRepository;
     this.categoryRepository = categoryRepository;
-    this.entityManager = entityManager;
     this.householdLocks = householdLocks;
+    this.fileService = fileService;
   }
 
   @Transactional(readOnly = true)
@@ -350,15 +349,7 @@ public class ExpenseService {
       expense.setUser(existing.getUser());
       expense.setCategory(category);
 
-      List<SSSFile> managedFiles =
-          expense.getFiles().stream()
-              .map(f -> {
-                SSSFile managed = entityManager.merge(f);
-                managed.setExpense(expense);
-                return managed;
-              })
-              .collect(Collectors.toList());
-      expense.setFiles(managedFiles);
+      expense.setFiles(resolveFiles(expense, user));
 
       expenseRepository.save(expense);
 
@@ -392,17 +383,7 @@ public class ExpenseService {
       expense.setType(Expense.TYPE_NORMAL);
     }
 
-    if (expense.getFiles() != null) {
-      List<SSSFile> managedFiles =
-          expense.getFiles().stream()
-              .map(f -> {
-                SSSFile managed = entityManager.merge(f);
-                managed.setExpense(expense);
-                return managed;
-              })
-              .collect(Collectors.toList());
-      expense.setFiles(managedFiles);
-    }
+    expense.setFiles(resolveFiles(expense, user));
     Expense result = expenseRepository.save(expense);
 
     // we process the files
@@ -593,5 +574,30 @@ public class ExpenseService {
             .map(user -> user.getId().toString())
             .toList();
     AfterCommitMessages.sendToUsers(recipients, new NewHouseholdExpense());
+  }
+
+  /**
+   * Swaps the files sent by the client for the stored ones, keeping only the files the user can
+   * access, and attaches them to the expense. Only the ids sent by the client are used, the rest of
+   * the file (owner, file name...) is never taken from the request.
+   */
+  private List<SSSFile> resolveFiles(Expense expense, User user) {
+    List<SSSFile> files = new ArrayList<>();
+    if (expense.getFiles() == null) {
+      return files;
+    }
+
+    for (SSSFile f : expense.getFiles()) {
+      if (f == null || f.getId() == null) {
+        continue;
+      }
+      fileService
+          .getfile(user, f.getId().toString())
+          .ifPresent(managed -> {
+            managed.setExpense(expense);
+            files.add(managed);
+          });
+    }
+    return files;
   }
 }
