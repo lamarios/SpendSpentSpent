@@ -24,7 +24,17 @@ class _HideSnackBarOnExitState extends State<HideSnackBarOnExit> {
 
   @override
   void dispose() {
-    messenger?.clearSnackBars();
+    final messenger = this.messenger;
+    if (messenger != null) {
+      // dispose runs while the widget tree is locked, and hiding the current snackbar rebuilds the messenger, which
+      // throws then. Clear once the frame is done, before a queued snackbar can show up.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (messenger.mounted) {
+          messenger.clearSnackBars();
+        }
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
+    }
     super.dispose();
   }
 

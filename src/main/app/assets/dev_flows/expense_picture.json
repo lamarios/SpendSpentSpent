@@ -1,0 +1,374 @@
+{
+  "$schema": "https://raw.githubusercontent.com/fannyflows/fanny/main/schema/fanny-flow.schema.json",
+  "flows": [
+    {
+      "id": "expense_picture",
+      "name": "Add an expense with a picture, check the picture shows, delete it",
+      "domain": "expenses",
+      "layer": "ui",
+      "mutates": true,
+      "steps": [
+        {
+          "id": "open_middle",
+          "name": "Go to the middle screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navMiddle"
+          }
+        },
+        {
+          "id": "before_open_right",
+          "name": "Go to the right screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navRight"
+          }
+        },
+        {
+          "id": "before_month_total",
+          "name": "Read this month's total",
+          "action": "app.readAmount",
+          "params": {
+            "key": "expensesMonthTotal"
+          },
+          "extract": {
+            "monthExpenses": "amount"
+          }
+        },
+        {
+          "id": "back_to_middle",
+          "name": "Go back to the middle screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navMiddle"
+          }
+        },
+        {
+          "id": "read_first_category",
+          "name": "Read the first category's icon",
+          "action": "ui.readText",
+          "params": {
+            "key": "categoryGrid"
+          },
+          "extract": {
+            "glyph": "text"
+          },
+          "expect": [
+            {
+              "path": "text",
+              "notEmpty": true
+            }
+          ]
+        },
+        {
+          "id": "open_add_expense",
+          "name": "Tap the category",
+          "action": "ui.tap",
+          "params": {
+            "text": "$vars.glyph",
+            "exactText": true,
+            "withinKey": "categoryGrid"
+          }
+        },
+        {
+          "id": "add_sheet_open",
+          "name": "The add expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "type_1",
+          "name": "Type 1",
+          "action": "ui.tap",
+          "params": {
+            "text": "1",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "type_2",
+          "name": "Type 2",
+          "action": "ui.tap",
+          "params": {
+            "text": "2",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "type_3",
+          "name": "Type 3",
+          "action": "ui.tap",
+          "params": {
+            "text": "3",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "type_4",
+          "name": "Type 4",
+          "action": "ui.tap",
+          "params": {
+            "text": "4",
+            "exactText": true,
+            "withinKey": "keypad"
+          }
+        },
+        {
+          "id": "amount_shown",
+          "name": "The amount reads 12.34",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "12.34",
+            "exactText": true,
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "open_note",
+          "name": "Open the note dialog",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteButton"
+          }
+        },
+        {
+          "id": "type_note",
+          "name": "Type the note",
+          "action": "ui.enterText",
+          "params": {
+            "key": "expenseNoteField",
+            "text": "Fanny picture $timestamp"
+          }
+        },
+        {
+          "id": "confirm_note",
+          "name": "Confirm the note",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseNoteOk"
+          }
+        },
+        {
+          "id": "note_shown",
+          "name": "The note shows on the sheet",
+          "action": "ui.waitFor",
+          "params": {
+            "text": "Fanny picture $timestamp",
+            "withinKey": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "open_pictures",
+          "name": "Open the picture sheet",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseImageButton"
+          }
+        },
+        {
+          "id": "pictures_open",
+          "name": "The picture sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseFilesSheet"
+          }
+        },
+        {
+          "id": "attach_picture",
+          "name": "Attach a picture, as if picked from the gallery",
+          "action": "app.attachTestPicture",
+          "extract": {
+            "fileId": "fileId",
+            "pictureWidth": "width",
+            "pictureHeight": "height"
+          },
+          "expect": [
+            {
+              "path": "fileId",
+              "notEmpty": true
+            },
+            {
+              "path": "count",
+              "equals": 1
+            }
+          ]
+        },
+        {
+          "id": "picture_in_sheet",
+          "name": "The picture shows in the picture sheet",
+          "action": "app.expectExpenseImage",
+          "params": {
+            "withinKey": "expenseFilesSheet",
+            "fileId": "$vars.fileId",
+            "width": "$vars.pictureWidth",
+            "height": "$vars.pictureHeight"
+          }
+        },
+        {
+          "id": "close_pictures",
+          "name": "Close the picture sheet",
+          "action": "ui.back"
+        },
+        {
+          "id": "pictures_closed",
+          "name": "The picture sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "expenseFilesSheet"
+          }
+        },
+        {
+          "id": "picture_on_button",
+          "name": "The picture shows on the add expense sheet",
+          "action": "app.expectExpenseImage",
+          "params": {
+            "withinKey": "expenseImageButton",
+            "fileId": "$vars.fileId",
+            "width": "$vars.pictureWidth",
+            "height": "$vars.pictureHeight"
+          }
+        },
+        {
+          "id": "save_expense",
+          "name": "Save the expense",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseSaveButton",
+            "enabled": true
+          }
+        },
+        {
+          "id": "add_sheet_closed",
+          "name": "The sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "addExpenseSheet"
+          }
+        },
+        {
+          "id": "open_right",
+          "name": "Go to the right screen",
+          "action": "ui.tap",
+          "params": {
+            "key": "navRight"
+          }
+        },
+        {
+          "id": "added_month_total",
+          "name": "This month's total went up, the list has reloaded",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "expensesMonthTotal",
+            "base": "$vars.monthExpenses",
+            "plus": 12.34
+          }
+        },
+        {
+          "id": "find_expense",
+          "name": "Find the expense in the list, at the top: the list keeps its scroll position between runs",
+          "action": "ui.scrollUntilVisible",
+          "params": {
+            "text": "Fanny picture $timestamp",
+            "withinKey": "expenseList",
+            "direction": "up"
+          }
+        },
+        {
+          "id": "picture_in_list",
+          "name": "The expense's picture shows in the list",
+          "action": "app.expectExpenseImage",
+          "params": {
+            "withinKey": "expenseList",
+            "note": "Fanny picture $timestamp",
+            "fileId": "$vars.fileId",
+            "width": "$vars.pictureWidth",
+            "height": "$vars.pictureHeight"
+          }
+        },
+        {
+          "id": "open_expense",
+          "name": "Tap the expense",
+          "action": "ui.tap",
+          "params": {
+            "text": "Fanny picture $timestamp",
+            "withinKey": "expenseList"
+          }
+        },
+        {
+          "id": "expense_sheet_open",
+          "name": "The expense sheet is open",
+          "action": "ui.waitFor",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "picture_in_expense",
+          "name": "The picture shows on the expense sheet",
+          "action": "app.expectExpenseImage",
+          "params": {
+            "withinKey": "expenseMenu",
+            "fileId": "$vars.fileId",
+            "width": "$vars.pictureWidth",
+            "height": "$vars.pictureHeight"
+          }
+        },
+        {
+          "id": "delete_expense",
+          "name": "Tap delete",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteButton"
+          }
+        },
+        {
+          "id": "confirm_delete",
+          "name": "Confirm the deletion",
+          "action": "ui.tap",
+          "params": {
+            "key": "expenseDeleteConfirm"
+          }
+        },
+        {
+          "id": "expense_sheet_closed",
+          "name": "The expense sheet closes",
+          "action": "ui.waitUntilGone",
+          "params": {
+            "key": "expenseMenu"
+          }
+        },
+        {
+          "id": "removed_from_list",
+          "name": "The expense is gone from the list",
+          "action": "app.expectTextCount",
+          "params": {
+            "text": "Fanny picture $timestamp",
+            "withinKey": "expenseList",
+            "count": 0
+          },
+          "expect": [
+            {
+              "path": "count",
+              "equals": 0
+            }
+          ]
+        },
+        {
+          "id": "deleted_month_total",
+          "name": "This month's total is back",
+          "action": "app.expectAmount",
+          "params": {
+            "key": "expensesMonthTotal",
+            "base": "$vars.monthExpenses",
+            "plus": 0
+          }
+        }
+      ]
+    }
+  ]
+}

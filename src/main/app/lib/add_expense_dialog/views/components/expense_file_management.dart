@@ -85,6 +85,7 @@ class ExpenseFileManagement extends StatelessWidget {
           return SssFileListener(
             onFile: cubit.onFileUpdated,
             child: Padding(
+              key: const ValueKey('expenseFilesSheet'),
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
